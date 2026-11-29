@@ -261,6 +261,26 @@ rep("function elfHitShared(slot){}","function elfHitShared(slot){if(FB&&NET.room
 # ---- captain's log, titles and looks
 rep("function logOn(){return false;}","function logOn(){return econServer()&&!!NET.srv;}")
 rep("function logSave(){return null;}","function logSave(){return NET.srv;}")
+# ---- Google Play Games (our own add-on in android-app/plugins/play-games): achievements unlock when the referee's save shows them done,
+# and the four leaderboards get the save's numbers. The ids come from the Play Console (empty = not set up yet, nothing happens).
+rep("""function pgSync(){}
+function pgOpen(k){}""","""const PG={
+  ach:{first:'',sloops:'',galleons:'',boss:'',bosses:'',kraken:'',treasure:'',raider:'',guardian:'',hunter:'',rich:'',faithful:'',admiral:'',sotl:'',fleet:'',duelist:'',champ:'',shark:'',elf:''},
+  lb:{sunk:'',earned:'',xp:'',season:{}}};                     // season: {season number: leaderboard id}, a new one each season
+let pgOn=false,pgSigned=false,pgSeasonT=0;const pgDone=new Set(),pgLast={};
+async function pgInit(){const G=capPlug('PlayGames');if(!G)return;
+  try{const r=await G.signIn({interactive:false});pgOn=true;pgSigned=!!(r&&r.signedIn);}catch(e){pgOn=false;return;}   // not set up in this build: buttons stay hidden
+  $('pgach').hidden=$('pglb').hidden=false;pgSync();}
+function pgSync(){const G=capPlug('PlayGames'),sv=logSave();if(!G||!pgSigned||!sv)return;
+  ACH.filter(a=>achDone(sv,a)).forEach(a=>{const id=PG.ach[a.id];if(id&&!pgDone.has(id)){pgDone.add(id);G.unlock({id}).catch(()=>pgDone.delete(id));}});
+  const post=(k,id,v)=>{v=Math.floor(+v||0);if(!id||v<=0||pgLast[k]===v)return;pgLast[k]=v;G.submitScore({id,score:v}).catch(()=>{delete pgLast[k];});};
+  post('sunk',PG.lb.sunk,sv.sunk);post('earned',PG.lb.earned,sv.earned);post('xp',PG.lb.xp,sv.xp);
+  const sn=seasonAt(serverNowMs()).no,sid=PG.lb.season[sn];
+  if(sid&&FB&&Date.now()-pgSeasonT>120000){pgSeasonT=Date.now();FB.boardMine('board/s'+sn).then(r=>{if(r)post('s'+sn,sid,r.s);});}}
+async function pgOpen(k){const G=capPlug('PlayGames');if(!G||!pgOn)return;
+  if(!pgSigned){try{const r=await G.signIn({interactive:true});pgSigned=!!(r&&r.signedIn);}catch(e){}if(!pgSigned)return;pgSync();}
+  (k==='ach'?G.showAchievements():G.showLeaderboards()).catch(()=>{});}
+setTimeout(pgInit,1500);""")
 rep("sh:SHIPS.indexOf(SHIP()),fl:myFleetTag()||null,","sh:SHIPS.indexOf(SHIP()),fl:myFleetTag()||null,ti:(NET.srv&&NET.srv.title)||null,cx:(NET.srv&&NET.srv.cx)||null,")
 rep("else Object.assign(p,{sh:null,fl:null,","else Object.assign(p,{sh:null,fl:null,ti:null,cx:null,")
 rep("econSync();dailyNotice();fleetChanged();});","econSync();dailyNotice();fleetChanged();achNotice();});")
