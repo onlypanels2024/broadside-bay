@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     # without the add-on (a web browser): no buttons, nothing sent
     assert A.is_hidden('#pgach') and A.is_hidden('#pglb'), 'no Google Play buttons without the add-on'
     # the app, Play Games set up, player already signed in to Play Games (most Android players)
-    E("PG.ach.first='A1';PG.ach.sloops='A2';PG.ach.boss='A3';PG.ach.kraken='A4';PG.ach.rich='A5';PG.ach.admiral='A6';PG.ach.galleons='A7';PG.lb.sunk='L1';PG.lb.earned='L2';PG.lb.xp='L3';0")
+    E("PG.ach={first:'A1',sloops:'A2',boss:'A3',kraken:'A4',rich:'A5',admiral:'A6',galleons:'A7'};PG.lb.sunk='L1';PG.lb.earned='L2';PG.lb.xp='L3';PG.lb.season={};0")
     A.evaluate("window.__pgSigned=true;" + FAKE)
     E("pgInit();0"); A.wait_for_timeout(1500)
     pg = A.evaluate("window.__pg"); print(pg)
