@@ -101,14 +101,22 @@ jobs:
         run: |
           VC=$(( $(date +%s) / 60 - 29000000 ))
           sed -i "s/versionCode [0-9]*/versionCode $VC/; s/versionName \"[^\"]*\"/versionName \"1.0.$GITHUB_RUN_NUMBER\"/" app/build.gradle
+          set -o pipefail
           if [ "$HAS_KEY" = "true" ]; then
-            ./gradlew assembleRelease bundleRelease --no-daemon
+            ./gradlew assembleRelease bundleRelease --no-daemon 2>&1 | tee "$RUNNER_TEMP/build.txt"
             cp app/build/outputs/apk/release/app-release.apk ../BroadsideBay.apk
             cp app/build/outputs/bundle/release/app-release.aab ../BroadsideBay.aab
           else
-            ./gradlew assembleDebug --no-daemon
+            ./gradlew assembleDebug --no-daemon 2>&1 | tee "$RUNNER_TEMP/build.txt"
             cp app/build/outputs/apk/debug/app-debug.apk ../BroadsideBay.apk
           fi
+      - name: Save the end of a failed build log to the build-log branch (not on main)
+        if: failure() && github.ref != 'refs/heads/main'
+        working-directory: .
+        run: |
+          (grep -n -i -B2 -A6 "error\|failed\|what went wrong\|exception" "$RUNNER_TEMP/build.txt" | tail -250; echo ----; tail -80 "$RUNNER_TEMP/build.txt") > /tmp/log.txt 2>/dev/null || echo "no build log" > /tmp/log.txt
+          git config user.name build-log && git config user.email build-log@users.noreply.github.com
+          git checkout --orphan build-log && git rm -rqf . && cp /tmp/log.txt build.txt && git add build.txt && git commit -qm "build log" && git push -f origin build-log
       - uses: actions/upload-artifact@v4
         with:
           name: BroadsideBay
