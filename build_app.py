@@ -265,7 +265,7 @@ rep("function logSave(){return null;}","function logSave(){return NET.srv;}")
 # and the four leaderboards get the save's numbers. The ids come from the Play Console (empty = not set up yet, nothing happens).
 rep("""function pgSync(){}
 function pgOpen(k){}""","""const PG={
-  ach:{first:'',sloops:'',galleons:'',boss:'',bosses:'',kraken:'',treasure:'',raider:'',guardian:'',hunter:'',rich:'',faithful:'',admiral:'',sotl:'',fleet:'',duelist:'',champ:'',shark:'',elf:''},
+  ach:{first:'CgkIlvGG0bQMEAIQAw',sloops:'CgkIlvGG0bQMEAIQBA',galleons:'CgkIlvGG0bQMEAIQBQ',boss:'CgkIlvGG0bQMEAIQDw',bosses:'CgkIlvGG0bQMEAIQDg',kraken:'CgkIlvGG0bQMEAIQDA',treasure:'CgkIlvGG0bQMEAIQFA',raider:'CgkIlvGG0bQMEAIQBw',guardian:'CgkIlvGG0bQMEAIQBg',hunter:'CgkIlvGG0bQMEAIQCg',rich:'CgkIlvGG0bQMEAIQEA',faithful:'CgkIlvGG0bQMEAIQEw',admiral:'CgkIlvGG0bQMEAIQFQ',sotl:'CgkIlvGG0bQMEAIQEg',fleet:'CgkIlvGG0bQMEAIQCQ',duelist:'CgkIlvGG0bQMEAIQCA',champ:'CgkIlvGG0bQMEAIQDQ',shark:'CgkIlvGG0bQMEAIQEQ',elf:'CgkIlvGG0bQMEAIQCw'},
   lb:{sunk:'',earned:'',xp:'',season:{}}};                     // season: {season number: leaderboard id}, a new one each season
 let pgOn=false,pgSigned=false,pgSeasonT=0;const pgDone=new Set(),pgLast={};
 async function pgInit(){const G=capPlug('PlayGames');if(!G)return;

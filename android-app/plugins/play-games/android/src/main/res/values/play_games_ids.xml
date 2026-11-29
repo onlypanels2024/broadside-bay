@@ -2,5 +2,5 @@
 <resources>
     <!-- Play Console > Play Games Services > Setup and management > Configuration: the project ID (a long number).
          Empty = Play Games is switched off in this build (nothing happens, nothing breaks). -->
-    <string name="game_services_project_id" translatable="false"></string>
+    <string name="game_services_project_id" translatable="false">426445486230</string>
 </resources>
