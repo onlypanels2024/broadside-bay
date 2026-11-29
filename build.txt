@@ -1,0 +1,137 @@
+149-Note: Recompile with -Xlint:deprecation for details.
+150-
+151:> Task :capacitor-local-notifications:checkKotlinGradlePluginConfigurationErrors SKIPPED
+152-> Task :capacitor-local-notifications:generateReleaseResValues
+153-> Task :capacitor-push-notifications:bundleLibRuntimeToDirRelease
+154-> Task :capacitor-local-notifications:generateReleaseResources
+155-> Task :capacitor-local-notifications:packageReleaseResources
+156-> Task :capacitor-local-notifications:processReleaseNavigationResources
+157:> Task :capacitor-community-admob:checkKotlinGradlePluginConfigurationErrors SKIPPED
+158-> Task :capacitor-local-notifications:javaPreCompileRelease
+159-> Task :capacitor-community-admob:generateReleaseResValues
+160-> Task :capacitor-community-admob:generateReleaseResources
+161-> Task :capacitor-local-notifications:parseReleaseLocalResources
+162-> Task :capacitor-community-admob:packageReleaseResources
+163-> Task :capacitor-community-admob:processReleaseNavigationResources
+--
+207-> Task :capacitor-android:bundleLibRuntimeToDirRelease
+208-
+209:> Task :broadside-play-games:compileReleaseJavaWithJavac FAILED
+210:/home/runner/work/broadside-bay/broadside-bay/android-app/plugins/play-games/android/src/main/java/com/broadsidebay/playgames/PlayGamesPlugin.java:36: error: cannot access AppCompatActivity
+211-        if (on && getActivity() != null) return true;
+212-                             ^
+213-  class file for androidx.appcompat.app.AppCompatActivity not found
+214:1 error
+215-
+216-> Task :capacitor-local-notifications:compileReleaseKotlin
+217-
+218-> Task :capacitor-community-admob:compileReleaseKotlin
+219-w: file:///home/runner/work/broadside-bay/broadside-bay/android-app/node_modules/@capacitor-community/admob/android/src/main/java/com/getcapacitor/community/admob/banner/BannerAdSizeEnum.kt:15:25 'static field SMART_BANNER: AdSize' is deprecated. Deprecated in Java.
+220-w: Detected multiple Kotlin daemon sessions at 
+--
+222-[Incubating] Problems report is available at: file:///home/runner/work/broadside-bay/broadside-bay/android-app/android/build/reports/problems/problems-report.html
+223-
+224:FAILURE: Build failed with an exception.
+225-
+226:* What went wrong:
+227:Execution failed for task ':broadside-play-games:compileReleaseJavaWithJavac'.
+228:> Compilation failed; see the compiler output below.
+229:  /home/runner/work/broadside-bay/broadside-bay/android-app/plugins/play-games/android/src/main/java/com/broadsidebay/playgames/PlayGamesPlugin.java:36: error: cannot access AppCompatActivity
+230-          if (on && getActivity() != null) return true;
+231-                               ^
+232-    class file for androidx.appcompat.app.AppCompatActivity not found
+233:  1 error
+234-
+235-* Try:
+236:> Check your code and dependencies to fix the compilation error(s)
+237-> Run with --scan to get full insights.
+238-
+239-Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+240-
+241-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+242-
+243-For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+244-
+245:BUILD FAILED in 1m 23s
+246-126 actionable tasks: 126 executed
+----
+> Task :capacitor-community-admob:generateReleaseRFile
+> Task :capgo-native-purchases:generateReleaseBuildConfig
+> Task :capgo-native-purchases:generateReleaseResValues
+> Task :capgo-native-purchases:generateReleaseResources
+> Task :capgo-native-purchases:packageReleaseResources
+> Task :capgo-native-purchases:processReleaseNavigationResources
+> Task :capgo-native-purchases:javaPreCompileRelease
+> Task :capgo-native-purchases:parseReleaseLocalResources
+> Task :capacitor-firebase-crashlytics:generateReleaseResValues
+> Task :capacitor-firebase-crashlytics:generateReleaseResources
+> Task :capgo-native-purchases:generateReleaseRFile
+> Task :capacitor-firebase-crashlytics:packageReleaseResources
+> Task :capgo-native-purchases:compileReleaseJavaWithJavac
+> Task :capacitor-firebase-crashlytics:processReleaseNavigationResources
+> Task :capgo-native-purchases:bundleLibRuntimeToDirRelease
+> Task :capacitor-firebase-crashlytics:parseReleaseLocalResources
+> Task :capacitor-firebase-crashlytics:generateReleaseRFile
+> Task :capacitor-firebase-crashlytics:javaPreCompileRelease
+
+> Task :capacitor-firebase-crashlytics:compileReleaseJavaWithJavac
+Note: /home/runner/work/broadside-bay/broadside-bay/android-app/node_modules/@capacitor-firebase/crashlytics/android/src/main/java/io/capawesome/capacitorjs/plugins/firebase/crashlytics/FirebaseCrashlyticsPlugin.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :capacitor-firebase-crashlytics:bundleLibRuntimeToDirRelease
+> Task :capacitor-community-in-app-review:generateReleaseResValues
+> Task :capacitor-community-in-app-review:generateReleaseResources
+> Task :capacitor-community-in-app-review:packageReleaseResources
+> Task :capacitor-community-in-app-review:processReleaseNavigationResources
+> Task :capacitor-community-in-app-review:parseReleaseLocalResources
+> Task :capacitor-community-in-app-review:generateReleaseRFile
+> Task :capacitor-community-in-app-review:javaPreCompileRelease
+> Task :capacitor-community-in-app-review:compileReleaseJavaWithJavac
+> Task :capacitor-community-in-app-review:bundleLibRuntimeToDirRelease
+> Task :broadside-play-games:generateReleaseResValues
+> Task :broadside-play-games:generateReleaseResources
+> Task :broadside-play-games:packageReleaseResources
+> Task :broadside-play-games:processReleaseNavigationResources
+> Task :broadside-play-games:parseReleaseLocalResources
+> Task :broadside-play-games:javaPreCompileRelease
+> Task :broadside-play-games:generateReleaseRFile
+> Task :capacitor-android:bundleLibRuntimeToDirRelease
+
+> Task :broadside-play-games:compileReleaseJavaWithJavac FAILED
+/home/runner/work/broadside-bay/broadside-bay/android-app/plugins/play-games/android/src/main/java/com/broadsidebay/playgames/PlayGamesPlugin.java:36: error: cannot access AppCompatActivity
+        if (on && getActivity() != null) return true;
+                             ^
+  class file for androidx.appcompat.app.AppCompatActivity not found
+1 error
+
+> Task :capacitor-local-notifications:compileReleaseKotlin
+
+> Task :capacitor-community-admob:compileReleaseKotlin
+w: file:///home/runner/work/broadside-bay/broadside-bay/android-app/node_modules/@capacitor-community/admob/android/src/main/java/com/getcapacitor/community/admob/banner/BannerAdSizeEnum.kt:15:25 'static field SMART_BANNER: AdSize' is deprecated. Deprecated in Java.
+w: Detected multiple Kotlin daemon sessions at 
+
+[Incubating] Problems report is available at: file:///home/runner/work/broadside-bay/broadside-bay/android-app/android/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':broadside-play-games:compileReleaseJavaWithJavac'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/broadside-bay/broadside-bay/android-app/plugins/play-games/android/src/main/java/com/broadsidebay/playgames/PlayGamesPlugin.java:36: error: cannot access AppCompatActivity
+          if (on && getActivity() != null) return true;
+                               ^
+    class file for androidx.appcompat.app.AppCompatActivity not found
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m 23s
+126 actionable tasks: 126 executed
