@@ -551,6 +551,7 @@ body.attitle .top,body.attitle #fire,body.attitle #aim,body.attitle .hint,body.a
     <div class="modeseg" id="bwhat"><button id="bS" class="on">Ships sunk</button><button id="bG">Gold</button><button id="bC">Captains</button><button id="bF">Fleets</button></div>
     <div class="blist" id="blist"></div>
     <div class="qreset" id="bnote"></div>
+    <button class="btn ghost" id="pglb" hidden>Google Play leaderboards</button>
     <button class="btn ghost" id="boardclose">Back</button>
   </div>
 </div>
@@ -602,6 +603,7 @@ body.attitle .top,body.attitle #fire,body.attitle #aim,body.attitle .hint,body.a
     <div id="logcos"></div>
     <p class="dressmsg" id="logmsg"></p>
     <div class="dsec"><div class="lbl">Achievements <span id="logcount"></span></div><div class="achlist" id="logach"></div></div>
+    <button class="btn ghost" id="pgach" hidden>Google Play achievements</button>
     <button class="btn ghost" id="logclose">Back</button>
   </div>
 </div>
@@ -2977,6 +2979,9 @@ $('menufriends').onclick=openFriends;$('friendclose').onclick=()=>{audio();$('fr
 /* ---- captain's log, titles and looks (online; the referee keeps the counts) ---- */
 function logOn(){return false;}
 function logSave(){return null;}
+/* ---- Google Play Games: achievements and leaderboards (only in the Android app) ---- */
+function pgSync(){}
+function pgOpen(k){}
 const titleOf=id=>{const a=ACH.find(x=>x.id===id)||XTI.find(x=>x.id===id);return a?a.ti:'';};
 function cosOf(cx){const c=typeof cx==='string'&&/^[0-9]{4,5}$/.test(cx)?cx:'0000';return{trail:+c[0],ball:+c[1],fig:+c[2],pet:+c[3],sail:+(c[4]||0)};}
 const cosShip=c=>({fig:c.fig||0,pet:c.pet||0,weave:c.sail===1});
@@ -3013,7 +3018,8 @@ $('menulog').onclick=openLog;$('logclose').onclick=()=>{audio();$('logov').hidde
 let achKnown=null;
 function achNotice(){const sv=logSave();if(!sv)return;const done=ACH.filter(a=>achDone(sv,a)).map(a=>a.id);
   if(achKnown){const fresh=done.filter(id=>!achKnown.includes(id));fresh.forEach((id,i)=>{const a=ACH.find(x=>x.id===id);setTimeout(()=>{showBanner('Achievement: '+a.n);chime(true);setTimeout(()=>chime(true),150);},700+i*2000);});}
-  achKnown=done;if(localCx&&sv.cx===localCx)localCx=null;if(!$('logov').hidden)renderLog();renderStore();}
+  achKnown=done;if(localCx&&sv.cx===localCx)localCx=null;if(!$('logov').hidden)renderLog();renderStore();pgSync();}
+$('pgach').onclick=()=>{audio();pgOpen('ach');};$('pglb').onclick=()=>{audio();pgOpen('lb');};
 /* ---- the shop: Founder's Pack, Season Pass and Lifetime No ads (the app: Google Play, checked by the referee) ---- */
 function shopOn(){return false;}                    // the app: online Open sea, signed in with Google
 function shopPrice(id){return {founder:'€2.99',lifetime:'€9.99',pass:'€3.99'}[id];}   // the app: Google Play's price
