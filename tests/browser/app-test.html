@@ -3111,7 +3111,7 @@ function logSave(){return NET.srv;}
 /* ---- Google Play Games: achievements and leaderboards (only in the Android app) ---- */
 const PG={
   ach:{first:'CgkIlvGG0bQMEAIQAw',sloops:'CgkIlvGG0bQMEAIQBA',galleons:'CgkIlvGG0bQMEAIQBQ',boss:'CgkIlvGG0bQMEAIQDw',bosses:'CgkIlvGG0bQMEAIQDg',kraken:'CgkIlvGG0bQMEAIQDA',treasure:'CgkIlvGG0bQMEAIQFA',raider:'CgkIlvGG0bQMEAIQBw',guardian:'CgkIlvGG0bQMEAIQBg',hunter:'CgkIlvGG0bQMEAIQCg',rich:'CgkIlvGG0bQMEAIQEA',faithful:'CgkIlvGG0bQMEAIQEw',admiral:'CgkIlvGG0bQMEAIQFQ',sotl:'CgkIlvGG0bQMEAIQEg',fleet:'CgkIlvGG0bQMEAIQCQ',duelist:'CgkIlvGG0bQMEAIQCA',champ:'CgkIlvGG0bQMEAIQDQ',shark:'CgkIlvGG0bQMEAIQEQ',elf:'CgkIlvGG0bQMEAIQCw'},
-  lb:{sunk:'CgkIlvGG0bQMEAIQFg',earned:'CgkIlvGG0bQMEAIQFw',xp:'CgkIlvGG0bQMEAIQGA',season:{2:'CgkIlvGG0bQMEAIQGQ'}}};                     // season: {season number: leaderboard id}, a new one each season
+  lb:{sunk:'CgkIlvGG0bQMEAIQFg',earned:'CgkIlvGG0bQMEAIQFw',xp:'CgkIlvGG0bQMEAIQGA',season:{2:'CgkIlvGG0bQMEAIQGQ',3:'CgkIlvGG0bQMEAIQGg'}}};                     // season: {season number: leaderboard id}, a new one each season
 let pgOn=false,pgSigned=false,pgSeasonT=0;const pgDone=new Set(),pgLast={};
 async function pgInit(){const G=capPlug('PlayGames');if(!G)return;
   try{const r=await G.signIn({interactive:false});pgOn=true;pgSigned=!!(r&&r.signedIn);}catch(e){pgOn=false;return;}   // not set up in this build: buttons stay hidden
