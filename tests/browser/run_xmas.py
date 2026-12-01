@@ -77,7 +77,7 @@ with sync_playwright() as pw:
     t = ms(2027, 1, 6, 12, 0)
     E(f"window.__wxShift={t}-Date.now();XM.chk=0;0"); A.wait_for_timeout(1500)
     assert E("XM.on") is False and E("M.grass.map!==null") and not E("!!pship.userData.xl") and not E("!!XM.snow") and not E("!!XM.disco"), 'all back to normal'
-    assert E("seasonAt(krakenNow()).id") == 'kraken'
+    assert E("seasonAt(krakenNow()).id") == 'voyagers'  # Season 3 follows Christmas
     b.close()
 print('errors', errors)
 assert not errors

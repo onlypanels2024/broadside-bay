@@ -11,7 +11,7 @@ with sync_playwright() as pw:
   A.wait_for_function("__t.state==='play'",timeout=90000);A.evaluate('__t.noAI()')
   A.wait_for_function("__t.ev('up.hull')===3",timeout=20000)
   print('start:',EA("[shipId,JSON.stringify(up)]"))
-  A.evaluate("document.getElementById('dailyov').hidden=true");EA("P.x=PORTS[0].x+21;P.z=PORTS[0].z;P.v=0");A.wait_for_timeout(1500);A.click('#dock');A.wait_for_timeout(1200)
+  A.wait_for_timeout(3000);A.evaluate("document.getElementById('dailyov').hidden=true");EA("P.x=PORTS[0].x+21;P.z=PORTS[0].z;P.v=0");A.wait_for_timeout(1500);A.click('#dock');A.wait_for_timeout(1200)
   print('shop note:',A.inner_text('.shopnote'))
   A.click('#tabYard');A.wait_for_timeout(300);A.click('#ship-frigate');A.wait_for_timeout(2500)
   print('bought frigate:',EA("[shipId,JSON.stringify(up),JSON.stringify(shipUps)]"),'| referee:',A.evaluate("JSON.stringify((window.__fakeTree().saves.google_gary||{}).up)"),A.evaluate("JSON.stringify((window.__fakeTree().saves.google_gary||{}).ups)"))

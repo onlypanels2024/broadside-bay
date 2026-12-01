@@ -17,9 +17,15 @@ with sync_playwright() as pw:
   print('shop button shown:',A.is_visible('#menushop'))
   A.click('#menushop');A.wait_for_timeout(500);A.screenshot(path=D+'sp_shop.png',full_page=True)
   # Founder's Pack
-  A.locator('#storebody button',has_text='Become a Founder').click();A.wait_for_timeout(2500)
-  s=sv();print('founder: own',s.get('own'),'gold',s.get('gold'),'| msg:',A.inner_text('#storemsg'))
-  A.screenshot(path=D+'sp_founder.png',full_page=True)
+  # (sold only until 30 November: after that it must be gone from the shop)
+  if EA("shopFounderOpen()"):
+    A.locator('#storebody button',has_text='Become a Founder').click();A.wait_for_timeout(2500)
+    s=sv();print('founder: own',s.get('own'),'gold',s.get('gold'),'| msg:',A.inner_text('#storemsg'))
+    A.screenshot(path=D+'sp_founder.png',full_page=True)
+  else:
+    assert A.locator('#storebody button',has_text='Become a Founder').count()==0;print('founder: offer ended, not in shop')
+    # a captain who bought it before 30 November keeps it: give this one the pack to check the log below
+    A.evaluate("window.__fakeDb.ref('saves/google_gary/own').set(['founder'])");A.wait_for_timeout(1500)
   # Season Pass: earn some season XP by sinking ships (the referee counts it)
   EA("P.x=80;P.z=60;P.v=0");A.wait_for_timeout(1500)
   for i in range(5):EA("econRequest({k:'kill',e:'galleon'})");A.wait_for_timeout(150)

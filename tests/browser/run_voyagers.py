@@ -50,7 +50,10 @@ with sync_playwright() as pw:
     E("firing=false;0")
     # every canoe builds, and each crew throws its own weapon
     for sid, w in (('drua', 'bow'), ('doublecanoe', 'spear')):
-        E(f"owned['{sid}']=true;switchShip('{sid}');firing=true;0"); A.wait_for_timeout(1800)
+        E(f"owned['{sid}']=true;switchShip('{sid}');firing=true;0")
+        # wait for the first volley (the crew may still be reloading after the switch)
+        try: A.wait_for_function(f"__t.ev(\"balls.some(b=>b.cw==='{w}')\")", timeout=6000)
+        except Exception: pass
         assert E("!!pship.userData.canoe") and E(f"balls.some(b=>b.cw==='{w}')"), sid + ' throws ' + w
         A.screenshot(path=os.path.join(OUT, f'voy_{sid}_firing.png'))
         E("firing=false;0")
