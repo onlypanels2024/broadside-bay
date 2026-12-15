@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 U = 'http://127.0.0.1:8766/tests/browser/app-test.html'
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
 SHOTS = sys.argv[2:] or ['fleet']
-SRC = open(os.path.join(HERE, 'longships.js')).read()
+SRC = open(os.path.join(HERE, 'longships.js')).read() + '\n' + open(os.path.join(HERE, 'monsters.js')).read()
 
 SETUP = r"""
 window.D4={};
@@ -34,12 +34,18 @@ def main():
         A.evaluate("document.getElementById('dailyov').hidden=true")
         A.add_style_tag(content="*{visibility:hidden!important} #c{visibility:visible!important}")
         E("const o=cam.lookAt.bind(cam);cam.lookAt=function(v){if(window.__cv){cam.position.set(...window.__cv[0]);return o(new THREE.Vector3(...window.__cv[1]))}return o(v)};0")
-        E(SRC + "\nwindow.longKit=longKit;0")
+        E(SRC + "\nwindow.longKit=longKit;window.monKit=monKit;0")
         E(SETUP)
         A.wait_for_timeout(2500)
         # the three ships side by side, then each one alone
         E("D4.k=D4.place('karvi',0,-14,Math.PI*.1,.6);D4.s=D4.place('snekkja',0,0,Math.PI*.1,.5);D4.d=D4.place('drakkar',0,15,Math.PI*.1,.45);0")
+        # the Kraken Queen with three of her young and a snekkja for size; the World Serpent with a drakkar
         views = {
+          'queen':   "D4.cam(-30,10,62,4,14,130)",
+          'queenface': "D4.cam(-14,16,108,8,13,136)",
+          'young':   "D4.cam(-40,7,92,4,2,116)",
+          'serpent': "D4.cam(105,8,-95,30,8,-150)",
+          'serpenthead': "D4.cam(74,24,-118,48,22,-140)",
           'fleet':   "D4.cam(-26,9,-24,0,2,2)",
           'karvi':   "D4.cam(-6,3.2,-21,0,1.8,-14)",
           'snekkja': "D4.cam(-8,3.6,-6.5,0,2,0)",
@@ -48,7 +54,14 @@ def main():
           'crew':    "(()=>{const g=D4.s,c=g.position,f=new THREE.Vector3(1,0,0).applyQuaternion(g.quaternion),sd=new THREE.Vector3(0,0,1).applyQuaternion(g.quaternion);window.__cv=[[c.x+f.x*2.6+sd.x*2.4,2.1,c.z+f.z*2.6+sd.z*2.4],[c.x+f.x*.6,.95,c.z+f.z*.6]];})()",
           'sterns':  "D4.cam(9,4,-22,0,2,2)",
         }
+        placed = False
         for s in SHOTS:
+            if s in ('queen','queenface','young','serpent','serpenthead') and not placed:
+                placed = True
+            E("(()=>{const M=monKit(),q=M.queen();q.scale.setScalar(2.2);q.position.set(D4.x+10,0,D4.z+140);q.rotation.y=Math.PI*.8;scene.add(q);D4.q=q;"
+              "[[-22,118,.4],[30,122,2.2],[6,108,1.2]].forEach(([x,z,r],i)=>{const y=M.young(i);y.position.set(D4.x+x,0,D4.z+z);y.rotation.y=r;scene.add(y);});"
+              "const sv=M.serpent();sv.scale.setScalar(1.4);sv.position.set(D4.x+40,0,D4.z-150);sv.rotation.y=Math.PI*.15;scene.add(sv);D4.sv=sv;"
+              "D4.place('snekkja',-4,96,Math.PI*.35,.5);D4.place('drakkar',60,-128,Math.PI*1.1,.45);})();0")
             E(views[s] + ";0"); A.wait_for_timeout(2500)
             A.screenshot(path=os.path.join(OUT, f'{s}.png'))
             print(s, 'ok', errs[-2:], flush=True)
