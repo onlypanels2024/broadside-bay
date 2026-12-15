@@ -107,9 +107,35 @@ def main():
             views['i_%d'%lv]="(()=>{const c=D4.I[%d].position,dk=D4.I[2].userData.dock;window.__cv=[[c.x+%s,%s,c.z+%s],[c.x+%s,%s,c.z+%s]];window.__keep=[D4.I[2].position.x+dk.x,D4.I[2].position.z+dk.z];})()"%(lv-1,a1,a2,a3,b1,b2,b3)
         views['i_all']="(()=>{const c=D4.I[1].position,dk=D4.I[2].userData.dock;window.__cv=[[c.x+4,36,c.z+120],[c.x+4,0,c.z+4]];window.__keep=[D4.I[2].position.x+dk.x,D4.I[2].position.z+dk.z];})()"
         views['i_game']="(()=>{const c=D4.I[2].position,dk=D4.I[2].userData.dock;const x=c.x+5,z=c.z+2;window.__cv=[[x,47,z+44],[x,0,z-3]];window.__keep=[c.x+dk.x,c.z+dk.z];})()"
+        # fully customisable island (Gary 15 Dec): bought bare with gold, then items bought and placed anywhere
+        if any(x[:2]=='c_' for x in SHOTS):
+            E("""(()=>{let best=null;for(let a=0;a<TAU;a+=.15)for(let r=80;r<=260;r+=10){const x=D4.x+Math.cos(a)*r,z=D4.z+Math.sin(a)*r;let d=1e9;islands.forEach(I=>{d=Math.min(d,Math.hypot(I.x-x,I.z-z)-I.r);});[[60,-70],[-90,-40],[30,110],[-40,-150]].forEach(([bx,bz])=>{d=Math.min(d,Math.hypot(D4.x+bx-x,D4.z+bz-z)-30);});if(d>110&&(!best||r<best.r))best={x,z,r};}
+              const K=islandKit(),RED={col:'#a8302a',em:'star',ecol:'#ece8dc'},BLUE={col:'#1f4f86',em:'anchor',ecol:'#f2e6c4'};
+              const L={
+               bare:[8,[['jetty',7.6,0,0,{len:7}],['flag',-.5,1.5,0,RED],['palm',-3.6,-2.2],['palm',2.4,-3.6],['palm',-3.8,3]],.6],
+               build:[10,[['jetty',10.4,-1,0,{len:10}],['vault',-1,-2.6,.15],['house',-5.4,1.6,1.1,{roof:'red'}],['hut',-1.4,4.4,.3,{roof:'red'}],['lighthouse',9,-5.4],['flag',2.4,.6,0,RED],['palm',-6,-4],['palm',4.2,5.6],['garden',1.4,5.2,0,{n:4}],['campfire',-3.6,-6]],.8],
+               fort:[12,[['tower',-7,-7],['tower',7,-7],['tower',7,6],['tower',-7,6],['wall',-5.7,-7,0,{x1:5.7,z1:-7}],['wall',-7,-5.7,0,{x1:-7,z1:4.7}],['wall',-5.7,6,0,{x1:5.7,z1:6}],['wall',7,-5.7,0,{x1:7,z1:-2}],['wall',7,1.5,0,{x1:7,z1:4.7}],
+                 ['keep',-2.8,1.6],['flag',-2.8,1.6,0,Object.assign({y0:7.5,h:4.5},RED)],['vault',2.4,-1.6,-Math.PI/2],['house',2.4,3.4,0,{roof:'slate'}],['jetty',9.5,2.4,0,{len:10}],['jetty',9.5,-4.6,0,{len:8}],['lighthouse',19,-1.2],
+                 ['shipyard',-6,13.4,Math.PI*.95],['cannon',-10.6,-1,-Math.PI/2],['cannon',0,-11,Math.PI],['palm',-9,9],['palm',9.5,9],['garden',0,9.5,0,{n:5}]],.95],
+               town:[12,[['tavern',-1,-.6,.2,{roof:'blue'}],['stall',3.4,3,-.3,{col:'#2f7fc8'}],['stall',1,4.6,0,{col:'#e0a12a'}],['stall',-1.8,4.4,.3,{col:'#c8402e'}],['house',-6,-3,1.2,{roof:'blue'}],['house',-6.6,2,1.5,{roof:'green'}],['hut',3,-5,-.4,{roof:'blue'}],
+                 ['windmill',-2.4,-7,.4],['statue',3.6,.6,-.9],['vault',-4,6.6,.9],['lighthouse',8,-6.4],['jetty',10.5,1,0,{len:11}],['jetty',8.4,6.6,.45,{len:8}],['flag',6,2.6,0,BLUE],
+                 ['palm',-8,-6.5],['palm',-9,4.5],['palm',5.5,7.5],['palm',7.4,-1.8],['garden',-3,1.6,0,{n:4}],['garden',6.2,-3,0,{n:4}],['garden',-8.4,-.6,0,{n:3}]],.9]};
+              D4.C={};[['bare',-80,0],['build',0,0],['fort',85,0],['town',0,-95]].forEach(([k,dx,dz])=>{const [r,it,lf]=L[k],g=K.build(r,it,lf);g.position.set(best.x+dx,0,best.z+dz);scene.add(g);D4.C[k]=g;});
+              const B=D4.C.build;B.add(K.grid(9.2,.6+.8+.06));const gh=K.ghost('tower');gh.position.set(5.6,0,-1.8);B.add(gh);
+              D4.TH={};['house','tavern','stall','windmill','tower','wall','vault','lighthouse','statue','palm','garden','jetty'].forEach(n=>{D4.TH[n]=K.thumb(n,n==='wall'?{x1:4,z1:0}:n==='stall'?{col:'#c8402e'}:n==='jetty'?{len:6}:{} ,n==='palm'||n==='garden'?1.5:1.75);});})();0""")
+        CV = {'fort':(21,12,27,2,3,0),'town':(20,11,26,0,2,0)}
+        for k,(a1,a2,a3,b1,b2,b3) in CV.items():
+            views['c_'+k]="(()=>{const c=D4.C['%s'].position;window.__cv=[[c.x+%s,%s,c.z+%s],[c.x+%s,%s,c.z+%s]];window.__keep=[c.x+16,c.z+5];})()"%(k,a1,a2,a3,b1,b2,b3)
+        views['c_bare']="(()=>{const c=D4.C.bare.position;const x=c.x+3,z=c.z+1;window.__cv=[[x,47,z+44],[x,0,z-3]];window.__keep=[c.x+13,c.z+4];})()"
+        views['c_build']="(()=>{const c=D4.C.build.position;window.__cv=[[c.x+1,36,c.z+19],[c.x+1,0,c.z+.5]];window.__keep=[c.x+16,c.z+3];})()"
         import base64
         placed = False
+        if 'c_thumbs' in SHOTS:
+            th=json.loads(E("JSON.stringify(D4.TH)"))
+            for k,v in th.items(): open(os.path.join(OUT,'thumb_'+k+'.png'),'wb').write(base64.b64decode(v.split(',')[1]))
+            print('thumbs ok',flush=True)
         for s in SHOTS:
+            if s=='c_thumbs': continue
             if s in UNDER:
                 if PORTRAIT and not getattr(main,'sized',False): E("sunkenKit().size(1080,2160);0"); main.sized=True
                 E("(()=>{const v="+UNDER[s]+";if(v[3])D4.ub.position.set(...v[3]);else D4.ub.position.set(-20,31,80);})();0")

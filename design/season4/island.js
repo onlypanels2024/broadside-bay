@@ -51,6 +51,45 @@ function islandKit(){const K={};let seed=11;const rnd2=()=>{seed=(seed*16807)%21
     for(let i=0;i<5;i++)add(s,new THREE.CylinderGeometry(.16,.16,3,6),M.bark,-5.5,.7+i%3*.3,-1+i*.4).rotation.z=Math.PI/2;return s;};
   const palms=(g,n,r,ar)=>{for(let i=0;i<n;i++){const a=ar?rr(ar[0],ar[1]):rr(0,TAU),d=rr(r*.3,r*.85);makePalm(g,Math.cos(a)*d,.9,Math.sin(a)*d,rr(3,4.4),rr(-.5,.5),rr(0,TAU));}};
   const bushes=(g,n,r)=>{for(let i=0;i<n;i++){const b=add(g,new THREE.DodecahedronGeometry(rr(.35,.7),0),i%2?M.bush2:M.bush,0,0,0);const a=rr(0,TAU),d=rr(r*.2,r*.9);b.position.set(Math.cos(a)*d,1.0,Math.sin(a)*d);b.scale.y=.7;}};
+  // ---- pieces the player can buy and place anywhere on the island (Gary, 15 Dec: fully customisable) ----
+  const roofs={red:M.roof,blue:std({color:L('#2f5d8a'),roughness:.8}),green:std({color:L('#3f6b3a'),roughness:.8}),slate:std({color:L('#4a4f57'),roughness:.8})};
+  const keep=(g,x,z,ry)=>{const k=new THREE.Group();k.position.set(x,0,z);k.rotation.y=ry||0;g.add(k);add(k,new THREE.BoxGeometry(3.4,7,3.4),stone,0,.5+3.5,0);
+    for(let i=0;i<12;i++){const s2=Math.floor(i/3),t=(i%3-1)*1.1,xs=[[t,1.6],[1.6,t],[t,-1.6],[-1.6,t]][s2];add(k,new THREE.BoxGeometry(.5,.5,.5),stone,xs[0],.5+7.25,xs[1]);}
+    for(let j=0;j<3;j++)add(k,new THREE.BoxGeometry(.35,.7,.1),glass,0,.5+2+j*1.8,1.72,0,false);return k;};
+  const tavern=(g,x,z,ry,roof)=>{const t=new THREE.Group();t.position.set(x,0,z);t.rotation.y=ry||0;g.add(t);add(t,new THREE.BoxGeometry(4,2.6,3),M.wall,0,.6+1.3,0);
+    const r1=add(t,new THREE.CylinderGeometry(1.8,1.8,4.3,3),roof||M.roof,0,.6+2.6+.55,0);r1.rotation.z=Math.PI/2;r1.scale.z=.9;add(t,new THREE.BoxGeometry(.9,1.4,.08),dark,0,.6+.7,1.53);
+    [-1.3,1.3].forEach(xx=>add(t,new THREE.BoxGeometry(.6,.6,.08),glass,xx,.6+1.5,1.53,0,false));add(t,new THREE.BoxGeometry(.06,.9,.06),M.iron,1.9,.6+2.2,1.6);
+    add(t,new THREE.BoxGeometry(.7,.5,.06),M.plank,2.2,.6+1.8,1.6);add(t,new THREE.CylinderGeometry(.3,.3,.6,10),M.barrel,-2.4,.9,1.2);add(t,new THREE.CylinderGeometry(.3,.3,.6,10),M.barrel,-2.4,.9,.5);return t;};
+  const stall=(g,x,z,ry,col)=>{const t=new THREE.Group();t.position.set(x,0,z);t.rotation.y=ry||0;g.add(t);add(t,new THREE.BoxGeometry(1.8,.8,1),M.plank,0,.6+.4,0);
+    [[-.8,-.45],[.8,-.45],[-.8,.45],[.8,.45]].forEach(([a2,b2])=>add(t,new THREE.CylinderGeometry(.05,.05,1.9,5),M.mast,a2,.6+.95,b2));
+    const aw=add(t,new THREE.BoxGeometry(2.1,.08,1.4),std({color:L(col||'#c8402e'),roughness:.8}),0,.6+1.9,0);aw.rotation.x=.18;
+    for(let i=0;i<5;i++)add(t,new THREE.SphereGeometry(.14,8,6),[M.flowerY,M.flowerR,M.parrotG||M.bush2][i%3],-.6+i*.3,.6+.9,0);return t;};
+  const windmill=(g,x,z,ry)=>{const w=new THREE.Group();w.position.set(x,0,z);w.rotation.y=ry||0;g.add(w);add(w,new THREE.CylinderGeometry(.9,1.3,4.5,10),M.wall,0,.6+2.25,0);add(w,new THREE.ConeGeometry(1.1,1.2,10),M.roof,0,.6+5.1,0);
+    const hub=new THREE.Group();hub.position.set(0,.6+4.2,1.1);w.add(hub);for(let i=0;i<4;i++){const bl=new THREE.Group();bl.rotation.z=i*Math.PI/2+.3;hub.add(bl);add(bl,new THREE.BoxGeometry(.12,2.6,.06),M.plank,0,1.3,0);add(bl,new THREE.BoxGeometry(.6,2,.03),canvas,.36,1.5,0);}return w;};
+  const statue=(g,x,z,ry)=>{const s3=new THREE.Group();s3.position.set(x,0,z);s3.rotation.y=ry||0;g.add(s3);add(s3,new THREE.BoxGeometry(1.4,1,1.4),stone,0,.6+.5,0);
+    add(s3,new THREE.CylinderGeometry(.3,.45,1.6,10),gold,0,.6+1.8,0);add(s3,new THREE.SphereGeometry(.28,12,10),gold,0,.6+2.85,0);add(s3,new THREE.CylinderGeometry(.42,.42,.12,12),gold,0,.6+3.12,0);add(s3,new THREE.CylinderGeometry(.24,.28,.3,12),gold,0,.6+3.3,0);
+    const sw=add(s3,new THREE.BoxGeometry(.08,1.4,.08),gold,.5,.6+2.4,0);sw.rotation.z=-.5;return s3;};
+  const garden=(g,x,z,n)=>{for(let i=0;i<(n||5);i++){const b=add(g,new THREE.DodecahedronGeometry(rr(.3,.5),0),i%2?M.bush2:M.bush,x+rr(-1,1),1.0,z+rr(-1,1));b.scale.y=.7;
+    for(let k=0;k<3;k++)add(g,new THREE.SphereGeometry(.09,5,4),k%2?M.flowerY:M.flowerR,b.position.x+rr(-.4,.4),1.25,b.position.z+rr(-.4,.4),0,false);}};
+  K.items={hut:(g,x,z,ry,o)=>hut(g,x,z,ry||0,2.2,1.8,1.7,roofs[o&&o.roof||'red']),house:(g,x,z,ry,o)=>hut(g,x,z,ry||0,2.8,2.2,2.2,roofs[o&&o.roof||'red']),
+    tavern:(g,x,z,ry,o)=>tavern(g,x,z,ry,roofs[o&&o.roof||'red']),stall:(g,x,z,ry,o)=>stall(g,x,z,ry,o&&o.col),windmill:(g,x,z,ry)=>windmill(g,x,z,ry),
+    vault:(g,x,z,ry)=>vault(g,x,z,ry||0),lighthouse:(g,x,z)=>lighthouse(g,x,z,8),keep:(g,x,z,ry)=>keep(g,x,z,ry),tower:(g,x,z)=>tower(g,x,z,5,1.4),
+    wall:(g,x,z,ry,o)=>wall(g,x,z,o.x1,o.z1,3),jetty:(g,x,z,ry,o)=>jetty(g,x,z,(o&&o.len)||10,ry||0),shipyard:(g,x,z,ry)=>shipyard(g,x,z,ry||0),
+    palm:(g,x,z)=>makePalm(g,x,.9,z,rr(3.2,4.4),rr(-.4,.4),rr(0,TAU)),garden:(g,x,z,ry,o)=>garden(g,x,z,o&&o.n),statue:(g,x,z,ry)=>statue(g,x,z,ry),
+    cannon:(g,x,z,ry)=>cannon(g,x,1.2,z,ry||0),campfire:(g,x,z)=>{for(let i=0;i<4;i++){const lg=add(g,new THREE.CylinderGeometry(.09,.11,1.1,6),M.bark,x,1.25,z);lg.rotation.order='YXZ';lg.rotation.set(Math.PI/2-.35,i*.8,0);}add(g,new THREE.ConeGeometry(.35,.9,8),fire,x,1.6,z,0,false);glow(g,x,1.7,z,2.6,'#ff9a40');},
+    flag:(g,x,z,ry,o)=>K.flag(g,x,o&&o.y0||.9,z,o&&o.h||6,o.col,o.em,o.ecol)};
+  // build an island from a list of placed items: [[item,x,z,rotation,options],...]
+  K.build=(r,items,lift)=>{seed=31;const g=new THREE.Group();K.ground(g,r,lift||.8);items.forEach(([n,x,z,ry,o])=>K.items[n](g,x,z,ry,o||{}));g.userData.r=r;return g;};
+  // build-mode helpers: a square grid over the grass, and a see-through green "ghost" of the item being placed
+  K.grid=(r,y)=>{const pts=[],s=1.5,n=Math.ceil(r/s);for(let i=-n;i<=n;i++){const a=i*s,h=Math.sqrt(Math.max(0,r*r-a*a));if(h<=0)continue;pts.push(a,y,-h,a,y,h,-h,y,a,h,y,a);}
+    const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));const l=new THREE.LineSegments(gg,new THREE.LineBasicMaterial({color:0xfff2c0,transparent:true,opacity:.55,depthTest:false}));l.renderOrder=4;return l;};
+  K.ghost=(name,ry,o)=>{const g=new THREE.Group();K.items[name](g,0,0,ry||0,o||{});const gm=new THREE.MeshBasicMaterial({color:0x00ff55,transparent:true,opacity:.75,depthWrite:false,fog:false});
+    g.traverse(m=>{if(m.isMesh){m.material=gm;m.castShadow=false;}});const ring=new THREE.Mesh(new THREE.RingGeometry(1.7,2,40),new THREE.MeshBasicMaterial({color:0x5cff8a,transparent:true,opacity:.8,side:THREE.DoubleSide,depthTest:false}));ring.rotation.x=-Math.PI/2;ring.position.y=1.45;ring.renderOrder=5;g.add(ring);return g;};
+  // small picture of one item for the build shop (own renderer, see-through background)
+  K.thumb=(name,o,dist)=>{if(!K.TR){const cv=document.createElement('canvas');cv.width=cv.height=256;const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(256,256,false);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.setClearColor(0,0);
+      const S=new THREE.Scene();S.add(new THREE.HemisphereLight(0xdff2ff,0x5a4630,.9));const d=new THREE.DirectionalLight(0xfff2dd,1.4);d.position.set(5,9,7);S.add(d);K.TR={R,S,cv,cam:new THREE.PerspectiveCamera(32,1,.1,200)};}
+    const T=K.TR,g=new THREE.Group();K.items[name](g,0,0,0,o||{});T.S.add(g);const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()).length();
+    const D=(dist||1.25)*sz;T.cam.position.set(c.x+D*.55,c.y+D*.42,c.z+D*.72);T.cam.lookAt(c);T.R.render(T.S,T.cam);const u=T.cv.toDataURL('image/png');T.S.remove(g);return u;};
   // ---- the three stages ----
   K.island=(level,look)=>{seed=11+level;const g=new THREE.Group(),L0=look||{col:'#a8302a',em:'star',ecol:'#ece8dc'};
     if(level===1){const r=5;K.ground(g,r,.55);
