@@ -5,7 +5,8 @@ from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
 U = 'http://127.0.0.1:8766/tests/browser/app-test.html'
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
-SHOTS = [a for a in sys.argv[2:] if a not in ('beast','winter')] or ['fleet']
+SHOTS = [a for a in sys.argv[2:] if a not in ('beast','winter','portrait')] or ['fleet']
+PORTRAIT = 'portrait' in sys.argv[2:]   # phone held upright, as the game is played
 WINTER = 'winter' in sys.argv[2:]
 BEAST = 'beast' in sys.argv[2:]
 SRC = open(os.path.join(HERE, 'longships.js')).read() + '\n' + open(os.path.join(HERE, 'monsters.js')).read() + '\n' + open(os.path.join(HERE, 'beasts.js')).read() + '\n' + open(os.path.join(HERE, 'winter.js')).read() + '\n' + open(os.path.join(HERE, 'sunken.js')).read()
@@ -26,7 +27,7 @@ D4.cam=(px,py,pz,tx,ty,tz)=>{window.__cv=[[D4.x+px,py,D4.z+pz],[D4.x+tx,ty,D4.z+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch(args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
-        c = b.new_context(viewport={'width': 960, 'height': 540}, device_scale_factor=2)
+        c = b.new_context(viewport={'width': 400, 'height': 800}, device_scale_factor=2.7) if PORTRAIT else b.new_context(viewport={'width': 960, 'height': 540}, device_scale_factor=2)
         A = c.new_page(); errs = []; A.on('pageerror', lambda e: errs.append(str(e)))
         E = lambda s: A.evaluate(f"__t.ev({json.dumps(s)})")
         A.goto(U + '?who=gary&referee=1'); A.wait_for_timeout(1500); A.evaluate("localStorage.clear();localStorage.setItem('bb-gfx','2')")
@@ -78,9 +79,14 @@ def main():
           'u_heart':  "[[-44,17,6],[0,16,0],50]",
           'u_streets':"[[66,7,30],[44,13,-22],55]",
           'u_bell':   "[[-6,33,100],[-20,34,80],48]",
+          # the dive, as the player sees it on the phone (camera follows the bell)
+          'd_descent': "[[24,96,170],[2,8,46],62,[12,72,140]]",
+          'd_explore': "[[16,27,100],[5,2,46],62,[8,16,80]]",
+          'd_grab':    "[[-7,21,37],[0,12,6],56,[0,15.5,9]]",
+          'd_rise':    "[[-44,26,62],[-30,52,28],60,[-30,44,30]]",
         }
-        if any(x.startswith('u_') or x.startswith('s_') for x in SHOTS):
-            E("(()=>{const K=sunkenKit(),U=K.under(),b=K.bell(70);b.position.set(-20,31,80);b.rotation.y=.5;U.S.add(b);"
+        if any(x[:2] in ('u_','s_','d_') for x in SHOTS):
+            E("(()=>{const K=sunkenKit(),U=K.under(),b=K.bell(150);b.position.set(-20,31,80);b.rotation.y=.5;U.S.add(b);D4.ub=b;"
               # the site goes on open water: nearest spot with no island within 60 and clear of the longships
               "let best=null;for(let a=0;a<TAU;a+=.2)for(let r=60;r<=160;r+=10){const x=D4.x+Math.cos(a)*r,z=D4.z+Math.sin(a)*r;let d=1e9;islands.forEach(I=>{d=Math.min(d,Math.hypot(I.x-x,I.z-z)-I.r);});if(d>60&&(!best||r<best.r))best={x,z,r};}"
               "D4.sx=best.x-D4.x;D4.sz=best.z-D4.z;const sf=K.surface();sf.position.set(best.x,0,best.z);scene.add(sf);const bg=K.barge();bg.position.set(best.x-17,0,best.z+12);bg.rotation.y=.5;scene.add(bg);"
@@ -89,13 +95,19 @@ def main():
           's_surface': "(()=>{const x=D4.x+D4.sx-4,z=D4.z+D4.sz+8;window.__cv=[[x,31,z+15],[x,0,z-1.5]];window.__keep=[x+13,z+9];})()",
           's_low':     "D4.cam(D4.sx-38,6,D4.sz+40,D4.sx-6,1.5,D4.sz+2)",
           's_barge':   "D4.cam(D4.sx-26,4.5,D4.sz+20,D4.sx-17,3,D4.sz+12)",
+          # the game's own phone camera (upright phone: 47 up, 44 back) over the barge, your brig alongside
+          'd_surface': "(()=>{const x=D4.x+D4.sx-12,z=D4.z+D4.sz+12;window.__cv=[[x,47,z+44],[x,0,z-3]];window.__keep=[x+2,z+9];})()",
         })
         import base64
         placed = False
         for s in SHOTS:
             if s in UNDER:
+                if PORTRAIT and not getattr(main,'sized',False): E("sunkenKit().size(1080,2160);0"); main.sized=True
+                E("(()=>{const v="+UNDER[s]+";if(v[3])D4.ub.position.set(...v[3]);else D4.ub.position.set(-20,31,80);})();0")
                 d=E("sunkenKit().shoot(..."+UNDER[s]+".slice(0,2),"+UNDER[s]+"[2])")
-                open(os.path.join(OUT,s+'.png'),'wb').write(base64.b64decode(d.split(',')[1])); print(s,'ok',errs[-2:],flush=True); continue
+                open(os.path.join(OUT,s+'.png'),'wb').write(base64.b64decode(d.split(',')[1]))
+                # where the treasure chests land on screen (for placing the on-screen markers)
+                print(s,'ok',errs[-2:],E("JSON.stringify(sunkenKit().chests.map(c=>{const v=new THREE.Vector3();c.getWorldPosition(v);v.y+=1;v.project(sunkenKit().U.cam);return [Math.round((v.x+1)*200),Math.round((1-v.y)*400),+v.z.toFixed(2)];}))"),flush=True); continue
             if s in ('queen','queenface','young','serpent','serpenthead') and not placed:
                 placed = True
                 E("(()=>{const M=(window.__BEAST?beastKit():monKit()),q=M.queen();q.scale.setScalar(2.2);q.position.set(D4.x+10,0,D4.z+140);q.rotation.y=Math.PI*.8;scene.add(q);D4.q=q;"

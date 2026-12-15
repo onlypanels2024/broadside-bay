@@ -22,7 +22,7 @@ Starts 15 February 2027 (six weeks). The update must reach Google Play by about 
 
 ## Still to design (pictures to Gary before anything goes in)
 - Winter look: drifting ice, snowy islands, northern lights.
-- Sunken city and diving bells: first design done 15 Dec (design/season4/sunken.js), "epic, like the lost city"; waiting for Gary's reaction.
+- Sunken city and diving bells: first design done 15 Dec (design/season4/sunken.js), "epic, like the lost city"; Gary chose "dive and explore" (15 Dec): sail onto the glow by the bell barge, tap DIVE, the bell goes down, steer it round the city (drag on the left, GRAB and RISE buttons), find treasure chests before the air runs out, RISE to come back up with the haul. Air, depth, chest count and rewards in the pictures are examples, still to be decided.
 - Your own island (harbour, defences, lighthouse, treasure vault).
 - Create your captain.
 - Season 4 pass rewards.

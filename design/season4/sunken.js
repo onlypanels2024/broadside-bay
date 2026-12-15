@@ -51,7 +51,7 @@ function sunkenKit(){if(window.__SK)return window.__SK;const K={},B=beastKit(),f
     win:new THREE.MeshBasicMaterial({color:'#5fe8ff'}),
     rune:std({color:'#3a4a46',map:K.stT,emissive:'#33dcff',emissiveMap:K.ruT,emissiveIntensity:1.6,roughness:.9}),
     kelp:std({color:'#3a4a1e',roughness:.8,side:THREE.DoubleSide,transparent:true,opacity:.86}),
-    brass:std({color:'#b98f48',metalness:.85,roughness:.32}),
+    brass:std({color:'#d9a94e',metalness:.45,roughness:.35,emissive:'#2a1a06'}),
     porthole:new THREE.MeshBasicMaterial({color:'#ffd98a'}),
     wood:std({color:'#3e2a18',roughness:.9}),
     iron:std({color:'#2a2a2c',metalness:.7,roughness:.5})};
@@ -104,6 +104,16 @@ function sunkenKit(){if(window.__SK)return window.__SK;const K={},B=beastKit(),f
     if(rnd()<.5){const geo=B.displace(new THREE.IcosahedronGeometry(s,3),s*.35,1.6/s,s*.25);const o=M(geo,m);o.scale.y=.6;g.add(o);}
     else for(let i=0;i<7;i++){const h=s*rr(1.2,2.6),b=M(new THREE.CylinderGeometry(s*.05,s*.12,h,5),m);b.position.y=h/2;b.rotation.set(rr(-.6,.6),0,rr(-.6,.6));b.position.x=rr(-.4,.4)*s;g.add(b);}
     return g;};
+  // ---- treasure: an old chest burst open, gold spilling out, glowing so divers can find it in the gloom ----
+  K.chest=()=>{const g=new THREE.Group(),wd=std({color:'#4a3018',roughness:.85}),gold=std({color:'#ffcf5a',emissive:'#a86a00',emissiveIntensity:.6,metalness:.9,roughness:.25});
+    const body=M(new THREE.BoxGeometry(2.2,1.2,1.4),wd);body.position.y=.6;g.add(body);
+    [-.8,0,.8].forEach(x=>{const bd=M(new THREE.BoxGeometry(.14,1.24,1.44),gold);bd.position.set(x,.6,0);g.add(bd);});
+    const lid=new THREE.Group();lid.position.set(0,1.2,-.7);const lt=M(new THREE.CylinderGeometry(.7,.7,2.2,16,1,false,0,Math.PI),wd);lt.rotation.z=Math.PI/2;lt.position.z=.7;lid.add(lt);lid.rotation.x=-1.9;g.add(lid);
+    for(let i=0;i<26;i++){const c=M(new THREE.CylinderGeometry(.16,.16,.05,10),gold,false);c.position.set(rr(-1,1),1.15+rr(0,.35),rr(-.55,.55));c.rotation.set(rr(-.6,.6),0,rr(-.6,.6));g.add(c);}
+    for(let i=0;i<14;i++){const c=M(new THREE.CylinderGeometry(.16,.16,.05,10),gold,false);const a=rnd()*TAU,r=rr(1.2,2.4);c.position.set(Math.cos(a)*r,.05,Math.sin(a)*r);c.rotation.set(rr(-.3,.3),0,rr(-.3,.3));g.add(c);}
+    const pe=M(new THREE.SphereGeometry(.3,16,12),std({color:'#e8f4ff',metalness:.3,roughness:.1,emissive:'#4a6a7a',emissiveIntensity:.4}));pe.position.set(.4,1.45,.1);g.add(pe);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ffcf60',transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(9,9,1);sp.position.y=1.4;g.add(sp);
+    const L=new THREE.PointLight('#ffc860',1.6,16,2);L.position.y=2.2;g.add(L);return g;};
   // ---- the whole city on the sea bed ----
   K.city=()=>{seed=7;blocks.length=0;const g=new THREE.Group();
     const bed=M(new THREE.PlaneGeometry(900,900,90,90),tile(K.m.sand,40,40),false);{const p=bed.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),d=Math.hypot(x,y);p.setZ(i,fbm(x*.01,y*.01,1,4)*8*Math.min(1,Math.max(0,(d-120)/80))+fbm(x*.05,y*.05,2,2)*.6);}bed.geometry.computeVertexNormals();}
@@ -130,6 +140,8 @@ function sunkenKit(){if(window.__SK)return window.__SK;const K={},B=beastKit(),f
     const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#5ff3ff',transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}));gs.scale.set(40,40,1);gs.position.y=7;gs.material.opacity=.95;H.add(gs);
     const beam=new THREE.Mesh(new THREE.CylinderGeometry(2.2,4,34,24,1,true),new THREE.MeshBasicMaterial({map:rayTex,color:'#4ff0ff',transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.rotation.x=Math.PI;beam.position.y=19;H.add(beam);
     K.heart=H;
+    // treasure chests to find: on the avenue, in the temple, at the gate, among the towers and under the fallen arch
+    K.chests=[];[[7,0,66,.4],[0,10.5,9,0],[-8,0,120,2.2],[58,0,18,1],[-62,0,-44,-.6]].forEach(([x,y,z,r])=>{const c=K.chest();c.position.set(x,y,z);c.rotation.y=r;g.add(c);K.chests.push(c);});
     // grand stairway from the inner gate up to the temple
     for(let i=0;i<12;i++){const st=M(new THREE.BoxGeometry(16,.9,2.1),tile(K.m.stone,3,.4));st.position.set(0,i*.87+.45,36+(11-i)*1.9);if(!(i===7||i===3))g.add(st);}
     // the avenue of obelisks out to the great gate
@@ -166,7 +178,8 @@ function sunkenKit(){if(window.__SK)return window.__SK;const K={},B=beastKit(),f
     return g;};
   // ---- the diving bell: riveted bronze, glowing portholes, lowered on a chain ----
   K.bell=(chainLen,noLight)=>{const g=new THREE.Group();const prof=[[0,3.3],[.7,3.26],[1.3,3.02],[1.66,2.5],[1.84,1.7],[1.98,.7],[2.22,.08],[2.3,0],[2.1,-.02]].map(([x,y])=>new THREE.Vector2(x,y));
-    const bm=K.m.brass.clone();bm.map=K.vgT;bm.color.set('#e2b066');bm.side=THREE.DoubleSide;const b=M(new THREE.LatheGeometry(prof,40),bm);g.add(b);
+    // polished brass with a little green in the seams, bright enough to read as the hero in the dark water
+    const bm=K.m.brass.clone();bm.map=K.vgT;bm.color.set('#ffd28a');bm.metalness=.35;bm.roughness=.4;bm.emissive=new THREE.Color('#3a2408');bm.side=THREE.DoubleSide;const b=M(new THREE.LatheGeometry(prof,40),bm);g.add(b);
     [[2.28,.12,.16],[1.9,1.6,.11],[1.6,2.6,.1]].forEach(([r,y,t])=>{const band=M(new THREE.TorusGeometry(r,t,8,48),K.m.brass);band.rotation.x=Math.PI/2;band.position.y=y;g.add(band);});
     const rg=new THREE.SphereGeometry(.07,6,4),ri=new THREE.InstancedMesh(rg,K.m.brass,120),o=new THREE.Object3D();let k=0;[[2.2,.3],[1.93,1.42],[1.88,1.78],[1.62,2.45]].forEach(([r,y])=>{for(let i=0;i<30;i++){const a=i/30*TAU;o.position.set(Math.cos(a)*r,y,Math.sin(a)*r);o.updateMatrix();ri.setMatrixAt(k++,o.matrix);}});g.add(ri);
     for(let i=0;i<4;i++){const a=i/4*TAU+.4,p=new THREE.Group();const rim=M(new THREE.TorusGeometry(.42,.1,8,24),K.m.brass);p.add(rim);const gl=new THREE.Mesh(new THREE.CircleGeometry(.4,24),K.m.porthole);p.add(gl);
@@ -196,6 +209,7 @@ function sunkenKit(){if(window.__SK)return window.__SK;const K={},B=beastKit(),f
     {const n=6000,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=rr(-200,200);p[i*3+1]=rr(0,150);p[i*3+2]=rr(-200,200);}const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(p,3));
       S.add(new THREE.Points(gg,new THREE.PointsMaterial({color:'#d9fbff',size:.35,transparent:true,opacity:.55,depthWrite:false})));}
     const cam=new THREE.PerspectiveCamera(50,W/Hh,.5,1200);U.R=R;U.S=S;U.cam=cam;U.city=city;U.cv=cv;K.U=U;return U;};
+  K.size=(w,h)=>{const U=K.under();U.R.setSize(w,h,false);U.cv.width=w;U.cv.height=h;U.R.setViewport(0,0,w,h);U.cam.aspect=w/h;U.cam.updateProjectionMatrix();};
   K.shoot=(pos,tgt,fov)=>{const U=K.under();U.cam.fov=fov||50;U.cam.updateProjectionMatrix();U.cam.position.set(...pos);U.cam.lookAt(...tgt);
     U.rays.forEach(r=>{r.rotation.y=Math.atan2(U.cam.position.x-r.position.x,U.cam.position.z-r.position.z);});U.R.render(U.S,U.cam);return U.cv.toDataURL('image/png');};
   // ---- at the surface: tower tips breaking the waves, the heart-stone glow beneath, and the bell barge ----
