@@ -11,6 +11,7 @@ Starts 15 February 2027 (six weeks). The update must reach Google Play by about 
 - Season ships: on sale only during their own season first, then added to the normal shipyard for good from the next season. Bought ships are kept forever. So the Season 3 canoes go on sale permanently when Season 4 starts, and the longships do the same from Season 5.
 - Monsters come back as surprises in later seasons: Te Wheke sometimes rises instead of the kraken; the Giant Clam, Reef Serpent and Storm Bird sometimes surface in the hourly sea-monster windows (same rewards as Season 3: 1,500 gold + 600 XP, and the pearl); Season 4's monsters join the list when Season 4 ends. Santa's Evil Helper stays Christmas only. Suggested rate about 1 in 5 appearances (Gary can change it).
 - Rule: every monster must look like a real, beastly monster, never childish. The Kraken Queen and World Serpent should be sculpted models (Meshy, made by Gary from Meshy_prompts.txt), fitted with tools/prepare_model.py plus the colour comparison. Code-built versions (beasts.js) are the fallback.
+- World Serpent size approved by Gary on 15 Dec at 65% ("absolutely perfect"); no spines or membrane on its back.
 
 ## Design files (this folder; nothing used by the game yet)
 - longships.js: the three longships and Norse crews (approved for direction; pictures sent 15 Dec).
