@@ -1,0 +1,56 @@
+# Season 4 design previews: loads the real game page, adds the design models to the sea and takes stills.
+# usage: python3 design/season4/preview.py OUTDIR shots...   (shots: fleet karvi snekkja drakkar crew dragon)
+import json, os, sys
+from playwright.sync_api import sync_playwright
+HERE = os.path.dirname(os.path.abspath(__file__))
+U = 'http://127.0.0.1:8766/tests/browser/app-test.html'
+OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
+SHOTS = sys.argv[2:] or ['fleet']
+SRC = open(os.path.join(HERE, 'longships.js')).read()
+
+SETUP = r"""
+window.D4={};
+// good clear daylight
+D4.at=t=>{window.__wxShift=t-Date.now();window.__refShift=window.__wxShift;};
+(()=>{let best=null;const t0=Date.UTC(2027,1,16,8),t1=Date.UTC(2027,1,26,16);for(let t=t0;t<=t1;t+=900000){const w=weatherAt(t),s=(w.day>.9?1:-5)-w.cloud*1.5-w.rain*3-w.fog*2;if(!best||s>best.s)best={s,t};}D4.at(best.t);})();
+showBanner=function(){};hudNote=function(){};P.inv=1e9;enemies.forEach(e=>e.hp=-99);
+// open water well away from islands and ports
+(()=>{let bx=0,bz=0,bd=-1;for(let k=0;k<400;k++){const x=(Math.random()-.5)*300,z=(Math.random()-.5)*300;let d=1e9;islands.forEach(i=>{d=Math.min(d,Math.hypot(i.x-x,i.z-z)-i.r*2);});if(d>bd){bd=d;bx=x;bz=z;}}D4.x=bx;D4.z=bz;})();
+P.x=D4.x+200;P.z=D4.z+200;P.v=0;
+D4.place=(kind,x,z,a,k,lift)=>{const K=longKit(),g=new THREE.Group(),body=K[kind]();body.scale.setScalar(k);body.position.y=(lift||body.userData.lift)*k+.24;g.add(body);g.position.set(D4.x+x,0,D4.z+z);g.rotation.y=a;scene.add(g);return g;};
+D4.cam=(px,py,pz,tx,ty,tz)=>{window.__cv=[[D4.x+px,py,D4.z+pz],[D4.x+tx,ty,D4.z+tz]];};
+0"""
+
+def main():
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
+        c = b.new_context(viewport={'width': 960, 'height': 540}, device_scale_factor=2)
+        A = c.new_page(); errs = []; A.on('pageerror', lambda e: errs.append(str(e)))
+        E = lambda s: A.evaluate(f"__t.ev({json.dumps(s)})")
+        A.goto(U + '?who=gary&referee=1'); A.wait_for_timeout(1500); A.evaluate("localStorage.clear();localStorage.setItem('bb-gfx','2')")
+        A.evaluate("window.__fakeAds={noAds:true};window.__fakeDb.ref('saves/google_gary').set({gold:5000,earned:0,sunk:0,xp:9500,ships:{brig:true},ship:'brig',daily:{d:Math.floor(Date.now()/86400000),st:1}})")
+        A.click('#goOpen'); A.wait_for_timeout(400); A.click('#joingoogle'); A.wait_for_timeout(600); A.click('#joingo')
+        A.wait_for_function("__t.state==='play'", timeout=90000); A.evaluate('__t.noAI()'); A.wait_for_timeout(1500)
+        A.evaluate("document.getElementById('dailyov').hidden=true")
+        A.add_style_tag(content="*{visibility:hidden!important} #c{visibility:visible!important}")
+        E("const o=cam.lookAt.bind(cam);cam.lookAt=function(v){if(window.__cv){cam.position.set(...window.__cv[0]);return o(new THREE.Vector3(...window.__cv[1]))}return o(v)};0")
+        E(SRC + "\nwindow.longKit=longKit;0")
+        E(SETUP)
+        A.wait_for_timeout(2500)
+        # the three ships side by side, then each one alone
+        E("D4.k=D4.place('karvi',0,-14,Math.PI*.1,.6);D4.s=D4.place('snekkja',0,0,Math.PI*.1,.5);D4.d=D4.place('drakkar',0,15,Math.PI*.1,.45);0")
+        views = {
+          'fleet':   "D4.cam(-26,9,-24,0,2,2)",
+          'karvi':   "D4.cam(-6,3.2,-21,0,1.8,-14)",
+          'snekkja': "D4.cam(-8,3.6,-6.5,0,2,0)",
+          'drakkar': "D4.cam(-9,4,9,1,2.2,15)",
+          'dragon':  "(()=>{const h=D4.d.children[0].userData.head,p=new THREE.Vector3();h.getWorldPosition(p);const f=new THREE.Vector3(1,0,0).applyQuaternion(D4.d.quaternion),sd=new THREE.Vector3(0,0,1).applyQuaternion(D4.d.quaternion);window.__cv=[[p.x+f.x*3.2+sd.x*2.6,p.y+.5,p.z+f.z*3.2+sd.z*2.6],[p.x-f.x*.6,p.y-.15,p.z-f.z*.6]];})()",
+          'crew':    "(()=>{const g=D4.s,c=g.position,f=new THREE.Vector3(1,0,0).applyQuaternion(g.quaternion),sd=new THREE.Vector3(0,0,1).applyQuaternion(g.quaternion);window.__cv=[[c.x+f.x*2.6+sd.x*2.4,2.1,c.z+f.z*2.6+sd.z*2.4],[c.x+f.x*.6,.95,c.z+f.z*.6]];})()",
+          'sterns':  "D4.cam(9,4,-22,0,2,2)",
+        }
+        for s in SHOTS:
+            E(views[s] + ";0"); A.wait_for_timeout(2500)
+            A.screenshot(path=os.path.join(OUT, f'{s}.png'))
+            print(s, 'ok', errs[-2:], flush=True)
+        b.close()
+main()
