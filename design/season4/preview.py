@@ -59,11 +59,17 @@ def main():
           'dragon':  "(()=>{const h=D4.d.children[0].userData.head,p=new THREE.Vector3();h.getWorldPosition(p);const f=new THREE.Vector3(1,0,0).applyQuaternion(D4.d.quaternion),sd=new THREE.Vector3(0,0,1).applyQuaternion(D4.d.quaternion);window.__cv=[[p.x+f.x*3.2+sd.x*2.6,p.y+.5,p.z+f.z*3.2+sd.z*2.6],[p.x-f.x*.6,p.y-.15,p.z-f.z*.6]];})()",
           'crew':    "(()=>{const g=D4.s,c=g.position,f=new THREE.Vector3(1,0,0).applyQuaternion(g.quaternion),sd=new THREE.Vector3(0,0,1).applyQuaternion(g.quaternion);window.__cv=[[c.x+f.x*2.6+sd.x*2.4,2.1,c.z+f.z*2.6+sd.z*2.4],[c.x+f.x*.6,.95,c.z+f.z*.6]];})()",
           'sterns':  "D4.cam(9,4,-22,0,2,2)",
+          # the real in-game camera (landscape, normal zoom: 31 up, 15 back) with the player's brig alongside for size
+          'game_karvi':   "D4.game(D4.k)",
+          'game_snekkja': "D4.game(D4.s)",
+          'game_drakkar': "D4.game(D4.d)",
+          'game_all':     "D4.game(D4.s,1)",
           'wfleet':  "D4.cam(-30,7,-30,0,1.5,0)",
           'wisland': "(()=>{const I=D4.isl;window.__cv=[[I.x+I.r*2.6,4.5,I.z+I.r*2.6],[I.x,1.5,I.z]];})()",
           'wberg':   "D4.cam(20,5,-20,60,6,-70)",
           'wnight':  "(()=>{let best=null;for(let t=Date.UTC(2027,1,16,0);t<=Date.UTC(2027,1,28,0);t+=900000){const w=weatherAt(t),sc=(w.day<.06?1:-5)-w.cloud*2-w.rain*3-w.fog*2;if(!best||sc>best.s)best={s:sc,t};}D4.at(best.t);const W=winterKit();if(!W.sky){W.sky=W.aurora();scene.add(W.sky);}window.__cv=[[D4.x-22,4,D4.z+30],[D4.x+10,16,D4.z-60]];})()",
         }
+        E("D4.game=(g,all)=>{[D4.k,D4.s,D4.d].forEach(o=>o.visible=!!all||o===g);const x=g.position.x,z=g.position.z;window.__cv=all?[[x,46,z+22],[x,0,z-2]]:[[x,31,z+15],[x,0,z-1.5]];window.__keep=[x-(all?13:9),z+2];};0")
         placed = False
         for s in SHOTS:
             if s in ('queen','queenface','young','serpent','serpenthead') and not placed:
@@ -72,9 +78,10 @@ def main():
                   "[[-22,118,.4],[30,122,2.2],[6,108,1.2]].forEach(([x,z,r],i)=>{const y=M.young(i);y.position.set(D4.x+x,0,D4.z+z);y.rotation.y=r;scene.add(y);});"
                   "const sv=M.serpent();sv.scale.setScalar(.65);sv.position.set(D4.x+40,0,D4.z-150);sv.rotation.y=Math.PI*.15;scene.add(sv);D4.sv=sv;"
                   "D4.place('snekkja',-4,96,Math.PI*.35,.5);D4.place('drakkar',60,-128,Math.PI*1.1,.45);})();0")
+            E("window.__keep=null;[D4.k,D4.s,D4.d].forEach(o=>o.visible=true);0")
             E(views[s] + ";0")
             # bring the (hidden) player ship next to the shot: the game draws the sea around it
-            E("(()=>{const t=window.__cv[1];P.x=t[0]+45;P.z=t[2]+45;P.v=0;if(typeof pship!=='undefined'&&pship){pship.visible=false;(pship.userData.ground||[]).forEach(o=>o.visible=false);}})();0"); A.wait_for_timeout(3000)
+            E("(()=>{const t=window.__cv[1],k=window.__keep;P.x=k?k[0]:t[0]+45;P.z=k?k[1]:t[2]+45;P.v=0;if(typeof pship!=='undefined'&&pship){pship.visible=!!k;(pship.userData.ground||[]).forEach(o=>o.visible=!!k);}})();0"); A.wait_for_timeout(3000)
             A.screenshot(path=os.path.join(OUT, f'{s}.png'))
             print(s, 'ok', errs[-2:], flush=True)
         b.close()
