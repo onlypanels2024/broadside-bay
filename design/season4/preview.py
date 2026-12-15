@@ -70,7 +70,7 @@ def main():
                 placed = True
                 E("(()=>{const M=(window.__BEAST?beastKit():monKit()),q=M.queen();q.scale.setScalar(2.2);q.position.set(D4.x+10,0,D4.z+140);q.rotation.y=Math.PI*.8;scene.add(q);D4.q=q;"
                   "[[-22,118,.4],[30,122,2.2],[6,108,1.2]].forEach(([x,z,r],i)=>{const y=M.young(i);y.position.set(D4.x+x,0,D4.z+z);y.rotation.y=r;scene.add(y);});"
-                  "const sv=M.serpent();sv.scale.setScalar(1.4);sv.position.set(D4.x+40,0,D4.z-150);sv.rotation.y=Math.PI*.15;scene.add(sv);D4.sv=sv;"
+                  "const sv=M.serpent();sv.scale.setScalar(1.1);sv.position.set(D4.x+40,0,D4.z-150);sv.rotation.y=Math.PI*.15;scene.add(sv);D4.sv=sv;"
                   "D4.place('snekkja',-4,96,Math.PI*.35,.5);D4.place('drakkar',60,-128,Math.PI*1.1,.45);})();0")
             E(views[s] + ";0")
             # bring the (hidden) player ship next to the shot: the game draws the sea around it

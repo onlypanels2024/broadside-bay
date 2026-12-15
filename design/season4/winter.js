@@ -36,10 +36,22 @@ function winterKit(){if(window.__WK)return window.__WK;const K={on:false,objs:[]
       'gl_FragColor=vec4(c*a*1.6,a);}'});
   K.aurora=()=>{const g=new THREE.Group();[[0,0,1],[40,-30,.8],[-60,25,.7]].forEach(([x,z,s],i)=>{const geo=new THREE.PlaneGeometry(420,70*s,160,8);geo.translate(0,35*s,0);
       const m=new THREE.Mesh(geo,K.auroraM);m.position.set(x,45+i*8,z-260-i*40);m.rotation.x=-.25;m.frustumCulled=false;g.add(m);});return g;};
+  // fully frozen islands: snow over the sand, frosted palms on the harbour islands, snowy pines on all the others
+  K.pineM=std({color:L('#1d4433'),roughness:.85,flatShading:true});K.pineSnow=std({color:L('#f4f9fc'),roughness:.8,flatShading:true});
+  K.freeze=()=>{M.sand.map=null;M.sand.color=L('#eef4f8');M.sand.needsUpdate=true;M.frond.color=L('#e4eee9');M.bark.color=L('#5a4a3e');
+    const palm0=makePalm,build0=buildIsland;let port=false;
+    buildIsland=function(I){port=!!I.port;return build0(I);};
+    makePalm=function(parent,x,y0,z,h,lean,rot){if(port)return palm0(parent,x,y0,z,h,lean,rot);
+      const p=new THREE.Group();p.position.set(x,y0,z);p.rotation.y=rot;parent.add(p);const H=h*1.15,geos=[];
+      const tr=new THREE.CylinderGeometry(.14,.22,H*.35,7);tr.translate(0,H*.17,0);geos.push(tr);p.add(new THREE.Mesh(tr,M.bark));
+      for(let k=0;k<4;k++){const t=k/4,rr=(1.6-t*1.15)*(h/4.2),hh=H*.36,y=H*.25+t*H*.6;
+        const c=new THREE.ConeGeometry(rr,hh,8);c.translate(0,y+hh/2,0);geos.push(c);p.add(new THREE.Mesh(c,K.pineM));
+        const sn=new THREE.ConeGeometry(rr*.92,hh*.55,8);sn.translate(0,y+hh*.72,0);geos.push(sn);p.add(new THREE.Mesh(sn,K.pineSnow));}
+      return geos;};};
   // switch the whole look on around a point (x, z)
   K.apply=(cx,cz,night)=>{
     for(const k in K.sea){waterMat.uniforms[k].value.copy(K.sea[k]);if(typeof WATER0!=='undefined')WATER0[k].copy(K.sea[k]);}
-    if(typeof xmasIslands==='function'){xmasIslands(true);for(const I of islands)if(I.g){dropIsland(I);buildIsland(I);}}
+    if(typeof xmasIslands==='function'){xmasIslands(true);K.freeze();for(const I of islands)if(I.g){dropIsland(I);buildIsland(I);}}
     const add=o=>{scene.add(o);K.objs.push(o);return o;};
     // ice floes scattered across the sea, kept clear of the ship lane in the middle
     for(let i=0;i<70;i++){const a=r(0,TAU),d=r(14,140),x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;let ok=true;islands.forEach(I=>{if(Math.hypot(I.x-x,I.z-z)<I.r*1.8+4)ok=false;});if(!ok)continue;
