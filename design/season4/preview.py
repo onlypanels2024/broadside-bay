@@ -9,14 +9,14 @@ SHOTS = [a for a in sys.argv[2:] if a not in ('beast','winter','portrait')] or [
 PORTRAIT = 'portrait' in sys.argv[2:]   # phone held upright, as the game is played
 WINTER = 'winter' in sys.argv[2:]
 BEAST = 'beast' in sys.argv[2:]
-SRC = open(os.path.join(HERE, 'longships.js')).read() + '\n' + open(os.path.join(HERE, 'monsters.js')).read() + '\n' + open(os.path.join(HERE, 'beasts.js')).read() + '\n' + open(os.path.join(HERE, 'winter.js')).read() + '\n' + open(os.path.join(HERE, 'sunken.js')).read()
+SRC = open(os.path.join(HERE, 'longships.js')).read() + '\n' + open(os.path.join(HERE, 'monsters.js')).read() + '\n' + open(os.path.join(HERE, 'beasts.js')).read() + '\n' + open(os.path.join(HERE, 'winter.js')).read() + '\n' + open(os.path.join(HERE, 'sunken.js')).read() + '\n' + open(os.path.join(HERE, 'island.js')).read()
 
 SETUP = r"""
 window.D4={};window.__xmas=false;
 // good clear daylight
 D4.at=t=>{window.__wxShift=t-Date.now();window.__refShift=window.__wxShift;};
 (()=>{let best=null;const t0=Date.UTC(2027,1,16,8),t1=Date.UTC(2027,1,26,16);for(let t=t0;t<=t1;t+=900000){const w=weatherAt(t),s=(w.day>.9?1:-5)-w.cloud*1.5-w.rain*3-w.fog*2;if(!best||s>best.s)best={s,t};}D4.at(best.t);})();
-showBanner=function(){};hudNote=function(){};P.inv=1e9;enemies.forEach(e=>e.hp=-99);
+showBanner=function(){};hudNote=function(){};seamKind=()=>null;sharkRises=()=>false;krakenTick=function(){};try{if(kraken&&kraken.g)kraken.g.visible=false;}catch(e){}/* no surprise sea monsters, sharks or kraken in the design pictures */P.inv=1e9;enemies.forEach(e=>e.hp=-99);
 // open water well away from islands and ports
 (()=>{let bx=0,bz=0,bd=-1;for(let k=0;k<400;k++){const x=(Math.random()-.5)*300,z=(Math.random()-.5)*300;let d=1e9;islands.forEach(i=>{d=Math.min(d,Math.hypot(i.x-x,i.z-z)-i.r*2);});if(d>bd){bd=d;bx=x;bz=z;}}D4.x=bx;D4.z=bz;})();
 P.x=D4.x+200;P.z=D4.z+200;P.v=0;
@@ -37,7 +37,7 @@ def main():
         A.evaluate("document.getElementById('dailyov').hidden=true")
         A.add_style_tag(content="*{visibility:hidden!important} #c{visibility:visible!important}")
         E("const o=cam.lookAt.bind(cam);cam.lookAt=function(v){if(window.__cv){cam.position.set(...window.__cv[0]);return o(new THREE.Vector3(...window.__cv[1]))}return o(v)};0")
-        E(SRC + "\nwindow.longKit=longKit;window.monKit=monKit;window.beastKit=beastKit;window.winterKit=winterKit;window.sunkenKit=sunkenKit;0")
+        E(SRC + "\nwindow.longKit=longKit;window.monKit=monKit;window.beastKit=beastKit;window.winterKit=winterKit;window.sunkenKit=sunkenKit;window.islandKit=islandKit;0")
         E(SETUP)
         if BEAST: E("window.__BEAST=1;0")
         A.wait_for_timeout(2500)
@@ -98,6 +98,15 @@ def main():
           # the game's own phone camera (upright phone: 47 up, 44 back) over the barge, your brig alongside
           'd_surface': "(()=>{const x=D4.x+D4.sx-12,z=D4.z+D4.sz+12;window.__cv=[[x,47,z+44],[x,0,z-3]];window.__keep=[x+2,z+9];})()",
         })
+        # your own island: the three stages side by side on open water, your brig moored at the fortress
+        if any(x[:2]=='i_' for x in SHOTS):
+            E("(()=>{let best=null;for(let a=0;a<TAU;a+=.15)for(let r=80;r<=260;r+=10){const x=D4.x+Math.cos(a)*r,z=D4.z+Math.sin(a)*r;let d=1e9;islands.forEach(I=>{d=Math.min(d,Math.hypot(I.x-x,I.z-z)-I.r);});[[60,-70],[-90,-40],[30,110],[-40,-150]].forEach(([bx,bz])=>{d=Math.min(d,Math.hypot(D4.x+bx-x,D4.z+bz-z)-30);});if(d>100&&(!best||r<best.r))best={x,z,r};}"
+              "const K=islandKit();D4.I=[];[[-62,1],[0,2],[70,3]].forEach(([dx,lv])=>{const g=K.island(lv);g.position.set(best.x+dx,0,best.z);scene.add(g);D4.I.push(g);});})();0")
+        IV = {1:(16,9,22,0,2,0),2:(22,12,30,0,2.5,0),3:(30,17,40,2,3,0)}
+        for lv,(a1,a2,a3,b1,b2,b3) in IV.items():
+            views['i_%d'%lv]="(()=>{const c=D4.I[%d].position,dk=D4.I[2].userData.dock;window.__cv=[[c.x+%s,%s,c.z+%s],[c.x+%s,%s,c.z+%s]];window.__keep=[D4.I[2].position.x+dk.x,D4.I[2].position.z+dk.z];})()"%(lv-1,a1,a2,a3,b1,b2,b3)
+        views['i_all']="(()=>{const c=D4.I[1].position,dk=D4.I[2].userData.dock;window.__cv=[[c.x+4,36,c.z+120],[c.x+4,0,c.z+4]];window.__keep=[D4.I[2].position.x+dk.x,D4.I[2].position.z+dk.z];})()"
+        views['i_game']="(()=>{const c=D4.I[2].position,dk=D4.I[2].userData.dock;const x=c.x+5,z=c.z+2;window.__cv=[[x,47,z+44],[x,0,z-3]];window.__keep=[c.x+dk.x,c.z+dk.z];})()"
         import base64
         placed = False
         for s in SHOTS:

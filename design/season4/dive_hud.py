@@ -1,15 +1,17 @@
 # Season 4 design: puts the planned dive controls (air, depth, treasure, steer pad, GRAB / RISE / DIVE) over the
 # dive pictures from preview.py, in the game's own fonts and colours, at the size of an upright phone.
-# usage: python3 design/season4/dive_hud.py IN_DIR OUT_DIR    (needs the local server on 8766 for the fonts)
+# usage: python3 design/season4/dive_hud.py IN_DIR OUT_DIR    
 import os, sys, base64
 from playwright.sync_api import sync_playwright
 IN, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
-F = 'http://127.0.0.1:8766/www/fonts/'
+# the game's own font files, embedded so the picture page can always use them
+_FD = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'www', 'fonts')
+_f = lambda n: 'data:font/woff2;base64,' + base64.b64encode(open(os.path.join(_FD, n), 'rb').read()).decode()
 CSS = f"""
-@font-face{{font-family:Cinzel;font-weight:600;src:url({F}cinzel-latin-600-normal.woff2)}}
-@font-face{{font-family:Cinzel;font-weight:800;src:url({F}cinzel-latin-800-normal.woff2)}}
-@font-face{{font-family:'Barlow Semi Condensed';font-weight:600;src:url({F}barlow-semi-condensed-latin-600-normal.woff2)}}
-@font-face{{font-family:'Barlow Semi Condensed';font-weight:700;src:url({F}barlow-semi-condensed-latin-700-normal.woff2)}}
+@font-face{{font-family:Cinzel;font-weight:600;src:url({_f('cinzel-latin-600-normal.woff2')})}}
+@font-face{{font-family:Cinzel;font-weight:800;src:url({_f('cinzel-latin-800-normal.woff2')})}}
+@font-face{{font-family:'Barlow Semi Condensed';font-weight:600;src:url({_f('barlow-semi-condensed-latin-600-normal.woff2')})}}
+@font-face{{font-family:'Barlow Semi Condensed';font-weight:700;src:url({_f('barlow-semi-condensed-latin-700-normal.woff2')})}}
 :root{{--display:"Cinzel",serif;--body:"Barlow Semi Condensed",sans-serif;--brass:#d6b262;--brass-hi:#f1d897;--parch:#efe4c8;--muted:#a9c0c8;--text:#eef5f7}}
 *{{box-sizing:border-box;margin:0}} body{{width:400px;height:800px;overflow:hidden;position:relative;font-family:var(--body);color:var(--text);background:#000 center/cover no-repeat}}
 .panel{{position:absolute;background:rgba(8,24,32,.74);border:1px solid rgba(214,178,98,.38);border-radius:10px;padding:7px 11px;box-shadow:0 6px 18px rgba(0,0,0,.4)}}

@@ -7,6 +7,7 @@ Starts 15 February 2027 (six weeks). The update must reach Google Play by about 
 - Everything combined into one season, released in two parts:
   - 15 Feb (launch): winter seas, three longships, the Kraken Queen and her young, the World Serpent, create your captain, fleet wars, season pass, Season 4 Google Play leaderboard.
   - About 1 Mar (mid-season update): your own island (permanent, kept after Season 4) and the sunken city with diving bells.
+  - CHANGED 15 Dec: Gary wants ONE update with everything (no separate mid-season update). Work down the design list (your own island, create your captain, Season 4 pass rewards), then build it all.
 - Longships: Karvi (throwing axes), Snekkja (spears), Drakkar (dragon head, archers). Norse crews with nose-guard helmets (no horns), round shields.
 - Season ships: on sale only during their own season first, then added to the normal shipyard for good from the next season. Bought ships are kept forever. So the Season 3 canoes go on sale permanently when Season 4 starts, and the longships do the same from Season 5.
 - Monsters come back as surprises in later seasons: Te Wheke sometimes rises instead of the kraken; the Giant Clam, Reef Serpent and Storm Bird sometimes surface in the hourly sea-monster windows (same rewards as Season 3: 1,500 gold + 600 XP, and the pearl); Season 4's monsters join the list when Season 4 ends. Santa's Evil Helper stays Christmas only. Suggested rate about 1 in 5 appearances (Gary can change it).
@@ -23,6 +24,6 @@ Starts 15 February 2027 (six weeks). The update must reach Google Play by about 
 ## Still to design (pictures to Gary before anything goes in)
 - Winter look: drifting ice, snowy islands, northern lights.
 - Sunken city and diving bells: first design done 15 Dec (design/season4/sunken.js), "epic, like the lost city"; Gary chose "dive and explore" (15 Dec): sail onto the glow by the bell barge, tap DIVE, the bell goes down, steer it round the city (drag on the left, GRAB and RISE buttons), find treasure chests before the air runs out, RISE to come back up with the haul. Air, depth, chest count and rewards in the pictures are examples, still to be decided. Gary approved the Sunken City and dive design on 15 Dec ("publish it") as shown.
-- Your own island (harbour, defences, lighthouse, treasure vault).
+- Your own island (harbour, defences, lighthouse, treasure vault). First design done 15 Dec (design/season4/island.js): three stages, Castaway Camp -> Harbour Town -> Sea Fortress, flies the player's own flag and emblem, turns snowy in Season 4. What each building does and the prices are suggestions, still Gary's to decide. Waiting for his reaction.
 - Create your captain.
 - Season 4 pass rewards.
