@@ -120,6 +120,25 @@ function captainKit(){if(window.__CK)return window.__CK;const K={};
     for(let f=0;f<4;f++){const F=new THREE.Group();F.position.set(-.028+f*.019,-.08,0);F.rotation.x=curl;H.add(F);const L1=.035-Math.abs(f-1.5)*.004;add(F,new THREE.CylinderGeometry(.0085,.009,L1,8),sk,0,-L1/2,0);
       const F2=new THREE.Group();F2.position.y=-L1;F2.rotation.x=curl*.8;F.add(F2);add(F2,new THREE.CylinderGeometry(.0075,.0085,L1*.85,8),sk,0,-L1*.42,0);add(F2,new THREE.SphereGeometry(.0076,8,6),sk,0,-L1*.85,0);}
     const T=new THREE.Group();T.position.set(s*.04,-.03,.012);T.rotation.set(.4,0,-s*.7);H.add(T);add(T,new THREE.CylinderGeometry(.01,.011,.045,8),sk,0,-.022,0);add(T,new THREE.SphereGeometry(.0095,8,6),sk,0,-.045,0);return H;};
+  // ==== detail pass (Gary: "a good start, but I want more detail") ====
+  const cvs=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;};
+  const goldVine=(x,x0,y0,len,vert,sc)=>{x.save();x.strokeStyle='#e9c25a';x.fillStyle='#f3d888';x.lineWidth=2.2*sc;x.beginPath();for(let i=0;i<=len;i+=2){const a=Math.sin(i/(9*sc))*4*sc;vert?x.lineTo(x0+a,y0+i):x.lineTo(x0+i,y0+a);}x.stroke();
+    for(let i=6;i<len;i+=18*sc){const a=Math.sin(i/(9*sc))*4*sc,s=(Math.floor(i/(18*sc))%2?1:-1);x.beginPath();vert?x.ellipse(x0+a+s*5*sc,y0+i,4*sc,2*sc,s*.6,0,TAU):x.ellipse(x0+i,y0+a+s*5*sc,2*sc,4*sc,s*.6,0,TAU);x.fill();x.beginPath();vert?x.arc(x0+a-s*4*sc,y0+i+6*sc,1.6*sc,0,TAU):x.arc(x0+i+6*sc,y0+a-s*4*sc,1.6*sc,0,TAU);x.fill();}x.restore();};
+  // frock coat cloth: wool with gold-embroidered borders down both front edges and round the hem
+  const coatTex=(col)=>cache['ct'+col]||(cache['ct'+col]=cvs(1024,1024,(x,w,h)=>{x.fillStyle=col;x.fillRect(0,0,w,h);const id=x.getImageData(0,0,w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=(j*w+i)*4,n=(nz(i*.7,j*.7,3)-.5)*22+(((i>>1)+(j>>1))%2?6:-6);id.data[o]+=n;id.data[o+1]+=n;id.data[o+2]+=n;}x.putImageData(id,0,0);
+    const band=(x0,y0,bw,bh,vert)=>{x.fillStyle='rgba(0,0,0,.22)';x.fillRect(x0,y0,bw,bh);x.strokeStyle='#d9ad45';x.lineWidth=3;x.strokeRect(x0+3,y0+3,bw-6,bh-6);goldVine(x,vert?x0+bw/2:x0,vert?y0:y0+bh/2,vert?bh:bw,vert,1.3);};
+    band(0,0,46,h,true);band(w-46,0,46,h,true);band(0,h-58,w,58,false);for(let k=0;k<7;k++){x.fillStyle='rgba(0,0,0,.25)';x.fillRect(52,h*.18+k*h*.075,26,5);x.fillRect(w-78,h*.18+k*h*.075,26,5);}}));
+  // cuff and collar facing with gold lace edging
+  const laceTex=(col)=>cache['lt'+col]||(cache['lt'+col]=cvs(256,64,(x,w,h)=>{x.fillStyle=col;x.fillRect(0,0,w,h);x.fillStyle='#d9ad45';x.fillRect(0,0,w,9);x.fillRect(0,h-9,w,9);goldVine(x,0,h/2,w,false,.9);}));
+  // brocade waistcoat: damask flowers woven into the cloth
+  const brocade=(col)=>cache['br'+col]||(cache['br'+col]=std({map:cvs(256,256,(x,w,h)=>{x.fillStyle=col;x.fillRect(0,0,w,h);x.fillStyle='rgba(230,190,110,.38)';x.strokeStyle='rgba(230,190,110,.45)';x.lineWidth=2;
+    for(let j=0;j<4;j++)for(let i=0;i<4;i++){const cx=i*64+(j%2)*32+16,cy=j*64+16;for(let p=0;p<6;p++){x.beginPath();x.ellipse(cx+Math.cos(p/6*TAU)*8,cy+Math.sin(p/6*TAU)*8,7,3,p/6*TAU,0,TAU);x.fill();}x.beginPath();x.arc(cx,cy,3,0,TAU);x.stroke();x.beginPath();x.moveTo(cx,cy+12);x.quadraticCurveTo(cx+14,cy+24,cx,cy+34);x.stroke();}}),roughness:.55,metalness:.1}));
+  // face colouring: warmer cheeks, nose and ears, shadowed eye sockets, a dark shave line on the men, lines on older faces
+  const faceTex=(i,fem,old)=>cache['f'+i+fem+old]||(cache['f'+i+fem+old]=cvs(512,256,(x,w,h)=>{x.fillStyle=K.SKIN[i];x.fillRect(0,0,w,h);const rg=(cx,cy,r,c)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r);};
+    const fx=128;[-1,1].forEach(s=>{rg(fx+s*34,146,30,'rgba(200,70,60,.22)');rg(fx+s*16,118,13,'rgba(60,30,30,.28)');});rg(fx,150,12,'rgba(190,70,60,.22)');rg(fx-128,130,24,'rgba(200,80,70,.15)');rg(fx+128,130,24,'rgba(200,80,70,.15)');
+    if(!fem){x.fillStyle='rgba(40,40,50,.16)';x.beginPath();x.ellipse(fx,180,58,30,0,0,TAU);x.fill();}
+    if(old){x.strokeStyle='rgba(70,40,30,.28)';x.lineWidth=1.3;for(let k=0;k<3;k++){x.beginPath();x.moveTo(fx-26,92+k*6);x.quadraticCurveTo(fx,88+k*6,fx+26,92+k*6);x.stroke();}[-1,1].forEach(s=>{for(let k=0;k<3;k++){x.beginPath();x.moveTo(fx+s*28,114+k*4);x.lineTo(fx+s*36,112+k*5);x.stroke();}x.beginPath();x.moveTo(fx+s*10,150);x.quadraticCurveTo(fx+s*22,162,fx+s*20,176);x.stroke();});}
+    const id=x.getImageData(0,0,w,h);for(let k=0;k<id.data.length;k+=4){const n=(nz((k/4)%w*.9,Math.floor(k/4/w)*.9,13)-.5)*10;id.data[k]+=n;id.data[k+1]+=n;id.data[k+2]+=n;}x.putImageData(id,0,0);}));
   K.make=(o)=>{o=Object.assign({skin:2,body:'m',hair:'long',hairCol:1,beard:'full',hat:'tricorn',coat:'long',coatCol:0,trim:'gold',shirt:'#ece4d2',pants:'#3a2c22',boots:'#221812',extras:[]},o||{});
     const g=new THREE.Group(),F=o.body==='f',sk=skinM(o.skin),hm=hairM(o.hairCol),cm=cloth(K.COAT[o.coatCol]),tr=o.trim==='silver'?SILVER:GOLD,X=o.extras||[],sw=F?.88:1,hip=F?1.06:1;
     const facing=K.COAT[o.coatCol]==='#e9e1cc'?'#7a1e22':'#e8e0cc';
@@ -130,7 +149,7 @@ function captainKit(){if(window.__CK)return window.__CK;const K={};
         add(g,bg,leather(o.boots),lx+s*.012,0,.01);const ft=add(g,new THREE.SphereGeometry(.06,18,12),leather(o.boots),lx+s*.012,.04,.085);ft.scale.set(.92,.62,1.75);add(g,new THREE.BoxGeometry(.11,.03,.25),leather('#140d08'),lx+s*.012,.015,.06);
         add(g,new THREE.BoxGeometry(.07,.05,.06),leather('#140d08'),lx+s*.012,.025,-.06);}});
     // torso with chest and waist, shirt front, waistcoat, belt with buckle, sash with hanging ends
-    const torso=add(g,lathe([[0,.93],[.17*hip,.93],[.175*hip,1.0],[.16,1.1],[.17*sw,1.2],[.195*sw,1.32],[.2*sw,1.4],[.17*sw,1.47],[.09,1.52],[.05,1.55],[0,1.55]],32),cloth(o.coat==='shirt'?o.shirt:'#5b3f2a'));torso.scale.z=.7;
+    const torso=add(g,lathe([[0,.93],[.17*hip,.93],[.175*hip,1.0],[.16,1.1],[.17*sw,1.2],[.195*sw,1.32],[.2*sw,1.4],[.17*sw,1.47],[.09,1.52],[.05,1.55],[0,1.55]],32),(o.coat==='shirt'?cloth(o.shirt):brocade(o.vest||'#5b3a26')));torso.scale.z=.7;
     if(F){[-1,1].forEach(s=>{const b=add(g,new THREE.SphereGeometry(.07,16,12),torso.material,s*.065,1.33,.09);b.scale.set(1,.85,.8);});}
     const shirtF=add(g,new THREE.BoxGeometry(.12,.3,.02),cloth(o.shirt),0,1.35,.128);for(let i=0;i<6;i++)add(g,new THREE.TorusGeometry(.02,.008,5,10,Math.PI),cloth(o.shirt),0,1.44-i*.025,.14).rotation.z=Math.PI;
     if(o.coat!=='shirt')for(let i=0;i<5;i++)add(g,new THREE.SphereGeometry(.012,8,6),tr,.04,1.02+i*.07,.122);
@@ -138,7 +157,7 @@ function captainKit(){if(window.__CK)return window.__CK;const K={};
     const sash=cloth(o.sashCol||'#8e2424');const sa=add(g,new THREE.TorusGeometry(.182*hip,.035,8,32),sash,0,1.03,0);sa.rotation.x=Math.PI/2;sa.scale.y=.7;[[-.11,.0],[-.14,.06]].forEach(([dx,rz],i)=>{const e=add(g,new THREE.BoxGeometry(.05,.22-i*.04,.012),sash,dx,.9-i*.02,.1);e.rotation.z=rz+.1;});
     // frock coat: open front, wide skirts with a back vent hanging in folds, deep turned-back cuffs, collar and lapels, gold edging and buttons
     if(o.coat==='long'||o.coat==='short'){const lo=o.coat==='long'?.4:.8;const cg=lathe([[.15,lo],[.3*hip,lo],[.27*hip,lo+.18],[.215*hip,.92],[.2,1.02],[.2*sw,1.18],[.215*sw,1.32],[.215*sw,1.41],[.17*sw,1.49],[.1,1.54]],48,Math.PI/2+.36,TAU-.72);folds(cg,.09,9,lo,.98);
-      const cmD=cm.clone();cmD.side=THREE.DoubleSide;const co=add(g,cg,cmD);co.scale.z=.76;
+      const cmD=std({map:coatTex(K.COAT[o.coatCol]),bumpMap:weave,bumpScale:.003,roughness:.85});const co=add(g,cg,cmD);co.scale.z=.76;const lin=add(g,cg,std({color:L(o.lining||(o.coatCol===6?'#7a1e22':'#c9a24a')),roughness:.35,metalness:.15,side:THREE.BackSide}));lin.scale.set(.995,1,.755);
       const hemG=new THREE.TorusGeometry(.3*hip,.01,5,48,TAU-.72);const hem=add(g,hemG,tr,0,lo+.012,0);hem.rotation.set(Math.PI/2,0,Math.PI/2+.36);hem.scale.y=.76;
       [-1,1].forEach(s=>{const ed=add(g,new THREE.BoxGeometry(.012,1.5-lo-.08,.012),tr,s*.08,(lo+1.5)/2-.02,.17);ed.rotation.z=-s*.04;const lp=add(g,new THREE.BoxGeometry(.065,.3,.012),cm,s*.095,1.33,.145);add(g,new THREE.BoxGeometry(.008,.3,.014),tr,s*.128,1.33,.15).rotation.z=s*.22;lp.rotation.set(-.15,s*.25,s*.22);
         for(let i=0;i<5;i++)add(g,new THREE.SphereGeometry(.0135,10,8),tr,s*.115,1.0+i*.075,.152);const pk=add(g,new THREE.BoxGeometry(.13,.05,.02),cm,s*.17,.86,.14);pk.rotation.y=s*.4;add(g,new THREE.BoxGeometry(.13,.008,.022),tr,s*.17,.885,.141).rotation.y=s*.4;});
@@ -149,7 +168,7 @@ function captainKit(){if(window.__CK)return window.__CK;const K={};
     const sl=o.coat==='long'||o.coat==='short'?cm:cloth(o.shirt),cuff=o.coat==='long'||o.coat==='short';
     const ARMS=[[-1,V3(-.215*sw,1.44,0),V3(-.285,1.2,-.03),V3(-.25,1.0,.07),.9],[1,V3(.215*sw,1.44,0),V3(.29,1.19,.02),V3(.3,.97,.08),.35]];
     ARMS.forEach(([s,sh,el,wr,curl])=>{add(g,new THREE.SphereGeometry(.064,16,12),sl,sh.x,sh.y-.015,sh.z);limb(g,sh.toArray(),el.toArray(),.07,.06,sl);limb(g,el.toArray(),wr.toArray(),.062,.052,sl);
-      if(cuff){const c=add(g,new THREE.CylinderGeometry(.078,.068,.09,18,1,true),Object.assign(cloth(facing).clone(),{side:THREE.DoubleSide}),0,0,0);c.position.copy(wr).addScaledVector(el.clone().sub(wr).normalize(),.03);c.quaternion.setFromUnitVectors(V3(0,1,0),el.clone().sub(wr).normalize());
+      if(cuff){const c=add(g,new THREE.CylinderGeometry(.078,.068,.09,18,1,true),std({map:laceTex(facing),roughness:.8,side:THREE.DoubleSide}),0,0,0);c.position.copy(wr).addScaledVector(el.clone().sub(wr).normalize(),.03);c.quaternion.setFromUnitVectors(V3(0,1,0),el.clone().sub(wr).normalize());
         for(let k=0;k<3;k++)add(g,new THREE.SphereGeometry(.009,6,4),tr,c.position.x+s*.06,c.position.y+(k-1)*.022,c.position.z+.03);}
       const ruf=add(g,new THREE.ConeGeometry(.055,.05,14,1,true),Object.assign(cloth(o.shirt).clone(),{side:THREE.DoubleSide}),0,0,0);ruf.position.copy(wr).addScaledVector(wr.clone().sub(el).normalize(),.015);ruf.quaternion.setFromUnitVectors(V3(0,1,0),el.clone().sub(wr).normalize());
       const hp=wr.clone().addScaledVector(wr.clone().sub(el).normalize(),.03);
@@ -157,7 +176,7 @@ function captainKit(){if(window.__CK)return window.__CK;const K={};
       else hand(g,hp,wr.clone().sub(el),sk,curl,s);});
     // head and neck
     const H=new THREE.Group();H.position.set(0,1.7,.005);g.add(H);add(H,new THREE.CylinderGeometry(.048,.058,.12,16),sk,0,-.115,-.005);
-    const hd=add(H,headGeo(F,o.skin),sk,0,0,0);hd.scale.setScalar(.112);
+    const hd=add(H,headGeo(F,o.skin),std({map:faceTex(o.skin,F,!!o.old),bumpMap:pores,bumpScale:.0015,roughness:.6}),0,0,0);hd.scale.setScalar(.112);
     [-1,1].forEach(s=>{const ear=add(H,new THREE.SphereGeometry(.026,12,10),sk,s*.09,-.005,-.012);ear.scale.set(.42,1,.72);ear.rotation.y=s*.3;
       const pat=s<0&&X.includes('eyepatch');if(pat){const p=add(H,new THREE.SphereGeometry(.03,16,10,0,TAU,0,Math.PI*.4),plain('#141414',{roughness:.5}),s*.029,.016,.084);p.rotation.x=Math.PI/2;const st=add(H,new THREE.TorusGeometry(.105,.004,5,40),plain('#141414'),0,.03,-.005);st.rotation.set(Math.PI/2-.3,0,.3);}
       else{const e=add(H,new THREE.SphereGeometry(.0145,16,12),plain('#f1ede4',{roughness:.25}),s*.029,.014,.081);add(H,new THREE.SphereGeometry(.0075,12,10),plain(['#3a2614','#28536e','#3b5d33','#4a3020'][(o.skin+o.hairCol)%4],{roughness:.15}),s*.029,.014,.0925);
@@ -203,6 +222,20 @@ function captainKit(){if(window.__CK)return window.__CK;const K={};
       [-1,1].forEach(s=>{add(P,new THREE.SphereGeometry(.007,8,6),plain('#f2f0e8'),s*.022,.16,.047);add(P,new THREE.SphereGeometry(.004,6,4),plain('#050505'),s*.024,.16,.052);const w=add(P,new THREE.SphereGeometry(.04,14,10),wc,s*.042,.055,-.012);w.scale.set(.32,1.3,.9);w.rotation.z=s*.12;});
       const tl=add(P,new THREE.BoxGeometry(.028,.16,.008),wc,0,-.07,-.05);tl.rotation.x=.45;const t2=add(P,new THREE.BoxGeometry(.02,.13,.008),plain('#c8302a'),0,-.06,-.045);t2.rotation.x=.4;
       [-1,1].forEach(s=>add(P,new THREE.TorusGeometry(.012,.004,6,10,Math.PI),plain('#6a6a6a'),s*.015,-.005,.02).rotation.y=Math.PI/2);}
+    // ---- more detail: cravat with lace, sword belt across the chest, pouches, powder horn, spyglass, rings, nostrils, lashes, hat braid and cockade ----
+    const lace=std({color:L(o.shirt),roughness:.8,side:THREE.DoubleSide});add(g,new THREE.CylinderGeometry(.062,.066,.05,18),cloth(o.shirt),0,1.55,.0);
+    for(let k=0;k<5;k++)[-1,1].forEach(s=>{const j=add(g,new THREE.SphereGeometry(.03-k*.002,14,10),lace,s*.012,1.51-k*.03,.12+k*.004);j.scale.set(1.1,.55,.3);j.rotation.z=s*.35;});
+    const bd=new THREE.Group();g.add(bd);const bpath=new THREE.CatmullRomCurve3([V3(.2*sw,1.47,.04),V3(.12,1.36,.16),V3(-.02,1.17,.17),V3(-.15,.98,.15),V3(-.22,.88,.08)]);add(bd,new THREE.TubeGeometry(bpath,40,.022,6),leather('#3b2414')).scale.set(1,1,.92);
+    const bb=bpath.getPoint(.5);add(bd,new THREE.BoxGeometry(.055,.05,.015),tr,bb.x,bb.y,bb.z+.01).rotation.z=.7;add(bd,new THREE.BoxGeometry(.03,.03,.017),leather('#3b2414'),bb.x,bb.y,bb.z+.012).rotation.z=.7;
+    for(let k=1;k<10;k++){if(k===5)continue;const pp=bpath.getPoint(k/10);add(bd,new THREE.SphereGeometry(.006,6,4),tr,pp.x,pp.y,pp.z+.018);}
+    [[.15,.9,.11],[.06,.89,.15]].forEach(([px,py,pz],k)=>{const pu=add(g,new THREE.BoxGeometry(.07,.08,.04),leather(k?'#4a2c18':'#3b2414'),px,py,pz);pu.rotation.y=-.3;add(g,new THREE.BoxGeometry(.074,.035,.044),leather('#2a1a10'),px,py+.03,pz+.003).rotation.y=-.3;add(g,new THREE.SphereGeometry(.007,6,4),tr,px,py+.02,pz+.025);});
+    const horn=new THREE.Group();horn.position.set(.19,.84,.02);horn.rotation.set(.2,0,.5);g.add(horn);const hc=new THREE.CatmullRomCurve3([V3(0,0,0),V3(.05,-.05,.02),V3(.13,-.07,.03)]);const hg=new THREE.TubeGeometry(hc,16,.03,10),hp2=hg.attributes.position;
+    for(let i=0;i<hp2.count;i++){const t=Math.floor(i/11)/16;const c0=hc.getPoint(t);const f=1-t*.75;hp2.setXYZ(i,c0.x+(hp2.getX(i)-c0.x)*f,c0.y+(hp2.getY(i)-c0.y)*f,c0.z+(hp2.getZ(i)-c0.z)*f);}hg.computeVertexNormals();add(horn,hg,plain('#e8dcc0',{roughness:.4}));add(horn,new THREE.CylinderGeometry(.032,.032,.015,12),tr,0,0,0).rotation.z=Math.PI/2;add(horn,new THREE.CylinderGeometry(.008,.01,.03,8),tr,.14,-.07,.03).rotation.z=Math.PI/2;
+    const spy=new THREE.Group();spy.position.set(-.06,.86,.16);spy.rotation.set(0,0,.15);g.add(spy);[[.022,.07],[.019,.06],[.016,.05]].forEach(([r,l],k)=>add(spy,new THREE.CylinderGeometry(r,r,l,14),k%2?leather('#3b2414'):plain('#c9a04a',{metalness:.9,roughness:.3}),0,-k*.055,0));
+    if(!X.includes('hook'))add(g,new THREE.TorusGeometry(.0095,.003,6,12),GOLD,.31,.88,.09).rotation.x=Math.PI/2;add(g,new THREE.TorusGeometry(.0095,.003,6,12),o.trim==='silver'?SILVER:GOLD,-.26,.89,.075).rotation.x=Math.PI/2;
+    [-1,1].forEach(s=>{add(H,new THREE.SphereGeometry(.0045,8,6),plain('#3a1e18'),s*.0085,-.027,.106);if(!(s<0&&X.includes('eyepatch'))){const lash=add(H,new THREE.TorusGeometry(.0148,.0016,4,12,Math.PI),plain('#1a120c'),s*.029,.0175,.088);lash.rotation.x=-.5;}});
+    if(o.hat==='tricorn'){const ck=add(H,new THREE.CylinderGeometry(.024,.024,.008,20),plain('#151515',{roughness:.7}),-.085,.135,.1);ck.rotation.set(Math.PI/2-.3,0,.5);add(H,new THREE.SphereGeometry(.008,8,6),tr,-.083,.137,.105);}
+    if(o.hat==='bicorne'||o.hat==='cavalier'){}
     g.userData.h=1.95;return g;};
   // ---- the ship's wheel the captain stands at ----
   K.wheel=()=>{const g=new THREE.Group();add(g,new THREE.BoxGeometry(.12,.75,.12),WOOD,0,.375,0);const W=new THREE.Group();W.position.set(0,.85,.08);g.add(W);add(W,new THREE.TorusGeometry(.32,.025,8,32),WOOD).rotation.y=0;
