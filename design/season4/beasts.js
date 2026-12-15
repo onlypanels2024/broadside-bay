@@ -141,15 +141,7 @@ function beastKit(){if(window.__BK)return window.__BK;const K={};const v3=(x,y,z
       // armoured belly plates along the underside
       const bl=K.limb(sp.map(p=>p.clone().add(v3(0,-r*.55,0))),r*.62,r*.66,K.m.belly,{seg:70,radial:12,uvLen:1.2,bulge:0,amp:0,wr:0,pw:1});bl.scale.set(1,1,.92);g.add(bl);}
     const neck=[v3(0,-3,0),v3(4,1,.6),v3(7.5,7,1.2),v3(8.8,13,1.4),v3(8.2,18,1.2),v3(9.6,21.5,1.0)];const nk=K.limb(neck,2.4,1.7,S,{seg:90,radial:22,uvLen:2.6,bulge:.05,amp:.1,freq:.5,wr:.08,pw:1});g.add(nk);segs.push(nk);
-    // bony spines down the back with torn membrane between them
-    segs.forEach((b,bi)=>{const cv=b.userData.cv,fr=b.userData.fr,n=bi===3?16:12,r=b.userData.r[0];let prev=null;
-      for(let i=1;i<n;i++){const t=i/n,p=cv.getPointAt(t);if(p.y<-.3){prev=null;continue;}const tg=cv.getTangentAt(t),up=v3(0,1,0).sub(tg.clone().multiplyScalar(tg.y)).normalize();
-        const h=r*(1.4+.9*Math.sin(t*Math.PI))*(bi===3?1.3-.4*t:1),base=p.clone().addScaledVector(up,r*.85),tip=base.clone().addScaledVector(up,h).addScaledVector(tg,-h*.45);
-        const sp=K.limb([base,base.clone().lerp(tip,.55).addScaledVector(tg,-h*.1),tip],r*.22,.02,K.m.bone,{seg:10,radial:7,amp:.02,freq:2,wr:0});g.add(sp);
-        if(prev){const sh=new THREE.BufferGeometry(),a=prev[0],b2=prev[1],c=base,d=tip.clone().lerp(base,.4+Math.random()*.3);
-          sh.setAttribute('position',new THREE.Float32BufferAttribute([a.x,a.y,a.z,b2.x,b2.y,b2.z,c.x,c.y,c.z,b2.x,b2.y,b2.z,d.x,d.y,d.z,c.x,c.y,c.z],3));sh.computeVertexNormals();g.add(new THREE.Mesh(sh,K.m.memb));}
-        prev=[base,tip.clone().lerp(base,.35)];
-        if(i%4===0)K.barnacles(g,p.clone().addScaledVector(up.clone().negate().add(v3(0,0,1)).normalize(),r*.95),v3(0,0,1),4,.45);}});
+    // (no spines or membrane on the back: removed at Gary's request)
     // the head: a long armoured skull, heavy brow, open jaws full of fangs, horns swept back, a frill of spines
     const hd=new THREE.Group();hd.position.copy(neck[5]).add(v3(1.4,.6,0));hd.rotation.z=-.3;g.add(hd);g.userData.head=hd;
     const skull=new THREE.Mesh(K.displace(new THREE.SphereGeometry(2.0,32,24),.12,.9,.08),S);skull.scale.set(1.55,.85,.95);hd.add(skull);
@@ -172,7 +164,6 @@ function beastKit(){if(window.__BK)return window.__BK;const K={};const v3=(x,y,z
       K.barnacles(hd,v3(.2,.9,s*1.4),v3(0,.4,s).normalize(),5,.4);});
     // the tail breaking the surface far behind, with a ragged fin of spines
     const tail=K.limb([v3(-70,-2.5,5),v3(-67,2,6),v3(-64.5,5,7.5),v3(-63,6.2,9.5)],.9,.06,S,{seg:30,radial:12,amp:.04});g.add(tail);
-    for(let k=0;k<5;k++){const b=v3(-66+k*.6,3+k*.6,6.5+k*.6);g.add(K.limb([b,b.clone().add(v3(-.6,2.2-k*.2,.4))],.18,.02,K.m.bone,{seg:6,radial:5,amp:0,wr:0}));}
     // foam and spray where each arch enters and leaves the sea
     [-60,-44,-42,-24,-22,-2,0,-70].forEach(x=>{const f=new THREE.Mesh(new THREE.RingGeometry(1.6,4.4,32),K.m.foam);f.rotation.x=-Math.PI/2;f.position.set(x,-.25,x===-70?5:0);g.add(f);
       for(let k=0;k<5;k++){const sp=new THREE.Mesh(new THREE.SphereGeometry(.6+Math.random()*.8,8,6),K.m.spray);sp.position.set(x+(Math.random()-.5)*3,.3+Math.random()*1.5,(Math.random()-.5)*3);g.add(sp);}});
