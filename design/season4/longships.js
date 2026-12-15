@@ -133,20 +133,22 @@ function longKit(){if(window.__LK)return window.__LK;const V=canoeKit(),K={};con
     g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;};
   K.crew=(ship,kind,spots)=>spots.forEach(([x,y,z,face],i)=>{const w=K.viking(kind,i+(kind==='axe'?0:kind==='spear'?2:4));w.position.set(x,y,z);w.rotation.y=face||0;ship.add(w);});
   // shields hung along the rails, oars run out through the oar ports
-  K.dress=(g,h,from,to,count,shY,oarN,oarLen,rowing)=>{[-1,1].forEach(sd=>{for(let i=0;i<count;i++){const t=from+(to-from)*(i+.5)/count,s=h.userData.sec(t),sh=K.shield(.32,i+(sd>0?0:3));
+  K.dress=(g,h,from,to,count,shY,oarN,oarLen,rowing,wl)=>{[-1,1].forEach(sd=>{for(let i=0;i<count;i++){const t=from+(to-from)*(i+.5)/count,s=h.userData.sec(t),sh=K.shield(.32,i+(sd>0?0:3));
       sh.position.set(s.x,s.top+shY,sd*(s.w*1.12+.03));sh.rotation.y=sd>0?0:Math.PI;g.add(sh);}
     for(let i=0;i<oarN;i++){const t=from+(to-from)*(i+.5)/oarN,s=h.userData.sec(t),o=K.oar(oarLen);o.position.set(s.x,s.top-.1,sd*s.w*.6);
-      o.rotation.set(sd*(Math.PI/2+.55),0,rowing?.18:0);g.add(o);}});};
+      // each oar slopes just enough for its blade to meet the water (wl = waterline in the ship's own units), so both sides show
+      const dip=wl===undefined?.55:Math.asin(Math.min(.95,Math.max(.1,(s.top-.1-(wl+.1))/(.89*oarLen*Math.cos(rowing?.18:0)))));
+      o.rotation.set(sd*(Math.PI/2+dip),0,rowing?.18:0);g.add(o);}});};
   // 1: Karvi (quick): small coastal longship, plain wool sail, a short curled stern, throwing axes
   K.karvi=()=>{const g=new THREE.Group(),h=K.hull({L:9,B:1.9,D:.95,up:1.25,strakes:6,m:K.m.oak});g.add(h);
-    K.post(h,1,1.6,true,K.m.oak);K.post(h,-1,1.3,true,K.m.oak);K.dress(g,h,-.7,.7,6,.18,5,3.2,1);
+    K.post(h,1,1.6,true,K.m.oak);K.post(h,-1,1.3,true,K.m.oak);K.dress(g,h,-.7,.7,6,.18,5,3.2,1,-1.07);
     const fy=h.userData.floor,mx=.4;g.add(V.rod(v3(mx,fy,0),v3(mx,fy+5,0),.08,K.m.oak));const s=K.square(4.2,3.1,K.sail.karvi);s.position.set(mx+.12,fy+1.7,0);s.rotation.y=Math.PI/2;g.add(s);
     const top=v3(mx,fy+5,0);[[4.3,h.userData.sec(.96).top,0],[-4.3,h.userData.sec(-.96).top,0],[mx,h.userData.sec(.05).top,1.0],[mx,h.userData.sec(.05).top,-1.0]].forEach(p=>g.add(V.rope(top,v3(...p))));
     const st=K.oar(3);st.position.set(-3.6,h.userData.sec(-.8).top,.95);st.rotation.set(.3,0,2.4);g.add(st);
     K.crew(g,'axe',[[1.9,fy+.03,.35,Math.PI/2],[-1.6,fy+.03,-.35,-Math.PI/2]]);g.userData.lift=.62;return g;};
   // 2: Snekkja (raider): the classic warship, red and white stripes, spiral stern, spear throwers
   K.snekkja=()=>{const g=new THREE.Group(),h=K.hull({L:12,B:2.2,D:1.05,up:1.7,strakes:7,m:K.m.oak});g.add(h);
-    K.post(h,1,2.1,true,K.m.tar);K.post(h,-1,1.9,true,K.m.tar);K.dress(g,h,-.75,.75,10,.2,8,3.6,1);
+    K.post(h,1,2.1,true,K.m.tar);K.post(h,-1,1.9,true,K.m.tar);K.dress(g,h,-.75,.75,10,.2,8,3.6,1,-1.13);
     const fy=h.userData.floor,mx=.3;g.add(V.rod(v3(mx,fy,0),v3(mx,fy+6.2,0),.09,K.m.oak));const s=K.square(5.6,3.9,K.sail.snekkja);s.position.set(mx+.12,fy+2,0);s.rotation.y=Math.PI/2;g.add(s);
     const top=v3(mx,fy+6.2,0);[[5.8,h.userData.sec(.96).top,0],[-5.8,h.userData.sec(-.96).top,0],[mx-.4,h.userData.sec(.05).top,1.15],[mx-.4,h.userData.sec(.05).top,-1.15],[mx+.6,h.userData.sec(.05).top,1.15],[mx+.6,h.userData.sec(.05).top,-1.15]].forEach(p=>g.add(V.rope(top,v3(...p))));
     const st=K.oar(3.6);st.position.set(-4.8,h.userData.sec(-.8).top,1.05);st.rotation.set(.3,0,2.4);g.add(st);
@@ -157,7 +159,7 @@ function longKit(){if(window.__LK)return window.__LK;const V=canoeKit(),K={};con
     const head=K.dragon(1.5),tp=cv.getPoint(1);head.position.copy(tp).add(v3(.25,.2,0));head.rotation.z=-.12;g.add(head);g.userData.head=head;
     // dragon tail at the stern post tip
     const tail=new THREE.Mesh(new THREE.ConeGeometry(.12,.6,6),K.m.red);const ts=h.userData.sec(-.99);tail.position.set(ts.x-.2,ts.top+2.5,0);tail.rotation.z=.9;g.add(tail);
-    K.dress(g,h,-.78,.75,14,.22,11,4.0,1);
+    K.dress(g,h,-.78,.75,14,.22,11,4.0,1,-1.2);
     const fy=h.userData.floor,mx=.2;g.add(V.rod(v3(mx,fy,0),v3(mx,fy+7.2,0),.11,K.m.oak));const s=K.square(6.8,4.6,K.sail.drakkar);s.position.set(mx+.14,fy+2.3,0);s.rotation.y=Math.PI/2;g.add(s);
     const vane=new THREE.Mesh(new THREE.PlaneGeometry(.5,.35),std({color:L('#c99a32'),metalness:.7,roughness:.35,side:THREE.DoubleSide}));vane.position.set(mx+.25,fy+7.35,0);g.add(vane);
     const top=v3(mx,fy+7.2,0);[[7.3,h.userData.sec(.96).top,0],[-7.3,h.userData.sec(-.96).top,0],[mx-.5,h.userData.sec(.05).top,1.35],[mx-.5,h.userData.sec(.05).top,-1.35],[mx+.7,h.userData.sec(.05).top,1.35],[mx+.7,h.userData.sec(.05).top,-1.35]].forEach(p=>g.add(V.rope(top,v3(...p))));
