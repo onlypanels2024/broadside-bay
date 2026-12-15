@@ -8,7 +8,7 @@ OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
 SHOTS = [a for a in sys.argv[2:] if a not in ('beast','winter')] or ['fleet']
 WINTER = 'winter' in sys.argv[2:]
 BEAST = 'beast' in sys.argv[2:]
-SRC = open(os.path.join(HERE, 'longships.js')).read() + '\n' + open(os.path.join(HERE, 'monsters.js')).read() + '\n' + open(os.path.join(HERE, 'beasts.js')).read() + '\n' + open(os.path.join(HERE, 'winter.js')).read()
+SRC = open(os.path.join(HERE, 'longships.js')).read() + '\n' + open(os.path.join(HERE, 'monsters.js')).read() + '\n' + open(os.path.join(HERE, 'beasts.js')).read() + '\n' + open(os.path.join(HERE, 'winter.js')).read() + '\n' + open(os.path.join(HERE, 'sunken.js')).read()
 
 SETUP = r"""
 window.D4={};window.__xmas=false;
@@ -36,7 +36,7 @@ def main():
         A.evaluate("document.getElementById('dailyov').hidden=true")
         A.add_style_tag(content="*{visibility:hidden!important} #c{visibility:visible!important}")
         E("const o=cam.lookAt.bind(cam);cam.lookAt=function(v){if(window.__cv){cam.position.set(...window.__cv[0]);return o(new THREE.Vector3(...window.__cv[1]))}return o(v)};0")
-        E(SRC + "\nwindow.longKit=longKit;window.monKit=monKit;window.beastKit=beastKit;window.winterKit=winterKit;0")
+        E(SRC + "\nwindow.longKit=longKit;window.monKit=monKit;window.beastKit=beastKit;window.winterKit=winterKit;window.sunkenKit=sunkenKit;0")
         E(SETUP)
         if BEAST: E("window.__BEAST=1;0")
         A.wait_for_timeout(2500)
@@ -70,8 +70,32 @@ def main():
           'wnight':  "(()=>{let best=null;for(let t=Date.UTC(2027,1,16,0);t<=Date.UTC(2027,1,28,0);t+=900000){const w=weatherAt(t),sc=(w.day<.06?1:-5)-w.cloud*2-w.rain*3-w.fog*2;if(!best||sc>best.s)best={s:sc,t};}D4.at(best.t);const W=winterKit();if(!W.sky){W.sky=W.aurora();scene.add(W.sky);}window.__cv=[[D4.x-22,4,D4.z+30],[D4.x+10,16,D4.z-60]];})()",
         }
         E("D4.game=(g,all)=>{[D4.k,D4.s,D4.d].forEach(o=>o.visible=!!all||o===g);const x=g.position.x,z=g.position.z;window.__cv=all?[[x,46,z+22],[x,0,z-2]]:[[x,31,z+15],[x,0,z-1.5]];window.__keep=[x-(all?13:9),z+2];};0")
+        # the Sunken City: underwater views come from their own renderer; the surface site sits clear of the icebergs and their shadows
+        UNDER = {
+          'u_wide':   "[[46,40,178],[0,12,8],52]",
+          'u_gate':   "[[5,5,150],[0,24,112],55]",
+          'u_temple': "[[0,10,98],[0,20,0],50]",
+          'u_heart':  "[[-44,17,6],[0,16,0],50]",
+          'u_streets':"[[66,7,30],[44,13,-22],55]",
+          'u_bell':   "[[-6,33,100],[-20,34,80],48]",
+        }
+        if any(x.startswith('u_') or x.startswith('s_') for x in SHOTS):
+            E("(()=>{const K=sunkenKit(),U=K.under(),b=K.bell(70);b.position.set(-20,31,80);b.rotation.y=.5;U.S.add(b);"
+              # the site goes on open water: nearest spot with no island within 60 and clear of the longships
+              "let best=null;for(let a=0;a<TAU;a+=.2)for(let r=60;r<=160;r+=10){const x=D4.x+Math.cos(a)*r,z=D4.z+Math.sin(a)*r;let d=1e9;islands.forEach(I=>{d=Math.min(d,Math.hypot(I.x-x,I.z-z)-I.r);});if(d>60&&(!best||r<best.r))best={x,z,r};}"
+              "D4.sx=best.x-D4.x;D4.sz=best.z-D4.z;const sf=K.surface();sf.position.set(best.x,0,best.z);scene.add(sf);const bg=K.barge();bg.position.set(best.x-17,0,best.z+12);bg.rotation.y=.5;scene.add(bg);"
+              "D4.sb=D4.place('snekkja',D4.sx-26,D4.sz+22,Math.PI*.15,.5);})();0")
+        views.update({
+          's_surface': "(()=>{const x=D4.x+D4.sx-4,z=D4.z+D4.sz+8;window.__cv=[[x,31,z+15],[x,0,z-1.5]];window.__keep=[x+13,z+9];})()",
+          's_low':     "D4.cam(D4.sx-38,6,D4.sz+40,D4.sx-6,1.5,D4.sz+2)",
+          's_barge':   "D4.cam(D4.sx-26,4.5,D4.sz+20,D4.sx-17,3,D4.sz+12)",
+        })
+        import base64
         placed = False
         for s in SHOTS:
+            if s in UNDER:
+                d=E("sunkenKit().shoot(..."+UNDER[s]+".slice(0,2),"+UNDER[s]+"[2])")
+                open(os.path.join(OUT,s+'.png'),'wb').write(base64.b64decode(d.split(',')[1])); print(s,'ok',errs[-2:],flush=True); continue
             if s in ('queen','queenface','young','serpent','serpenthead') and not placed:
                 placed = True
                 E("(()=>{const M=(window.__BEAST?beastKit():monKit()),q=M.queen();q.scale.setScalar(2.2);q.position.set(D4.x+10,0,D4.z+140);q.rotation.y=Math.PI*.8;scene.add(q);D4.q=q;"

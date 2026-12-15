@@ -22,7 +22,7 @@ Starts 15 February 2027 (six weeks). The update must reach Google Play by about 
 
 ## Still to design (pictures to Gary before anything goes in)
 - Winter look: drifting ice, snowy islands, northern lights.
-- Sunken city and diving bells.
+- Sunken city and diving bells: first design done 15 Dec (design/season4/sunken.js), "epic, like the lost city"; waiting for Gary's reaction.
 - Your own island (harbour, defences, lighthouse, treasure vault).
 - Create your captain.
 - Season 4 pass rewards.
