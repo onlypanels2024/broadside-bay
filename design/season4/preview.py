@@ -5,8 +5,9 @@ from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
 U = 'http://127.0.0.1:8766/tests/browser/app-test.html'
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
-SHOTS = sys.argv[2:] or ['fleet']
-SRC = open(os.path.join(HERE, 'longships.js')).read() + '\n' + open(os.path.join(HERE, 'monsters.js')).read()
+SHOTS = [a for a in sys.argv[2:] if a != 'beast'] or ['fleet']
+BEAST = 'beast' in sys.argv[2:]
+SRC = open(os.path.join(HERE, 'longships.js')).read() + '\n' + open(os.path.join(HERE, 'monsters.js')).read() + '\n' + open(os.path.join(HERE, 'beasts.js')).read()
 
 SETUP = r"""
 window.D4={};window.__xmas=false;
@@ -34,8 +35,9 @@ def main():
         A.evaluate("document.getElementById('dailyov').hidden=true")
         A.add_style_tag(content="*{visibility:hidden!important} #c{visibility:visible!important}")
         E("const o=cam.lookAt.bind(cam);cam.lookAt=function(v){if(window.__cv){cam.position.set(...window.__cv[0]);return o(new THREE.Vector3(...window.__cv[1]))}return o(v)};0")
-        E(SRC + "\nwindow.longKit=longKit;window.monKit=monKit;0")
+        E(SRC + "\nwindow.longKit=longKit;window.monKit=monKit;window.beastKit=beastKit;0")
         E(SETUP)
+        if BEAST: E("window.__BEAST=1;0")
         A.wait_for_timeout(2500)
         # the three ships side by side, then each one alone
         E("D4.k=D4.place('karvi',0,-14,Math.PI*.1,.6);D4.s=D4.place('snekkja',0,0,Math.PI*.1,.5);D4.d=D4.place('drakkar',0,15,Math.PI*.1,.45);0")
@@ -45,7 +47,7 @@ def main():
           'queenface': "D4.cam(-14,16,108,8,13,136)",
           'young':   "D4.cam(-40,7,92,4,2,116)",
           'serpent': "D4.cam(105,8,-95,30,8,-150)",
-          'serpenthead': "D4.cam(74,24,-118,48,22,-140)",
+          'serpenthead': "(()=>{const h=D4.sv.userData.head,p=new THREE.Vector3();h.getWorldPosition(p);window.__cv=[[p.x+14,p.y+3,p.z+14],[p.x,p.y-1,p.z]];})()",
           'fleet':   "D4.cam(-26,9,-24,0,2,2)",
           'karvi':   "D4.cam(-6,3.2,-21,0,1.8,-14)",
           'snekkja': "D4.cam(-8,3.6,-6.5,0,2,0)",
@@ -58,7 +60,7 @@ def main():
         for s in SHOTS:
             if s in ('queen','queenface','young','serpent','serpenthead') and not placed:
                 placed = True
-                E("(()=>{const M=monKit(),q=M.queen();q.scale.setScalar(2.2);q.position.set(D4.x+10,0,D4.z+140);q.rotation.y=Math.PI*.8;scene.add(q);D4.q=q;"
+                E("(()=>{const M=(window.__BEAST?beastKit():monKit()),q=M.queen();q.scale.setScalar(2.2);q.position.set(D4.x+10,0,D4.z+140);q.rotation.y=Math.PI*.8;scene.add(q);D4.q=q;"
                   "[[-22,118,.4],[30,122,2.2],[6,108,1.2]].forEach(([x,z,r],i)=>{const y=M.young(i);y.position.set(D4.x+x,0,D4.z+z);y.rotation.y=r;scene.add(y);});"
                   "const sv=M.serpent();sv.scale.setScalar(1.4);sv.position.set(D4.x+40,0,D4.z-150);sv.rotation.y=Math.PI*.15;scene.add(sv);D4.sv=sv;"
                   "D4.place('snekkja',-4,96,Math.PI*.35,.5);D4.place('drakkar',60,-128,Math.PI*1.1,.45);})();0")
