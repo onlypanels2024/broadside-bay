@@ -9,7 +9,7 @@ SHOTS = sys.argv[2:] or ['fleet']
 SRC = open(os.path.join(HERE, 'longships.js')).read() + '\n' + open(os.path.join(HERE, 'monsters.js')).read()
 
 SETUP = r"""
-window.D4={};
+window.D4={};window.__xmas=false;
 // good clear daylight
 D4.at=t=>{window.__wxShift=t-Date.now();window.__refShift=window.__wxShift;};
 (()=>{let best=null;const t0=Date.UTC(2027,1,16,8),t1=Date.UTC(2027,1,26,16);for(let t=t0;t<=t1;t+=900000){const w=weatherAt(t),s=(w.day>.9?1:-5)-w.cloud*1.5-w.rain*3-w.fog*2;if(!best||s>best.s)best={s,t};}D4.at(best.t);})();
@@ -58,11 +58,13 @@ def main():
         for s in SHOTS:
             if s in ('queen','queenface','young','serpent','serpenthead') and not placed:
                 placed = True
-            E("(()=>{const M=monKit(),q=M.queen();q.scale.setScalar(2.2);q.position.set(D4.x+10,0,D4.z+140);q.rotation.y=Math.PI*.8;scene.add(q);D4.q=q;"
-              "[[-22,118,.4],[30,122,2.2],[6,108,1.2]].forEach(([x,z,r],i)=>{const y=M.young(i);y.position.set(D4.x+x,0,D4.z+z);y.rotation.y=r;scene.add(y);});"
-              "const sv=M.serpent();sv.scale.setScalar(1.4);sv.position.set(D4.x+40,0,D4.z-150);sv.rotation.y=Math.PI*.15;scene.add(sv);D4.sv=sv;"
-              "D4.place('snekkja',-4,96,Math.PI*.35,.5);D4.place('drakkar',60,-128,Math.PI*1.1,.45);})();0")
-            E(views[s] + ";0"); A.wait_for_timeout(2500)
+                E("(()=>{const M=monKit(),q=M.queen();q.scale.setScalar(2.2);q.position.set(D4.x+10,0,D4.z+140);q.rotation.y=Math.PI*.8;scene.add(q);D4.q=q;"
+                  "[[-22,118,.4],[30,122,2.2],[6,108,1.2]].forEach(([x,z,r],i)=>{const y=M.young(i);y.position.set(D4.x+x,0,D4.z+z);y.rotation.y=r;scene.add(y);});"
+                  "const sv=M.serpent();sv.scale.setScalar(1.4);sv.position.set(D4.x+40,0,D4.z-150);sv.rotation.y=Math.PI*.15;scene.add(sv);D4.sv=sv;"
+                  "D4.place('snekkja',-4,96,Math.PI*.35,.5);D4.place('drakkar',60,-128,Math.PI*1.1,.45);})();0")
+            E(views[s] + ";0")
+            # bring the (hidden) player ship next to the shot: the game draws the sea around it
+            E("(()=>{const t=window.__cv[1];P.x=t[0]+45;P.z=t[2]+45;P.v=0;if(typeof pship!=='undefined'&&pship){pship.visible=false;(pship.userData.ground||[]).forEach(o=>o.visible=false);}})();0"); A.wait_for_timeout(3000)
             A.screenshot(path=os.path.join(OUT, f'{s}.png'))
             print(s, 'ok', errs[-2:], flush=True)
         b.close()
