@@ -9,7 +9,7 @@ SHOTS = [a for a in sys.argv[2:] if a not in ('beast','winter','portrait')] or [
 PORTRAIT = 'portrait' in sys.argv[2:]   # phone held upright, as the game is played
 WINTER = 'winter' in sys.argv[2:]
 BEAST = 'beast' in sys.argv[2:]
-SRC = open(os.path.join(HERE, 'longships.js')).read() + '\n' + open(os.path.join(HERE, 'monsters.js')).read() + '\n' + open(os.path.join(HERE, 'beasts.js')).read() + '\n' + open(os.path.join(HERE, 'winter.js')).read() + '\n' + open(os.path.join(HERE, 'sunken.js')).read() + '\n' + open(os.path.join(HERE, 'island.js')).read()
+SRC = open(os.path.join(HERE, 'longships.js')).read() + '\n' + open(os.path.join(HERE, 'monsters.js')).read() + '\n' + open(os.path.join(HERE, 'beasts.js')).read() + '\n' + open(os.path.join(HERE, 'winter.js')).read() + '\n' + open(os.path.join(HERE, 'sunken.js')).read() + '\n' + open(os.path.join(HERE, 'island.js')).read() + '\n' + open(os.path.join(HERE, 'captain.js')).read()
 
 SETUP = r"""
 window.D4={};window.__xmas=false;
@@ -37,7 +37,7 @@ def main():
         A.evaluate("document.getElementById('dailyov').hidden=true")
         A.add_style_tag(content="*{visibility:hidden!important} #c{visibility:visible!important}")
         E("const o=cam.lookAt.bind(cam);cam.lookAt=function(v){if(window.__cv){cam.position.set(...window.__cv[0]);return o(new THREE.Vector3(...window.__cv[1]))}return o(v)};0")
-        E(SRC + "\nwindow.longKit=longKit;window.monKit=monKit;window.beastKit=beastKit;window.winterKit=winterKit;window.sunkenKit=sunkenKit;window.islandKit=islandKit;0")
+        E(SRC + "\nwindow.longKit=longKit;window.monKit=monKit;window.beastKit=beastKit;window.winterKit=winterKit;window.sunkenKit=sunkenKit;window.islandKit=islandKit;window.captainKit=captainKit;0")
         E(SETUP)
         if BEAST: E("window.__BEAST=1;0")
         A.wait_for_timeout(2500)
@@ -129,13 +129,36 @@ def main():
         views['c_bare']="(()=>{const c=D4.C.bare.position;const x=c.x+3,z=c.z+1;window.__cv=[[x,47,z+44],[x,0,z-3]];window.__keep=[c.x+13,c.z+4];})()"
         views['c_build']="(()=>{const c=D4.C.build.position;window.__cv=[[c.x+1,36,c.z+19],[c.x+1,0,c.z+.5]];window.__keep=[c.x+16,c.z+3];})()"
         import base64
+        # create your captain: six example captains, portraits for the creator screen, and one at the wheel of your ship
+        CAPS = [dict(skin=2,hair='long',hairCol=1,beard='full',hat='tricorn',coat='long',coatCol=0,extras=['cutlass']),
+                dict(skin=4,body='f',hair='braids',hairCol=0,beard='none',hat='cavalier',coat='long',coatCol=1,extras=['parrot','earring','cutlass']),
+                dict(skin=0,hair='bald',hairCol=6,beard='braided',hat='bicorne',coat='long',coatCol=3,trim='silver',extras=['hook','pegleg','eyepatch']),
+                dict(skin=1,hair='curly',hairCol=7,beard='stubble',hat='bandana',coat='waistcoat',coatCol=2,extras=['pistol','earring'],bandCol='#1f3a5f'),
+                dict(skin=1,body='f',hair='bun',hairCol=4,beard='none',hat='bicorne',coat='short',coatCol=4,extras=['cutlass','pistol']),
+                dict(skin=5,hair='short',hairCol=0,beard='goatee',hat='tricorn',coat='long',coatCol=2,extras=['parrot','cutlass'],parrotCol='#d8402a')]
+        if any(x[:2]=='k_' for x in SHOTS):
+            E("window.__CAPS="+json.dumps(CAPS)+";0")
+        if 'k_portraits' in SHOTS:
+            for i in range(len(CAPS)):
+                d=E("(()=>{const K=captainKit(),c=K.make(window.__CAPS[%d]);return K.portrait(c,600,1100,[[.85,1.1,4.1],[0,.98,0]]);})()"%i)
+                open(os.path.join(OUT,'cap_%d.png'%i),'wb').write(base64.b64decode(d.split(',')[1]))
+                d=E("(()=>{const K=captainKit(),c=K.make(window.__CAPS[%d]);return K.portrait(c,600,600,[[.32,1.76,1.05],[0,1.72,0]]);})()"%i)
+                open(os.path.join(OUT,'face_%d.png'%i),'wb').write(base64.b64decode(d.split(',')[1]))
+            print('portraits ok',flush=True)
+        if any(x in SHOTS for x in ('k_deck','k_game')):
+            # the captain and a ship's wheel on the quarterdeck of your own ship
+            E("""(()=>{const K=captainKit(),inner=pship.children[0];let top=1,cx=-1.95;inner.children.forEach(m=>{if(m.geometry===G.castle){const b=new THREE.Box3().setFromObject(m);inner.worldToLocal(b.max);top=Math.max(top,0);D4.cTop=m.position.y+m.scale.y*(m.geometry.parameters?m.geometry.parameters.height/2:.3);cx=m.position.x;}});
+              const y=(D4.cTop||1.2);const w=K.wheel();w.scale.setScalar(.55);w.position.set(cx+.55,y,0);w.rotation.y=-Math.PI/2;inner.add(w);const c=K.make(window.__CAPS[0]);c.scale.setScalar(.55);c.position.set(cx+.05,y,0);c.rotation.y=Math.PI/2;inner.add(c);D4.cap=c;})();0""")
+        views['k_deck']="(()=>{D4.cap.updateMatrixWorld(true);const p=new THREE.Vector3();D4.cap.getWorldPosition(p);const q=new THREE.Vector3(1.2,0,0).applyQuaternion(D4.cap.getWorldQuaternion(new THREE.Quaternion()));window.__cv=[[p.x+q.x*3.2+1.4,p.y+1.5,p.z+q.z*3.2+1.4],[p.x,p.y+.6,p.z]];window.__keep=[P.x,P.z];})()"
+        views['k_game']="(()=>{const x=P.x,z=P.z;window.__cv=[[x,47,z+44],[x,0,z-3]];window.__keep=[x,z];})()"
+        import base64
         placed = False
         if 'c_thumbs' in SHOTS:
             th=json.loads(E("JSON.stringify(D4.TH)"))
             for k,v in th.items(): open(os.path.join(OUT,'thumb_'+k+'.png'),'wb').write(base64.b64decode(v.split(',')[1]))
             print('thumbs ok',flush=True)
         for s in SHOTS:
-            if s=='c_thumbs': continue
+            if s in ('c_thumbs','k_portraits'): continue
             if s in UNDER:
                 if PORTRAIT and not getattr(main,'sized',False): E("sunkenKit().size(1080,2160);0"); main.sized=True
                 E("(()=>{const v="+UNDER[s]+";if(v[3])D4.ub.position.set(...v[3]);else D4.ub.position.set(-20,31,80);})();0")
