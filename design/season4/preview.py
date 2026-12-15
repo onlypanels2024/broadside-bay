@@ -132,7 +132,7 @@ def main():
         # create your captain: six example captains, portraits for the creator screen, and one at the wheel of your ship
         CAPS = [dict(skin=2,hair='long',hairCol=1,beard='full',hat='tricorn',coat='long',coatCol=0,extras=['cutlass']),
                 dict(skin=4,body='f',hair='braids',hairCol=0,beard='none',hat='cavalier',coat='long',coatCol=1,extras=['parrot','earring','cutlass']),
-                dict(skin=0,hair='bald',hairCol=6,beard='braided',hat='bicorne',coat='long',coatCol=3,trim='silver',extras=['hook','pegleg','eyepatch']),
+                dict(skin=1,hair='bald',hairCol=5,beard='braided',hat='bicorne',coat='long',coatCol=3,trim='silver',extras=['hook','pegleg','eyepatch']),
                 dict(skin=1,hair='curly',hairCol=7,beard='stubble',hat='bandana',coat='waistcoat',coatCol=2,extras=['pistol','earring'],bandCol='#1f3a5f'),
                 dict(skin=1,body='f',hair='bun',hairCol=4,beard='none',hat='bicorne',coat='short',coatCol=4,extras=['cutlass','pistol']),
                 dict(skin=5,hair='short',hairCol=0,beard='goatee',hat='tricorn',coat='long',coatCol=2,extras=['parrot','cutlass'],parrotCol='#d8402a')]
