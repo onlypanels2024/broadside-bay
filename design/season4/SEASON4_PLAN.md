@@ -1,0 +1,26 @@
+# Season 4: Rise of the Deep (plan, as decided by Gary)
+
+Starts 15 February 2027 (six weeks). The update must reach Google Play by about 1 February.
+
+## Decided by Gary (15 Dec 2026)
+- Theme: Viking raiders sail down from the frozen north as the deep wakes up. Winter seas: drifting ice, snowy islands, northern lights at night.
+- Everything combined into one season, released in two parts:
+  - 15 Feb (launch): winter seas, three longships, the Kraken Queen and her young, the World Serpent, create your captain, fleet wars, season pass, Season 4 Google Play leaderboard.
+  - About 1 Mar (mid-season update): your own island (permanent, kept after Season 4) and the sunken city with diving bells.
+- Longships: Karvi (throwing axes), Snekkja (spears), Drakkar (dragon head, archers). Norse crews with nose-guard helmets (no horns), round shields.
+- Season ships: on sale only during their own season first, then added to the normal shipyard for good from the next season. Bought ships are kept forever. So the Season 3 canoes go on sale permanently when Season 4 starts, and the longships do the same from Season 5.
+- Monsters come back as surprises in later seasons: Te Wheke sometimes rises instead of the kraken; the Giant Clam, Reef Serpent and Storm Bird sometimes surface in the hourly sea-monster windows (same rewards as Season 3: 1,500 gold + 600 XP, and the pearl); Season 4's monsters join the list when Season 4 ends. Santa's Evil Helper stays Christmas only. Suggested rate about 1 in 5 appearances (Gary can change it).
+- Rule: every monster must look like a real, beastly monster, never childish. The Kraken Queen and World Serpent should be sculpted models (Meshy, made by Gary from Meshy_prompts.txt), fitted with tools/prepare_model.py plus the colour comparison. Code-built versions (beasts.js) are the fallback.
+
+## Design files (this folder; nothing used by the game yet)
+- longships.js: the three longships and Norse crews (approved for direction; pictures sent 15 Dec).
+- monsters.js: first monster round (rejected as too childish).
+- beasts.js: second monster round (beast versions, fallback if no Meshy models).
+- preview.py: takes the design pictures inside the real game.
+
+## Still to design (pictures to Gary before anything goes in)
+- Winter look: drifting ice, snowy islands, northern lights.
+- Sunken city and diving bells.
+- Your own island (harbour, defences, lighthouse, treasure vault).
+- Create your captain.
+- Season 4 pass rewards.
