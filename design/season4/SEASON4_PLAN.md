@@ -14,6 +14,8 @@ Starts 15 February 2027 (six weeks). The update must reach Google Play by about 
 - Rule: every monster must look like a real, beastly monster, never childish. The Kraken Queen and World Serpent should be sculpted models (Meshy, made by Gary from Meshy_prompts.txt), fitted with tools/prepare_model.py plus the colour comparison. Code-built versions (beasts.js) are the fallback.
 - World Serpent size approved by Gary on 15 Dec at 65% ("absolutely perfect"); no spines or membrane on its back.
 - Viking longships (karvi, snekkja, drakkar) approved by Gary on 15 Dec "as it is", no design changes.
+- Longship stats APPROVED 16 Dec: Karvi rank Bosun, 750 gold, hull 5, speed 15.6, turn 3.3, throwing axes, 2 a side; Snekkja rank Quartermaster, 2,100 gold, hull 8, speed 14.6, turn 2.9, spears, 3 a side; Drakkar rank Commodore, 4,600 gold, hull 11, speed 13.2, turn 2.4, archers, 4 a side.
+- CHANGED 16 Dec (Gary): season ships are bought with GOLD only during their own season; AFTER the season ends they can be bought with REAL MONEY for €0.99 each (a Google Play one-off purchase per ship), so players who missed the season can still get them. This replaces the earlier 'shipyard for gold from the next season' rule. From Season 4 this applies to the three Season 3 canoes; the longships follow from Season 5.
 
 ## Design files (this folder; nothing used by the game yet)
 - longships.js: the three longships and Norse crews (approved for direction; pictures sent 15 Dec).
