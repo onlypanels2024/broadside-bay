@@ -128,6 +128,7 @@
     for (const k of ['af', 'ac']) { if (num(s[k]) && s[k] > 0) o[k] = Math.floor(s[k]); else delete o[k]; }
     if (typeof s.title === 'string' && (ACH.some(a => a.id === s.title) || (XTI.some(t => t.id === s.title) && owns(o, s.title)))) o.title = s.title; else delete o.title;
     if (typeof s.cx === 'string' && COS_RE.test(s.cx)) o.cx = s.cx; else delete o.cx;
+    if (typeof s.cap === 'string' && CAP_RE.test(s.cap)) o.cap = s.cap; else delete o.cap;
     if (s.sg0 === true) o.sg0 = true; else delete o.sg0;
     if (Array.isArray(s.sr)) o.sr = s.sr.filter(x => Number.isInteger(x) && x > 0).slice(-20); else delete o.sr;
     if (o.sr && !o.sr.length) delete o.sr;
@@ -237,6 +238,19 @@ const COS_RE=/^[0-9a-z]{4,5}$/,cosDigit=c=>parseInt(c,36);
 function cosOk(s,cx){if(typeof cx!=='string'||!COS_RE.test(cx))return false;
   if(cx.length===5){const o=COS.sail[cosDigit(cx[4])];if(!o||(o.o&&!owns(s,o.o)))return false;}
   return COS_SLOTS.every((k,i)=>{const o=COS[k][cosDigit(cx[i])];if(!o)return false;if(o.o)return owns(s,o.o);if(!o.a)return true;const a=ACH.find(x=>x.id===o.a);return !!a&&achDone(s,a);});}
+// Create your captain (Season 4): one character per choice (0-9, a-z), then two for the extras (a bitmask).
+// Order: body, skin, hair, hair colour, beard, hat, coat, coat colour, trim, extras. A woman captain has no beard;
+// the jarl's helm and the fur-collar coat come from the Season 4 Pass.
+const CAP={body:['m','f'],skin:6,hair:['short','long','curly','braids','bun','bald'],hairCol:8,beard:['none','stubble','goatee','full','braided'],
+  hat:['tricorn','bicorne','cavalier','bandana','none','helm'],coat:['long','short','waistcoat','shirt','fur'],coatCol:7,trim:['gold','silver'],
+  extras:['eyepatch','parrot','hook','pegleg','earring','cutlass','pistol'],need:{hat:{helm:'s4helm'},coat:{fur:'s4coat'}}};
+const CAP_RE=/^[0-9a-z]{11}$/;
+function capDecode(c){if(typeof c!=='string'||!CAP_RE.test(c))return null;const d=i=>parseInt(c[i],36),n=(k,i)=>Array.isArray(CAP[k])?CAP[k][d(i)]:(d(i)<CAP[k]?d(i):undefined);
+  const o={body:n('body',0),skin:n('skin',1),hair:n('hair',2),hairCol:n('hairCol',3),beard:n('beard',4),hat:n('hat',5),coat:n('coat',6),coatCol:n('coatCol',7),trim:n('trim',8)},x=parseInt(c.slice(9),36);
+  if(Object.values(o).some(v=>v===undefined)||x>=(1<<CAP.extras.length))return null;o.extras=CAP.extras.filter((e,i)=>x&(1<<i));if(o.body==='f'&&o.beard!=='none')return null;return o;}
+function capEncode(o){const e=(k)=>(Array.isArray(CAP[k])?CAP[k].indexOf(o[k]):o[k]).toString(36);let x=0;(o.extras||[]).forEach(v=>{const i=CAP.extras.indexOf(v);if(i>=0)x|=1<<i;});
+  return e('body')+e('skin')+e('hair')+e('hairCol')+e('beard')+e('hat')+e('coat')+e('coatCol')+e('trim')+x.toString(36).padStart(2,'0');}
+function capOk(s,c){const o=capDecode(c);if(!o)return false;for(const k in CAP.need){const it=CAP.need[k][o[k]];if(it&&!owns(s,it))return false;}return true;}
 /*ENDACHDEF*/
   /*SEASONDEF*/// Seasons last 6 weeks (season 1 began Monday 12 October 2026); each has a theme. Weekends bring an event.
 const SEASON0_WEEK=2963;
@@ -427,6 +441,11 @@ function passReward(n,i,prem){if(n===4){const T4=PASS4.tiers[i];if(!T4)return nu
         if (!a || !achDone(s, a)) return no('title not earned');
         s.title = a.id; return { save: s, ok: true };
       }
+      // Create your captain: the look is checked (pass clothes must be owned) and kept with the save
+      case 'cap': {
+        if (!capOk(s, req.c)) return no('captain look not allowed');
+        s.cap = req.c; return { save: s, ok: true };
+      }
       case 'cos': {
         if (!cosOk(s, req.cx)) return no('look not unlocked');
         if (req.cx === '0000') delete s.cx; else s.cx = req.cx; return { save: s, ok: true };
@@ -587,6 +606,6 @@ function passReward(n,i,prem){if(n===4){const T4=PASS4.tiers[i];if(!T4)return nu
   const portNear = (x, z) => num(x) && num(z) ? PORTS.findIndex(([px, pz]) => Math.hypot(x - px, z - pz) < PORT_R) : -1;
   // Leaderboard weeks start on Monday 00:00 UTC.
   const weekOf = now => Math.floor((now / 86400000 + 3) / 7);
-  const api = { PASS4, passSteps, COS_RE, XMAS, VOYAGERS, DEEP, QUEEN, WSERP, seamHp, seamLife, SEASON_NO, seasonOver, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
+  const api = { CAP, capDecode, capEncode, capOk, PASS4, passSteps, COS_RE, XMAS, VOYAGERS, DEEP, QUEEN, WSERP, seamHp, seamLife, SEASON_NO, seasonOver, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ECONOMY = api;
 })(typeof self !== 'undefined' ? self : this);

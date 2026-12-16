@@ -283,8 +283,8 @@ async function pgOpen(k){const G=capPlug('PlayGames');if(!G||!pgOn)return;
   if(!pgSigned){try{const r=await G.signIn({interactive:true});pgSigned=!!(r&&r.signedIn);}catch(e){}if(!pgSigned)return;pgSync();}
   (k==='ach'?G.showAchievements():G.showLeaderboards()).catch(()=>{});}
 setTimeout(pgInit,1500);""")
-rep("sh:SHIPS.indexOf(SHIP()),fl:myFleetTag()||null,","sh:SHIPS.indexOf(SHIP()),fl:myFleetTag()||null,ti:(NET.srv&&NET.srv.title)||null,cx:(NET.srv&&NET.srv.cx)||null,")
-rep("else Object.assign(p,{sh:null,fl:null,","else Object.assign(p,{sh:null,fl:null,ti:null,cx:null,")
+rep("sh:SHIPS.indexOf(SHIP()),fl:myFleetTag()||null,","sh:SHIPS.indexOf(SHIP()),fl:myFleetTag()||null,ti:(NET.srv&&NET.srv.title)||null,cx:(NET.srv&&NET.srv.cx)||null,cp:(NET.srv&&NET.srv.cap)||null,")
+rep("else Object.assign(p,{sh:null,fl:null,","else Object.assign(p,{sh:null,fl:null,ti:null,cx:null,cp:null,")
 rep("econSync();dailyNotice();fleetChanged();});","econSync();dailyNotice();fleetChanged();achNotice();});")
 # ---- friends
 rep("function friendsOn(){return false;}","function friendsOn(){return econServer()&&!!NET.srv;}")

@@ -676,3 +676,14 @@ test('woven sails (Season 3) stay chosen after the next request (the look code u
   r = E.processRequest(r.save, { k: 'daily' }, null, Date.now());
   assert.strictEqual(E.norm(r.save).cx, '00001');
 });
+
+test('Create your captain: looks are checked, a woman captain has no beard, the jarl\'s helm and fur coat need the pass', () => {
+  const o = { body: 'f', skin: 3, hair: 'braids', hairCol: 7, beard: 'none', hat: 'cavalier', coat: 'short', coatCol: 4, trim: 'silver', extras: ['eyepatch', 'earring'] };
+  const c = E.capEncode(o); assert.strictEqual(c.length, 11); assert.deepStrictEqual(E.capDecode(c), o);
+  let r = E.processRequest(E.fresh(), { k: 'cap', c }, null, Date.now()); assert.strictEqual(r.ok, true); assert.strictEqual(E.norm(r.save).cap, c);
+  assert.strictEqual(E.processRequest(E.fresh(), { k: 'cap', c: E.capEncode({ ...o, beard: 'full' }) }, null, Date.now()).ok, false, 'no beard on a woman captain');
+  const helm = E.capEncode({ ...o, body: 'm', beard: 'full', hat: 'helm', coat: 'fur' });
+  assert.strictEqual(E.processRequest(E.fresh(), { k: 'cap', c: helm }, null, Date.now()).ok, false, 'pass clothes not owned');
+  assert.strictEqual(E.processRequest({ ...E.fresh(), own: ['s4helm', 's4coat'] }, { k: 'cap', c: helm }, null, Date.now()).ok, true);
+  assert.strictEqual(E.processRequest(E.fresh(), { k: 'cap', c: 'zzzzzzzzzzz' }, null, Date.now()).ok, false);
+});

@@ -94,6 +94,9 @@
         "cx": {
           ".validate": "newData.isString() && newData.val() === root.child('saves').child($uid).child('cx').val()"
         },
+        "cp": {
+          ".validate": "newData.isString() && newData.val() === root.child('saves').child($uid).child('cap').val()"
+        },
         "qc": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10000"
         },
@@ -174,7 +177,7 @@
           ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && !root.child('banned').child($uid).exists()",
           ".validate": "newData.hasChildren(['k','t']) && newData.child('t').val() === now",
           "k": {
-            ".validate": "newData.isString() && newData.val().matches(/^(kill|up|repair|ship|look|check|daily|quest|fleet|title|cos|starter|season|erase|reset|adgold|chest2|noads|buy|pass|adfix|adchest|advent)$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^(kill|up|repair|ship|look|check|daily|quest|fleet|title|cos|starter|season|erase|reset|adgold|chest2|noads|buy|pass|adfix|adchest|advent|cap)$/)"
           },
           "e": {
             ".validate": "newData.isString() && newData.val().matches(/^(sloop|galleon|boss|fireship|treasure|merchant|escort|kraken|shark|seam|elf|map)$/)"
@@ -220,6 +223,9 @@
           },
           "cx": {
             ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{4,5}$/)"
+          },
+          "c": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{11}$/)"
           }
         }
       }
