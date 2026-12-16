@@ -20,7 +20,7 @@ CSS += """
 """
 # (step, free reward, pass reward). A reward is ('gold', amount) or (picture, name, kind)
 STEPS = [(1, ('gold', 100), ('gold', 300)), (2, ('gold', 100), ('pass_iceshot.png', 'Ice shot', 'Cannonballs')), (3, ('pass_lantern.png', 'Ice lanterns', 'Island'), ('gold', 400)),
-         (4, ('gold', 150), ('pass_captain.png', 'Fur-collar coat', 'Captain')), (5, ('gold', 150), ('TITLE', 'Kraken Slayer', 'Title')), (6, ('pass_runestone.png', 'Rune stone', 'Island'), ('gold', 500)),
+         (4, ('gold', 150), ('pass_captain.png', 'Fur-collar coat', 'Captain')), (5, ('gold', 150), ('TITLE', 'Bane of the Deep', 'Title')), (6, ('pass_runestone.png', 'Rune stone', 'Island'), ('gold', 500)),
          (7, ('gold', 200), ('pass_raven.png', 'Raven', 'Pet')), (8, ('gold', 200), ('pass_longhouse.png', 'Viking longhouse', 'Island')), (9, ('DIVE', 'Extra dive', 'Sunken City'), ('gold', 600)),
          (10, ('gold', 250), ('pass_frostwake.png', 'Frost wake', 'Wake')), (11, ('gold', 250), ('pass_helm.png', "Jarl's helm", 'Captain')), (12, ('gold', 300), ('gold', 700)),
          (13, ('gold', 300), ('pass_dragon.png', 'Dragon figurehead', 'Ship')), (14, ('DIVE', 'Extra dive', 'Sunken City'), ('gold', 800)), (15, ('gold', 350), ('pass_ravensail.png', 'Raven sails', 'Sails')),
