@@ -21,6 +21,7 @@ with sync_playwright() as pw:
     E(f"window.__wxShift={t}-Date.now();window.__refShift=window.__wxShift;window.__winter=false;const sn0=serverNowMs;serverNowMs=()=>sn0()+window.__wxShift;0"); A.wait_for_timeout(1500)
     A.evaluate("document.getElementById('dailyov').hidden=true")
     assert E("seasonAt(serverNowMs()).no") == 4
+    A.wait_for_timeout(1500); A.evaluate("document.getElementById('dailyov').hidden=true")   # (the moved clock can bring up a new day's chest)
     E("openMenu()"); A.wait_for_timeout(200); A.click('#menushop'); A.wait_for_timeout(600)
     assert A.locator('.ptier').count() == 20, 'twenty steps'
     A.screenshot(path=os.path.join(OUT, 'pass4_top.png'))

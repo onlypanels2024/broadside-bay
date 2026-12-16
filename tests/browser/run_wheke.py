@@ -24,7 +24,8 @@ with sync_playwright() as pw:
 
     def rise_at(t):
         t = (t // SLOT) * SLOT + 20000      # 20 s after a slot starts: it is up
-        E(f"window.__wxShift={t}-Date.now();0"); A.wait_for_timeout(1200)
+        # (a kraken already up at the real time of the test run would keep its old look: clear it first)
+        E(f"window.__wxShift={t}-Date.now();if(kraken.g){{scene.remove(kraken.g);scene.remove(kraken.warn);scene.remove(kraken.warn2);kraken.g=null;kraken.wkm=null;kraken.tent=[];kraken.beard=[];}}0"); A.wait_for_timeout(1200)
         E("P.x=kraken.x+30;P.z=kraken.z;P.v=0;0"); A.wait_for_timeout(2500)
 
     # 1. Season 3 (January 2027): Te Wheke, not the kraken
@@ -66,7 +67,9 @@ with sync_playwright() as pw:
     A.wait_for_function("__t.state==='play'", timeout=90000); A.evaluate('__t.noAI()'); A.wait_for_timeout(1500)
     A.evaluate("document.getElementById('dailyov').hidden=true"); E("P.inv=1e9;0")
     rise_at(ms(2027, 2, 24, 12))
-    assert E("kraken.on") is True and E("kraken.wk") is False and E("$('bossname').textContent") == 'The Kraken', 'kraken again after Season 3'
+    print("after Season 3:", E("JSON.stringify({on:kraken.on,wk:kraken.wk,qn:kraken.qn,name:$('bossname').textContent})"))
+    # (24 Feb 2027 is Season 4, Rise of the Deep: the Kraken Queen rises, not Te Wheke)
+    assert E("kraken.on") is True and E("kraken.wk") is False and E("$('bossname').textContent") == 'The Kraken Queen', 'no Te Wheke after Season 3'
     b.close()
 print('errors', errors)
 assert not errors
