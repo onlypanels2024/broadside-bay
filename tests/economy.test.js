@@ -645,3 +645,34 @@ test('Season 3 sea monsters: about once an hour, only in the season, never with 
   r = E.processRequest(s, { k: 'kill', e: 'seam', id: String(pearlSlot) }, seaAt(T + 700000), T + 700000); assert.strictEqual(r.ok, true);
   assert.strictEqual(r.save.gold, 1500 + 1500 + 300, 'pearl bonus');
 });
+
+test('Season 4 Pass: 20 steps of 300 XP with the approved rewards; extra dives; new looks can be worn and stay chosen', () => {
+  const T = Date.UTC(2027, 1, 20, 12);
+  assert.strictEqual(E.passSteps(4), 20); assert.strictEqual(E.passSteps(3), 10);
+  assert.deepStrictEqual(E.passReward(4, 4, true), { o: 's4cap' }); assert.strictEqual(E.XTI.find(x => x.id === 's4cap').ti, 'Bane of the Deep');
+  assert.deepStrictEqual(E.passReward(4, 19, true), { o: 'gqueen' }); assert.deepStrictEqual(E.passReward(4, 19, false), { g: 1000 });
+  assert.strictEqual(E.passReward(4, 20, true), null);
+  let s = { ...E.fresh(), pp: [4], px: { n: 4, x: 20 * 300 } };
+  const claim = (id) => { const r = E.processRequest(s, { k: 'pass', id }, null, T); if (r.ok) s = r.save; return r; };
+  // every step, both tracks
+  for (let i = 0; i < 20; i++) for (const t of ['f', 'p']) assert.strictEqual(claim(t + i).ok, true, t + i);
+  assert.strictEqual(claim('p19').ok, false, 'not twice'); assert.strictEqual(claim('p20').ok, false, 'no step 21');
+  for (const id of ['s4shot', 'ilant', 's4coat', 's4cap', 'rune', 'raven', 'lhouse', 's4wake', 's4helm', 'dragfig', 's4sail', 'karm', 'gqueen']) assert.ok(E.owns(s, id), id);
+  assert.strictEqual(E.norm(s).xd, 2, 'two extra dives from the free track');
+  assert.strictEqual(E.norm(s).pc.p, (1 << 20) - 1, 'all 20 pass steps marked');
+  // not enough XP for step 20 without the XP
+  const low = { ...E.fresh(), pp: [4], px: { n: 4, x: 19 * 300 } };
+  assert.strictEqual(E.processRequest(low, { k: 'pass', id: 'f19' }, null, T).ok, false);
+  // the new looks: frost wake (11th wake, code letter 'a'), ice shot, dragon head, raven, raven sails
+  const cx = 'a' + '9' + '5' + '3' + '2';
+  let r = E.processRequest(s, { k: 'cos', cx }, null, T); assert.strictEqual(r.ok, true, r.reason);
+  assert.strictEqual(E.norm(r.save).cx, cx, 'a 5-character look code is kept');
+  assert.strictEqual(E.processRequest(E.fresh(), { k: 'cos', cx }, null, T).ok, false, 'not without owning them');
+});
+
+test('woven sails (Season 3) stay chosen after the next request (the look code used to be cut back to 4 digits)', () => {
+  let s = { ...E.fresh(), own: ['s3sail'] };
+  let r = E.processRequest(s, { k: 'cos', cx: '00001' }, null, Date.now()); assert.strictEqual(r.ok, true);
+  r = E.processRequest(r.save, { k: 'daily' }, null, Date.now());
+  assert.strictEqual(E.norm(r.save).cx, '00001');
+});

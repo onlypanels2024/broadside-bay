@@ -115,7 +115,7 @@
     // lifetime counts for the captain's log and achievements
     o.ks = {}; for (const k of ['sloop', 'galleon', 'boss', 'fireship', 'merchant', 'kraken', 'shark', 'seam', 'elf', 'treasure', 'escort', 'captain', 'duel']) { const v = s.ks && s.ks[k]; if (num(v) && v > 0) o.ks[k] = Math.floor(v); }
     if (!Object.keys(o.ks).length) delete o.ks;
-    for (const k of ['dn', 'bs', 'scl']) { if (num(s[k]) && s[k] > 0) o[k] = Math.floor(s[k]); else delete o[k]; }
+    for (const k of ['dn', 'bs', 'scl', 'xd']) { if (num(s[k]) && s[k] > 0) o[k] = Math.floor(s[k]); else delete o[k]; }
     // things bought or won (Founder's Pack, Season Pass items), Season Passes bought (season numbers),
     // XP earned this season {n: season, x}, pass rewards claimed this season {n, f: free bits, p: pass bits},
     // last repair video (af) and last free-chest video (ac), in ms
@@ -124,10 +124,10 @@
     if (Array.isArray(s.pp)) o.pp = [...new Set(s.pp.filter(x => Number.isInteger(x) && x > 0))].slice(-30); else delete o.pp;
     if (o.pp && !o.pp.length) delete o.pp;
     if (s.px && Number.isInteger(s.px.n) && num(s.px.x)) o.px = { n: s.px.n, x: Math.max(0, Math.floor(s.px.x)) }; else delete o.px;
-    if (s.pc && Number.isInteger(s.pc.n)) o.pc = { n: s.pc.n, f: Number.isInteger(s.pc.f) ? s.pc.f & 1023 : 0, p: Number.isInteger(s.pc.p) ? s.pc.p & 1023 : 0 }; else delete o.pc;
+    if (s.pc && Number.isInteger(s.pc.n)) o.pc = { n: s.pc.n, f: Number.isInteger(s.pc.f) ? s.pc.f & 1048575 : 0, p: Number.isInteger(s.pc.p) ? s.pc.p & 1048575 : 0 }; else delete o.pc;
     for (const k of ['af', 'ac']) { if (num(s[k]) && s[k] > 0) o[k] = Math.floor(s[k]); else delete o[k]; }
     if (typeof s.title === 'string' && (ACH.some(a => a.id === s.title) || (XTI.some(t => t.id === s.title) && owns(o, s.title)))) o.title = s.title; else delete o.title;
-    if (typeof s.cx === 'string' && /^[0-9]{4}$/.test(s.cx)) o.cx = s.cx; else delete o.cx;
+    if (typeof s.cx === 'string' && COS_RE.test(s.cx)) o.cx = s.cx; else delete o.cx;
     if (s.sg0 === true) o.sg0 = true; else delete o.sg0;
     if (Array.isArray(s.sr)) o.sr = s.sr.filter(x => Number.isInteger(x) && x > 0).slice(-20); else delete o.sr;
     if (o.sr && !o.sr.length) delete o.sr;
@@ -218,23 +218,25 @@ const ACH=[
   {id:'elf',n:'Naughty List',d:'Help sink Santa\'s Evil Helper',st:'ks.elf',need:1,ti:'Naughty List Breaker'},
 ];
 // Titles from the shop and the Season Pass (not achievements): the captain has one when s.own lists its id.
-const XTI=[{id:'founder',ti:'Founder'},{id:'s1cap',ti:'Gold Rush Captain'},{id:'s2cap',ti:'Christmas Captain'},{id:'s3cap',ti:'Navigator'}];
+const XTI=[{id:'founder',ti:'Founder'},{id:'s1cap',ti:'Gold Rush Captain'},{id:'s2cap',ti:'Christmas Captain'},{id:'s3cap',ti:'Navigator'},{id:'s4cap',ti:'Bane of the Deep'}];
 const owns=(s,id)=>!!s&&Array.isArray(s.own)&&s.own.includes(id);
 // Looks, 4 slots: wake trail, cannonball, figurehead, pet. Each option needs an achievement (a), something owned (o), or nothing.
 const COS={
-  trail:[{n:'White foam'},{n:'Golden wake',a:'treasure'},{n:'Purple wake',a:'kraken'},{n:'Emerald wake',a:'guardian'},{n:'Champion\'s blaze',a:'champ'},{n:'Steel wake',a:'shark'},{n:'Founder\'s wake',o:'founder'},{n:'Gold Rush wake',o:'s1wake'},{n:'Candy cane wake',o:'s2wake'},{n:'Wayfinder wake',o:'s3wake'}],
-  ball:[{n:'Iron'},{n:'Fireballs',a:'hunter'},{n:'Purple shot',a:'kraken'},{n:'Gold shot',a:'rich'},{n:'Founder\'s shot',o:'founder'},{n:'Gold Rush shot',o:'s1shot'},{n:'Snowball shot',o:'s2shot'},{n:'Ink shot',o:'s3shot'},{n:'Star shot',o:'star'}],
-  fig:[{n:'None'},{n:'Mermaid',a:'faithful'},{n:'Lion',a:'admiral'},{n:'Eagle',a:'bosses'},{n:'Sea serpent',a:'raider'}],
-  pet:[{n:'None'},{n:'Parrot',a:'first'},{n:'Monkey',a:'boss'}],
+  trail:[{n:'White foam'},{n:'Golden wake',a:'treasure'},{n:'Purple wake',a:'kraken'},{n:'Emerald wake',a:'guardian'},{n:'Champion\'s blaze',a:'champ'},{n:'Steel wake',a:'shark'},{n:'Founder\'s wake',o:'founder'},{n:'Gold Rush wake',o:'s1wake'},{n:'Candy cane wake',o:'s2wake'},{n:'Wayfinder wake',o:'s3wake'},{n:'Frost wake',o:'s4wake'}],
+  ball:[{n:'Iron'},{n:'Fireballs',a:'hunter'},{n:'Purple shot',a:'kraken'},{n:'Gold shot',a:'rich'},{n:'Founder\'s shot',o:'founder'},{n:'Gold Rush shot',o:'s1shot'},{n:'Snowball shot',o:'s2shot'},{n:'Ink shot',o:'s3shot'},{n:'Star shot',o:'star'},{n:'Ice shot',o:'s4shot'}],
+  fig:[{n:'None'},{n:'Mermaid',a:'faithful'},{n:'Lion',a:'admiral'},{n:'Eagle',a:'bosses'},{n:'Sea serpent',a:'raider'},{n:'Dragon head',o:'dragfig',k:7},{n:'World Serpent',o:'sfig',k:8}],
+  pet:[{n:'None'},{n:'Parrot',a:'first'},{n:'Monkey',a:'boss'},{n:'Raven',o:'raven'}],
   // a 5th, optional digit of the look code (older codes have 4 digits and mean plain sails)
-  sail:[{n:'Plain sails'},{n:'Woven sails',o:'s3sail'}],
+  sail:[{n:'Plain sails'},{n:'Woven sails',o:'s3sail'},{n:'Raven sails',o:'s4sail'}],
 };
 const COS_SLOTS=['trail','ball','fig','pet'];
 function achStat(s,st){if(!s)return 0;if(st==='sr')return Array.isArray(s.sr)?s.sr.length:0;if(st.startsWith('ks.'))return (s.ks&&s.ks[st.slice(3)])|0;if(st==='ship.manowar')return s.ships&&s.ships.manowar?1:0;if(st==='fleet')return s.fleet?1:0;return s[st]|0;}
 const achDone=(s,a)=>achStat(s,a.st)>=a.need;
-function cosOk(s,cx){if(typeof cx!=='string'||!/^[0-9]{4,5}$/.test(cx))return false;
-  if(cx.length===5){const o=COS.sail[+cx[4]];if(!o||(o.o&&!owns(s,o.o)))return false;}
-  return COS_SLOTS.every((k,i)=>{const o=COS[k][+cx[i]];if(!o)return false;if(o.o)return owns(s,o.o);if(!o.a)return true;const a=ACH.find(x=>x.id===o.a);return !!a&&achDone(s,a);});}
+// the look code: one character per slot, 0-9 then a-z (so a slot can have up to 36 choices); the 5th (sails) is optional
+const COS_RE=/^[0-9a-z]{4,5}$/,cosDigit=c=>parseInt(c,36);
+function cosOk(s,cx){if(typeof cx!=='string'||!COS_RE.test(cx))return false;
+  if(cx.length===5){const o=COS.sail[cosDigit(cx[4])];if(!o||(o.o&&!owns(s,o.o)))return false;}
+  return COS_SLOTS.every((k,i)=>{const o=COS[k][cosDigit(cx[i])];if(!o)return false;if(o.o)return owns(s,o.o);if(!o.a)return true;const a=ACH.find(x=>x.id===o.a);return !!a&&achDone(s,a);});}
 /*ENDACHDEF*/
   /*SEASONDEF*/// Seasons last 6 weeks (season 1 began Monday 12 October 2026); each has a theme. Weekends bring an event.
 const SEASON0_WEEK=2963;
@@ -307,8 +309,13 @@ const NA_LIFETIME=4102444800000;   // "no ads until the year 2100"
 // a number is gold; w/b/t are this season's wake, cannonballs and title (a season without its own items pays PASS.swap gold).
 const PASS={sailTier:7,step:300,tiers:[[100,300],[100,'b'],[150,400],[150,500],[200,'t'],[200,600],[250,700],[250,800],[300,1000],[500,'w']],swap:750,
   items:{1:{w:'s1wake',b:'s1shot',t:'s1cap'},2:{w:'s2wake',b:'s2shot',t:'s2cap'},3:{w:'s3wake',b:'s3shot',t:'s3cap',s:'s3sail'}}};
+// Season 4's own pass: 20 steps of PASS.step XP (approved by Gary on 16 Dec 2026). A reward is gold (a number), something to
+// own {o} (ship looks, title, captain clothes, island pieces) or extra Sunken City dives {d}.
+const PASS4={tiers:[[100,300],[100,{o:'s4shot'}],[{o:'ilant'},400],[150,{o:'s4coat'}],[150,{o:'s4cap'}],[{o:'rune'},500],[200,{o:'raven'}],[200,{o:'lhouse'}],[{d:1},600],[250,{o:'s4wake'}],
+  [250,{o:'s4helm'}],[300,700],[300,{o:'dragfig'}],[{d:1},800],[350,{o:'s4sail'}],[400,{o:'karm'}],[400,1000],[450,1200],[500,1500],[1000,{o:'gqueen'}]]};
+const passSteps=n=>n===4?PASS4.tiers.length:PASS.tiers.length;
 // a season with its own sails gives them on the pass at step PASS.sailTier+1 (instead of that step's gold)
-function passReward(n,i,prem){const T=PASS.tiers[i];if(!T)return null;const it0=PASS.items[n];if(prem&&i===PASS.sailTier&&it0&&it0.s)return{o:it0.s};const r=T[prem?1:0];if(typeof r==='number')return{g:r};const it=PASS.items[n];return it&&it[r]?{o:it[r]}:{g:PASS.swap};}
+function passReward(n,i,prem){if(n===4){const T4=PASS4.tiers[i];if(!T4)return null;const r4=T4[prem?1:0];return typeof r4==='number'?{g:r4}:r4;}const T=PASS.tiers[i];if(!T)return null;const it0=PASS.items[n];if(prem&&i===PASS.sailTier&&it0&&it0.s)return{o:it0.s};const r=T[prem?1:0];if(typeof r==='number')return{g:r};const it=PASS.items[n];return it&&it[r]?{o:it[r]}:{g:PASS.swap};}
 /*ENDSEASONDEF*/
   const docked = p => !!p && inHarbour(p.x, p.z);
   // XP also counts towards this season's Season Pass
@@ -469,9 +476,10 @@ function passReward(n,i,prem){const T=PASS.tiers[i];if(!T)return null;const it0=
       }
       // claim a Season Pass reward: id 'f3' = free step 4, 'p3' = pass step 4
       case 'pass': {
-        const m = /^([fp])([0-9])$/.exec(String(req.id || ''));
+        const m = /^([fp])([0-9]{1,2})$/.exec(String(req.id || ''));
         if (!m) return no('unknown reward');
         const prem = m[1] === 'p', i = +m[2], n = seasonAt(now).no;
+        if (i >= passSteps(n)) return no('unknown reward');
         const xp = s.px && s.px.n === n ? s.px.x : 0;
         if (xp < (i + 1) * PASS.step) return no('step not reached');
         if (prem && !(s.pp || []).includes(n)) return no('no Season Pass');
@@ -482,6 +490,7 @@ function passReward(n,i,prem){const T=PASS.tiers[i];if(!T)return null;const it0=
         pc[key] |= bit; s.pc = pc;
         if (r.g) s.gold += r.g;
         if (r.o) s.own = [...new Set((s.own || []).concat([r.o]))];
+        if (r.d) s.xd = (s.xd | 0) + r.d;   // extra Sunken City dives
         return { save: s, ok: true, g: r.g || 0 };
       }
       // a repair video at sea (or with No ads, the button): one every few minutes
@@ -578,6 +587,6 @@ function passReward(n,i,prem){const T=PASS.tiers[i];if(!T)return null;const it0=
   const portNear = (x, z) => num(x) && num(z) ? PORTS.findIndex(([px, pz]) => Math.hypot(x - px, z - pz) < PORT_R) : -1;
   // Leaderboard weeks start on Monday 00:00 UTC.
   const weekOf = now => Math.floor((now / 86400000 + 3) / 7);
-  const api = { XMAS, VOYAGERS, DEEP, QUEEN, WSERP, seamHp, seamLife, SEASON_NO, seasonOver, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
+  const api = { PASS4, passSteps, COS_RE, XMAS, VOYAGERS, DEEP, QUEEN, WSERP, seamHp, seamLife, SEASON_NO, seasonOver, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ECONOMY = api;
 })(typeof self !== 'undefined' ? self : this);
