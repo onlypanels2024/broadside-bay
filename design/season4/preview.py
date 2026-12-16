@@ -152,20 +152,20 @@ def main():
         # Fleet Wars: two fleets fighting over a sea fort on open water
         if any(x[:2]=='f_' for x in SHOTS):
             E("""(()=>{let best=null;for(let a=0;a<TAU;a+=.15)for(let r=90;r<=300;r+=10){const x=D4.x+Math.cos(a)*r,z=D4.z+Math.sin(a)*r;let d=1e9;islands.forEach(I=>{d=Math.min(d,Math.hypot(I.x-x,I.z-z)-I.r);});
-                [[60,-70],[-90,-40],[30,110],[-40,-150]].forEach(([bx,bz])=>{d=Math.min(d,Math.hypot(D4.x+bx-x,D4.z+bz-z)-30);});if(d>75&&(!best||r<best.r))best={x,z,r};}
+                [[60,-70],[-90,-40],[30,110],[-40,-150]].forEach(([bx,bz])=>{d=Math.min(d,Math.hypot(D4.x+bx-x,D4.z+bz-z)-30);});if(d>100&&(!best||r<best.r))best={x,z,r};}
               const K=fleetKit(),C=new THREE.Vector3(best.x,0,best.z);D4.FC=C;const RED={col:'#a3271c',sail:'#ece2cb',em:'skull'},BLUE={col:'#22345a',sail:'#2c3d5a',em:'anchor',stripe:'#ece8dc'};
               const fort=K.fort({col:RED.col,em:RED.em,ecol:'#ece8dc'});fort.position.copy(C);scene.add(fort);const ring=K.ring(RED.col,.62);ring.position.copy(C);scene.add(ring);
               const fx=new THREE.Group();fx.position.copy(C);scene.add(fx);D4.FS={};
               const put=(kind,F,x,z,tx,tz,name,key)=>{const sh=K.ship(kind,F);sh.position.set(C.x+x,0,C.z+z);sh.rotation.y=Math.atan2(-(tz-z),tx-x);scene.add(sh);const sc=(shipById(kind).scale||1);const t=K.tag(name,F.col);t.position.set(C.x+x,6.5*sc+2,C.z+z);scene.add(t);D4.FS[key]=sh;return sh;};
-              put('frigate',RED,-14,18,10,0,'[WLF] Gary','r1');put('brig',RED,9,21,20,0,'[WLF] Marco','r2');put('galleon',RED,-24,3,-10,-20,'[WLF] Leanne','r3');put('schooner',RED,22,9,30,-10,'[WLF] Jake','r4');
-              put('manowar',BLUE,5,-27,-10,0,'[IRT] Sven','b1');put('corvette',BLUE,-17,-22,-20,0,'[IRT] Ana','b2');put('frigate',BLUE,27,-12,15,10,'[IRT] Kofi','b3');const b4=put('brig',BLUE,-3,31,10,40,'[IRT] Liam','b4');K.sinking(fx,new THREE.Object3D());
-              b4.rotation.z=.35;b4.position.y=-.9;K.smoke(fx,-3,2.5,31,1.6,false);
-              K.smoke(fx,-13,1.6,15.5,1,true);K.smoke(fx,-16,1.6,-19.5,1,true);K.smoke(fx,4,2.2,-24,1.2,true);K.smoke(fx,24,1.6,-9.5,.9,true);K.smoke(fx,-22,2,1,1.2,true);
-              K.ball(fx,new THREE.Vector3(-13,2,15),new THREE.Vector3(-16,2,-20),.4);K.ball(fx,new THREE.Vector3(4,2.5,-24),new THREE.Vector3(9,2,20),.55);K.ball(fx,new THREE.Vector3(24,2,-9),new THREE.Vector3(22,2,9),.5);
-              K.ball(fx,new THREE.Vector3(-6,6,-5),new THREE.Vector3(-16,2,-21),.6);K.smoke(fx,-6.5,6.8,-6.5,.9,true);})();0""")
-        views['f_game']="(()=>{const C=D4.FC;const x=C.x+1,z=C.z+3;window.__cv=[[x,47,z+44],[x,0,z-3]];window.__keep=null;})()"
-        views['f_battle']="(()=>{const C=D4.FC;window.__cv=[[C.x-36,8,C.z+44],[C.x+2,3,C.z]];window.__keep=null;})()"
-        views['f_fort']="(()=>{const C=D4.FC;window.__cv=[[C.x+20,11,C.z+30],[C.x-2,4,C.z]];window.__keep=null;})()"
+              put('frigate',RED,-20,28,10,0,'[WLF] Gary','r1');put('brig',RED,14,31,30,0,'[WLF] Marco','r2');put('galleon',RED,-34,6,-10,-30,'[WLF] Leanne','r3');put('schooner',RED,32,14,40,-10,'[WLF] Jake','r4');put('corvette',RED,-6,36,-30,30,'[WLF] Rita','r5');
+              put('manowar',BLUE,6,-38,-10,0,'[IRT] Sven','b1');put('corvette',BLUE,-24,-32,-20,0,'[IRT] Ana','b2');put('frigate',BLUE,36,-18,15,10,'[IRT] Kofi','b3');put('galleon',BLUE,-38,-14,-30,0,'[IRT] Mia','b5');const b4=put('brig',BLUE,4,42,10,50,'[IRT] Liam','b4');K.sinking(fx,new THREE.Object3D());
+              b4.rotation.z=.35;b4.position.y=-.9;K.smoke(fx,4,2.5,42,1.6,false);
+              K.smoke(fx,-19,1.6,25.5,1,true);K.smoke(fx,-23,1.6,-29.5,1,true);K.smoke(fx,5,2.2,-35,1.2,true);K.smoke(fx,33,1.6,-15.5,.9,true);K.smoke(fx,-32,2,4,1.2,true);K.smoke(fx,-12,3,-10,1.3,true);K.smoke(fx,12,3,10,1.3,true);
+              K.ball(fx,new THREE.Vector3(-19,2,25),new THREE.Vector3(-23,2,-30),.4);K.ball(fx,new THREE.Vector3(5,2.5,-35),new THREE.Vector3(14,2,30),.55);K.ball(fx,new THREE.Vector3(33,2,-15),new THREE.Vector3(32,2,14),.5);
+              K.ball(fx,new THREE.Vector3(-9,6,-9),new THREE.Vector3(-23,2,-31),.6);K.smoke(fx,-9.5,6.8,-9.5,.9,true);})();0""")
+        views['f_game']="(()=>{const C=D4.FC;const x=C.x+1,z=C.z+6;window.__cv=[[x,60,z+56],[x,0,z-3]];window.__keep=null;})()"
+        views['f_battle']="(()=>{const C=D4.FC;window.__cv=[[C.x-52,11,C.z+62],[C.x+2,4,C.z]];window.__keep=null;})()"
+        views['f_fort']="(()=>{const C=D4.FC;window.__cv=[[C.x+30,17,C.z+40],[C.x-2,4,C.z]];window.__keep=null;})()"
         # create your captain: six example captains, portraits for the creator screen, and one at the wheel of your ship
         CAPS = [dict(skin=2,hair='long',hairCol=1,beard='full',hat='tricorn',coat='long',coatCol=0,extras=['cutlass']),
                 dict(skin=4,body='f',hair='braids',hairCol=0,beard='none',hat='cavalier',coat='long',coatCol=1,extras=['parrot','earring','cutlass']),

@@ -3,15 +3,26 @@
 // Design stage only: not used by the game yet.
 function fleetKit(){if(window.__FK)return window.__FK;const K={};
   // the war fort: a fortified island with four cannon towers, walls, a keep flying the holding fleet's flag
-  K.fort=(holder)=>{const I=islandKit(),RED=holder;const g=I.build(11,[['tower',-6.5,-6.5],['tower',6.5,-6.5],['tower',6.5,6.5],['tower',-6.5,6.5],['wall',-5.2,-6.5,0,{x1:5.2,z1:-6.5}],['wall',-6.5,-5.2,0,{x1:-6.5,z1:5.2}],
-      ['wall',-5.2,6.5,0,{x1:-1.4,z1:6.5}],['wall',1.4,6.5,0,{x1:5.2,z1:6.5}],['wall',6.5,-5.2,0,{x1:6.5,z1:5.2}],['keep',0,-.5,0,{roof:'slate'}],['flag',0,-.5,0,Object.assign({y0:8,h:5},RED)],
-      ['cannon',-10,0,-Math.PI/2],['cannon',10,0,Math.PI/2],['cannon',0,-10,Math.PI],['cannon',0,10,0],['path',0,2,0,{x1:0,z1:9}]],.9);return g;};
+  // the war fort (Gary 16 Dec: bigger, it's a team effort): an island fortress with an outer curtain wall and eight
+  // cannon towers, two sea gates, an inner citadel with its own four towers and a great keep flying the holding fleet's flag,
+  // barracks, a lighthouse, gun batteries on every side
+  K.fort=(holder)=>{const I=islandKit(),RED=holder,it=[],R=13,ri=6;
+    for(let k=0;k<8;k++){const a=k/8*Math.PI*2+Math.PI/8;it.push(['tower',Math.cos(a)*R,Math.sin(a)*R]);}
+    for(let k=0;k<8;k++){const a0=k/8*Math.PI*2+Math.PI/8,a1=(k+1)/8*Math.PI*2+Math.PI/8,x0=Math.cos(a0)*R,z0=Math.sin(a0)*R,x1=Math.cos(a1)*R,z1=Math.sin(a1)*R,dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l;
+      if(k===1||k===5){const mx=(x0+x1)/2,mz=(z0+z1)/2;it.push(['wall',x0+ux*1.6,z0+uz*1.6,0,{x1:mx-ux*2,z1:mz-uz*2}],['wall',mx+ux*2,mz+uz*2,0,{x1:x1-ux*1.6,z1:z1-uz*1.6}],['tower',mx-ux*2.6,mz-uz*2.6],['tower',mx+ux*2.6,mz+uz*2.6]);}
+      else it.push(['wall',x0+ux*1.6,z0+uz*1.6,0,{x1:x1-ux*1.6,z1:z1-uz*1.6}]);}
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>it.push(['tower',a*ri,b*ri]));
+    [[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]].forEach(([a,b,c,d],k)=>{const x0=a*ri,z0=b*ri,x1=c*ri,z1=d*ri,ux=Math.sign(x1-x0),uz=Math.sign(z1-z0);it.push(['wall',x0+ux*1.6,z0+uz*1.6,0,{x1:x1-ux*1.6,z1:z1-uz*1.6}]);});
+    it.push(['keep',0,0,0,{roof:'slate'}],['flag',0,0,0,Object.assign({y0:8.2,h:6},RED)],['house',-9.5,-1,Math.PI/2,{roof:'slate',w:4.4,d:2.6}],['house',9.5,1,-Math.PI/2,{roof:'slate',w:4.4,d:2.6}],['house',-1,9.5,0,{roof:'slate',w:4,d:2.4}],
+      ['path',0,-6,0,{x1:0,z1:-13}],['path',0,6,0,{x1:0,z1:13}],['lighthouse',19,-8]);
+    for(let k=0;k<12;k++){const a=k/12*Math.PI*2;it.push(['cannon',Math.cos(a)*16.2,Math.sin(a)*16.2,-a+Math.PI/2]);}
+    const g=I.build(17,it,1.0);return g;};
   // the ring round the fort: glowing in the colour of the fleet that holds it, with a brighter arc showing capture progress
   K.ring=(col,prog)=>{const g=new THREE.Group();const m=new THREE.MeshBasicMaterial({color:L(col),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
-    const r=new THREE.Mesh(new THREE.RingGeometry(27,28.2,96),m);r.rotation.x=-Math.PI/2;r.position.y=.15;g.add(r);
-    const p=new THREE.Mesh(new THREE.RingGeometry(28.4,29.6,96,1,0,Math.PI*2*(prog||.6)),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));p.rotation.x=-Math.PI/2;p.position.y=.16;g.add(p);
-    for(let i=0;i<24;i++){const a=i/24*Math.PI*2,b=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,1.6,8),new THREE.MeshStandardMaterial({color:L('#2a2420'),roughness:.8}));b.position.set(Math.cos(a)*27.6,.3,Math.sin(a)*27.6);g.add(b);
-      const lt=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:L(col),transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));lt.position.set(Math.cos(a)*27.6,1.4,Math.sin(a)*27.6);lt.scale.setScalar(2.2);g.add(lt);}return g;};
+    const r=new THREE.Mesh(new THREE.RingGeometry(43,44.4,128),m);r.rotation.x=-Math.PI/2;r.position.y=.15;g.add(r);
+    const p=new THREE.Mesh(new THREE.RingGeometry(44.6,45.8,128,1,0,Math.PI*2*(prog||.6)),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));p.rotation.x=-Math.PI/2;p.position.y=.16;g.add(p);
+    for(let i=0;i<36;i++){const a=i/36*Math.PI*2,b=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,1.6,8),new THREE.MeshStandardMaterial({color:L('#2a2420'),roughness:.8}));b.position.set(Math.cos(a)*43.7,.3,Math.sin(a)*43.7);g.add(b);
+      const lt=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:L(col),transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));lt.position.set(Math.cos(a)*43.7,1.4,Math.sin(a)*43.7);lt.scale.setScalar(2.2);g.add(lt);}return g;};
   // a fleet ship: any ship type, sails and flags in the fleet's colours, fleet emblem on the flag
   K.ship=(kind,F)=>{const g=makeShip(lookFor(kind,{sail:F.sail,stripe:F.stripe||F.col,flag:F.col,emblem:F.em,ecol:'#ece8dc',fflag:F.col,fem:F.em,fecol:'#ece8dc',guns:true}));return g;};
   // name tag over a ship: [TAG] Name in the fleet's colour
