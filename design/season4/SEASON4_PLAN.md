@@ -16,6 +16,7 @@ Starts 15 February 2027 (six weeks). The update must reach Google Play by about 
 - Viking longships (karvi, snekkja, drakkar) approved by Gary on 15 Dec "as it is", no design changes.
 - Longship stats APPROVED 16 Dec: Karvi rank Bosun, 750 gold, hull 5, speed 15.6, turn 3.3, throwing axes, 2 a side; Snekkja rank Quartermaster, 2,100 gold, hull 8, speed 14.6, turn 2.9, spears, 3 a side; Drakkar rank Commodore, 4,600 gold, hull 11, speed 13.2, turn 2.4, archers, 4 a side.
 - CHANGED 16 Dec (Gary): season ships are bought with GOLD only during their own season; AFTER the season ends they can be bought with REAL MONEY for €0.99 each (a Google Play one-off purchase per ship), so players who missed the season can still get them. This replaces the earlier 'shipyard for gold from the next season' rule. From Season 4 this applies to the three Season 3 canoes; the longships follow from Season 5.
+- DONE 16 Dec: Play Console one-time products created and active (purchase option 'buy', 174 countries): ship_outrigger 'Outrigger Canoe', ship_drua 'Fijian Drua', ship_double_canoe 'Hawaiian Double Canoe'. Malta EUR 0.99; other euro countries got Google's EUR 1.19, UK GBP 0.99, US USD 1.09 (awaiting Gary on whether to set all euro countries to 0.99).
 
 ## Design files (this folder; nothing used by the game yet)
 - longships.js: the three longships and Norse crews (approved for direction; pictures sent 15 Dec).
