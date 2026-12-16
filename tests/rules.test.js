@@ -274,6 +274,16 @@ test('Season 3 canoes: only if owned, with their own hull strength', () => {
   assert.strictEqual(writeAs(owns, 'A', '/players/A', ship(21, 0, { sh: 9, mx: 4, hp: 4 }), T0).allowed, false, 'no ship 9');
 });
 
+test('Season 4 longships: only if owned, with their own hull strength', () => {
+  const owns = targaryen.database(rules, { saves: { A: { ships: { brig: true, karvi: true, snekkja: true, drakkar: true }, up: { hull: 0 } } } }, T0);
+  for (const [sh, hull] of [[9, 5], [10, 8], [11, 11]]) {
+    assert.strictEqual(writeAs(owns, 'A', '/players/A', ship(21, 0, { sh, mx: hull, hp: hull }), T0).allowed, true, 'longship ' + sh);
+    assert.strictEqual(writeAs(owns, 'A', '/players/A', ship(21, 0, { sh, mx: hull + 2, hp: hull }), T0).allowed, false, 'no extra hull ' + sh);
+    assert.strictEqual(writeAs(empty(), 'A', '/players/A', ship(21, 0, { sh, mx: hull, hp: hull }), T0).allowed, false, 'not owned ' + sh);
+  }
+  assert.strictEqual(writeAs(owns, 'A', '/players/A', ship(21, 0, { sh: 12, mx: 5, hp: 5 }), T0).allowed, false, 'no ship 12');
+});
+
 test('notification tokens: only your own', () => {
   assert.strictEqual(writeAs(empty(), 'A', '/tokens/A', { t: 'abc' }, T0).allowed, true);
   assert.strictEqual(writeAs(empty(), 'A', '/tokens/B', { t: 'abc' }, T0).allowed, false);

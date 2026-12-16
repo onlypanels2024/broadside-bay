@@ -59,12 +59,12 @@ with sync_playwright() as pw:
         E("firing=false;0")
     E("switchShip('outrigger');0")
 
-    # 4. after the season (3 March 2027): no new canoes for sale, but my outrigger is still mine
+    # 4. after the season (3 March 2027, Season 4): no canoes for gold any more (only for €0.99), my outrigger is still mine
     t = ms(2027, 3, 3, 12); E(f"window.__wxShift={t}-Date.now();window.__refShift=window.__wxShift;0")
-    assert E("seasonAt(krakenNow()).id") == 'kraken'
+    assert E("seasonAt(krakenNow()).id") == 'deep'
     E("delete owned.drua;delete owned.doublecanoe;0")
     dock()
-    assert A.is_visible('#ship-outrigger') and not A.is_visible('#ship-drua'), 'kept canoe shown, others gone'
+    assert A.is_visible('#ship-outrigger') and A.inner_text('#ship-drua') == '€0.99', 'kept canoe shown, others only for €0.99'
     A.screenshot(path=os.path.join(OUT, 'voy_yard_after.png'))
     b.close()
 print('errors', errors)

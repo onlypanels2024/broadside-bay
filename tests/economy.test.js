@@ -333,6 +333,45 @@ test('schooner costs 600 at Bosun; fire ships pay and count as ships', () => {
   assert.deepStrictEqual([k.save.gold, k.save.sunk, k.save.ks.fireship], [120, 1, 1]);
 });
 
+test('Season 4 longships: for sale only in Rise of the Deep, kept for good', () => {
+  const jan = Date.UTC(2027, 0, 6, 12), feb = Date.UTC(2027, 1, 17, 12), april = Date.UTC(2027, 3, 7, 12);
+  const port = t => ({ ...inPort, t: t - 500 });
+  const rich = { ...E.fresh(), gold: 10000, xp: 9000 };
+  assert.strictEqual(E.processRequest(rich, { k: 'ship', id: 'karvi' }, port(jan), jan).ok, false, 'not before Season 4');
+  let s = rich;
+  for (const [id, price] of [['karvi', 750], ['snekkja', 2100], ['drakkar', 4600]]) {
+    const r = E.processRequest(s, { k: 'ship', id }, port(feb), feb);
+    assert.strictEqual(r.ok, true, id); assert.strictEqual(s.gold - r.save.gold, price, id + ' price'); s = r.save;
+  }
+  // ranks: Bosun / Quartermaster / Commodore
+  assert.strictEqual(E.processRequest({ ...E.fresh(), gold: 9000, xp: 249 }, { k: 'ship', id: 'karvi' }, port(feb), feb).ok, false);
+  assert.strictEqual(E.processRequest({ ...E.fresh(), gold: 9000, xp: 5499 }, { k: 'ship', id: 'drakkar' }, port(feb), feb).ok, false);
+  assert.strictEqual(E.processRequest({ ...E.fresh(), gold: 9000, xp: 5500 }, { k: 'ship', id: 'drakkar' }, port(feb), feb).ok, true);
+  assert.strictEqual(E.processRequest({ ...E.fresh(), gold: 9000, xp: 9000 }, { k: 'ship', id: 'snekkja' }, port(april), april).ok, false, 'not after Season 4');
+  assert.strictEqual(E.norm(s).ships.drakkar, true);
+});
+
+test('season ships after their season: one Google Play purchase each, only once the season is over', () => {
+  const jan = Date.UTC(2027, 0, 6, 12), feb = Date.UTC(2027, 1, 17, 12);
+  const buy = (sv, id, t, ok = true) => E.processRequest(sv, { k: 'buy', id }, null, t, ok ? { bought: { id } } : undefined);
+  const port = t => ({ ...inPort, t: t - 500 });
+  // in Season 4 the canoes are no longer sold for gold
+  assert.strictEqual(E.processRequest({ ...E.fresh(), gold: 9000, xp: 9000 }, { k: 'ship', id: 'outrigger' }, port(feb), feb).ok, false);
+  // during their own season they can't be bought with money
+  assert.strictEqual(buy(E.fresh(), 'sh_drua', jan).ok, false, 'still on sale for gold');
+  // not without Google Play's word
+  assert.strictEqual(buy(E.fresh(), 'sh_drua', feb, false).ok, false);
+  // after the season: each canoe once, no rank or harbour needed, the ship you're sailing doesn't change
+  let s = E.fresh();
+  for (const [id, ship] of [['sh_outrigger', 'outrigger'], ['sh_drua', 'drua'], ['sh_doublecanoe', 'doublecanoe']]) {
+    const r = buy(s, id, feb); assert.strictEqual(r.ok, true, id); assert.strictEqual(E.norm(r.save).ships[ship], true); assert.strictEqual(E.norm(r.save).ship, 'brig'); s = r.save;
+  }
+  assert.strictEqual(buy(s, 'sh_outrigger', feb).ok, false, 'already own it');
+  // and then it can be sailed like any owned ship
+  assert.strictEqual(E.processRequest(s, { k: 'ship', id: 'doublecanoe' }, port(feb), feb).ok, true);
+  assert.deepStrictEqual(Object.keys(E.STORE).filter(k => E.STORE[k].ship).map(k => E.STORE[k].sku), ['ship_outrigger', 'ship_drua', 'ship_double_canoe']);
+});
+
 test('Season 3 canoes: for sale only in the Voyagers season, kept for good', () => {
   const jan = Date.UTC(2027, 0, 6, 12), march = Date.UTC(2027, 2, 3, 12);
   const port = t => ({ ...inPort, t: t - 500 });
@@ -380,11 +419,14 @@ test('seasons and weekend events', () => {
   assert.strictEqual(E.seasonAt(Date.UTC(2027, 0, 6)).id, 'voyagers', 'season 3 is the Voyagers');
   assert.strictEqual(E.seasonAt(Date.UTC(2027, 0, 3, 23)).id, 'xmas', 'Christmas runs to the end of 3 January');
   assert.strictEqual(E.seasonAt(Date.UTC(2027, 1, 14, 22)).id, 'voyagers', 'Voyagers runs to the end of 14 February');
-  assert.strictEqual(E.seasonAt(Date.UTC(2027, 1, 17)).id, 'kraken', 'Kraken Season comes next');
-  assert.strictEqual(E.seasonAt(Date.UTC(2027, 3, 1)).id, 'ghost');
-  assert.strictEqual(E.seasonAt(Date.UTC(2027, 4, 12)).id, 'storm');
-  assert.strictEqual(E.seasonAt(Date.UTC(2027, 5, 23)).id, 'gold', 'the cycle carries on after the one-off seasons');
-  assert.strictEqual(E.seasonAt(Date.UTC(2027, 7, 4)).id, 'kraken');
+  assert.strictEqual(E.seasonAt(Date.UTC(2027, 1, 15, 0, 1)).id, 'deep', 'season 4 is Rise of the Deep, from 15 February');
+  assert.strictEqual(E.seasonAt(Date.UTC(2027, 1, 17)).no, 4);
+  assert.strictEqual(E.seasonAt(Date.UTC(2027, 2, 28, 22)).id, 'deep', 'Rise of the Deep runs to the end of 28 March');
+  assert.strictEqual(E.seasonAt(Date.UTC(2027, 2, 31)).id, 'kraken', 'Kraken Season comes next');
+  assert.strictEqual(E.seasonAt(Date.UTC(2027, 4, 12)).id, 'ghost');
+  assert.strictEqual(E.seasonAt(Date.UTC(2027, 5, 23)).id, 'storm');
+  assert.strictEqual(E.seasonAt(Date.UTC(2027, 7, 4)).id, 'gold', 'the cycle carries on after the one-off seasons');
+  assert.strictEqual(E.seasonAt(Date.UTC(2027, 8, 15)).id, 'kraken');
   // every season number is used once and in order, from now to 2030
   let last = 0; for (let t = Date.UTC(2026, 9, 12, 12); t < Date.UTC(2030, 0, 1); t += 86400000) { const n = E.seasonAt(t).no; assert.ok(n === last || n === last + 1, 'season ' + n + ' after ' + last); last = n; }
   assert.strictEqual(E.eventAt(wed), null); assert.ok(E.eventAt(sat));

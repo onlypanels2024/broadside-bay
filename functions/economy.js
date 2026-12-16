@@ -17,8 +17,12 @@
     outrigger: { rank: 2, price: 700, hull: 4, season: 'voyagers' },
     drua: { rank: 3, price: 1900, hull: 8, season: 'voyagers' },
     doublecanoe: { rank: 5, price: 4200, hull: 11, season: 'voyagers' },
+    // Season 4 longships: for sale only in the Rise of the Deep season, kept for good once bought
+    karvi: { rank: 2, price: 750, hull: 5, season: 'deep' },
+    snekkja: { rank: 3, price: 2100, hull: 8, season: 'deep' },
+    drakkar: { rank: 6, price: 4600, hull: 11, season: 'deep' },
   };
-  const SHIP_ORDER = ['brig', 'corvette', 'frigate', 'galleon', 'manowar', 'schooner', 'outrigger', 'drua', 'doublecanoe'];
+  const SHIP_ORDER = ['brig', 'corvette', 'frigate', 'galleon', 'manowar', 'schooner', 'outrigger', 'drua', 'doublecanoe', 'karvi', 'snekkja', 'drakkar'];
   const UPGRADES = {
     broadside: { max: 1, price: () => 350 },
     reload: { max: 3, price: l => 140 + l * 110 },
@@ -241,9 +245,13 @@ const SEASONS=[
   {id:'storm',n:'Storm Season',d:'Storms roll in far more often. Hold on to your hat.'},
 ];
 // Season 2 is a one-off Christmas season (23 Nov 2026 - 3 Jan 2027) and season 3 a one-off Voyagers season (4 Jan - 14 Feb 2027);
-// the cycle above carries on after them, starting with Kraken Season.
+// Season 4 is a one-off Rise of the Deep season (15 Feb - 28 Mar 2027); the cycle above carries on after it, starting with Kraken Season.
 const XMAS={id:'xmas',n:'Christmas is Coming',d:'Snow on the islands, lights on every ship, and treasure turns into presents that pay 50% more. In December, Santa\'s Evil Helper sails in every evening at 8pm (Malta time).'};
 // Season 3: Pacific voyaging canoes for sale (kept for good), and Te Wheke the giant octopus rises in place of the kraken.
+// Season 4: winter seas, Viking longships for sale (kept for good), the Kraken Queen and the World Serpent.
+const DEEP={id:'deep',n:'Rise of the Deep',d:'Winter comes to the bay. Viking longships join the shipyard: buy one with gold this season and keep it for good. The Kraken Queen rises with her young, and the World Serpent coils up from the deep.'};
+// A season ship is sold for gold only in its own season; after it, for real money (Google Play, STORE.sh*).
+const SEASON_NO={voyagers:3,deep:4};
 const VOYAGERS={id:'voyagers',n:'Season of the Voyagers',d:'Pacific voyaging canoes join the bay: buy one with gold this season and keep it for good. Te Wheke, the giant octopus, rises in place of the kraken.'};
 // New Year party (31 Dec - 1 Jan, Malta time): a disco in the bay and double gold.
 const NEWYEAR={from:1798671600000,to:1798844400000,id:'newyear',n:'New Year party',d:'A disco in the bay! Every ship you sink pays double gold, the bosses too.'};
@@ -270,7 +278,7 @@ const WEEKENDS=[
 ];
 const LAUNCH={from:1793574000000,to:1794783600000,id:'launch',n:'Launch double gold',d:'Every ship you sink pays double gold, the kraken and the megalodon too.'};
 const weekNo=now=>Math.floor((now/86400000+3)/7);
-function seasonAt(now){const w=weekNo(now)-SEASON0_WEEK,n=Math.floor(w/6),c=n>2?n-2:n,k=((c%SEASONS.length)+SEASONS.length)%SEASONS.length;return Object.assign({no:n+1,weeksLeft:6-(w-n*6)},n===1?XMAS:n===2?VOYAGERS:SEASONS[k]);}
+function seasonAt(now){const w=weekNo(now)-SEASON0_WEEK,n=Math.floor(w/6),c=n>3?n-3:n,k=((c%SEASONS.length)+SEASONS.length)%SEASONS.length;return Object.assign({no:n+1,weeksLeft:6-(w-n*6)},n===1?XMAS:n===2?VOYAGERS:n===3?DEEP:SEASONS[k]);}
 function eventAt(now){if(LAUNCH.from&&now>=LAUNCH.from&&now<LAUNCH.to)return LAUNCH;if(now>=NEWYEAR.from&&now<NEWYEAR.to)return NEWYEAR;const d=(Math.floor(now/86400000)+4)%7;if(d!==6&&d!==0)return null;return WEEKENDS[((weekNo(now)%WEEKENDS.length)+WEEKENDS.length)%WEEKENDS.length];}
 // gold multiplier for a reward at a moment in time
 function eventMul(kind,now){const S=seasonAt(now),E=eventAt(now);let m=1;
@@ -281,8 +289,12 @@ function eventMul(kind,now){const S=seasonAt(now),E=eventAt(now);let m=1;
   if(E&&E.id==='kraken2'&&kind==='kraken')m*=2;
   if(E&&(E.id==='launch'||E.id==='newyear')&&['sloop','galleon','fireship','boss','merchant','kraken','shark','elf'].includes(kind))m*=2;
   return m;}
-// The shop (Google Play): Founder's Pack (on sale until 30 Nov 2026, Malta time), Lifetime No ads, Season Pass.
-const STORE={founder:{sku:'founder_pack',g:2000,until:1796079600000},lifetime:{sku:'noads_lifetime'},pass:{sku:'season_pass'}};
+// The shop (Google Play): Founder's Pack (on sale until 30 Nov 2026, Malta time), Lifetime No ads, Season Pass,
+// and ships from past seasons (each one its own purchase, only after its season has ended).
+const STORE={founder:{sku:'founder_pack',g:2000,until:1796079600000},lifetime:{sku:'noads_lifetime'},pass:{sku:'season_pass'},
+  sh_outrigger:{sku:'ship_outrigger',ship:'outrigger',season:'voyagers'},sh_drua:{sku:'ship_drua',ship:'drua',season:'voyagers'},sh_doublecanoe:{sku:'ship_double_canoe',ship:'doublecanoe',season:'voyagers'}};
+// a season ship's season is over (then it can only be bought with real money)
+const seasonOver=(season,now)=>!!SEASON_NO[season]&&seasonAt(now).no>SEASON_NO[season];
 const NA_LIFETIME=4102444800000;   // "no ads until the year 2100"
 // The Season Pass: 10 steps, each needs PASS.step more XP earned this season. [free reward, pass reward]:
 // a number is gold; w/b/t are this season's wake, cannonballs and title (a season without its own items pays PASS.swap gold).
@@ -439,6 +451,7 @@ function passReward(n,i,prem){const T=PASS.tiers[i];if(!T)return null;const it0=
         const own = add => { s.own = [...new Set((s.own || []).concat([add]))]; };
         if (id === 'founder') { if (owns(s, 'founder')) return no('already a Founder'); own('founder'); s.gold += STORE.founder.g; }
         if (id === 'lifetime') { own('lifetime'); s.na = NA_LIFETIME; }
+        if (STORE[id].ship) { if (!seasonOver(STORE[id].season, now)) return no('still on sale for gold this season'); if (s.ships[STORE[id].ship]) return no('already own this ship'); s.ships[STORE[id].ship] = true; }
         if (id === 'pass') { const n = seasonAt(now).no; if ((s.pp || []).includes(n)) return no('already have this season\'s pass'); s.pp = (s.pp || []).concat([n]).slice(-30); }
         return { save: s, ok: true };
       }
@@ -553,6 +566,6 @@ function passReward(n,i,prem){const T=PASS.tiers[i];if(!T)return null;const it0=
   const portNear = (x, z) => num(x) && num(z) ? PORTS.findIndex(([px, pz]) => Math.hypot(x - px, z - pz) < PORT_R) : -1;
   // Leaderboard weeks start on Monday 00:00 UTC.
   const weekOf = now => Math.floor((now / 86400000 + 3) / 7);
-  const api = { XMAS, VOYAGERS, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
+  const api = { XMAS, VOYAGERS, DEEP, SEASON_NO, seasonOver, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ECONOMY = api;
 })(typeof self !== 'undefined' ? self : this);
