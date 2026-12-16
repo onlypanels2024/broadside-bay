@@ -422,6 +422,9 @@ body.attitle .top,body.attitle #fire,body.attitle #aim,body.attitle .hint,body.a
 #islshop{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.islit{flex:0 0 86px;border-radius:10px;border:1px solid rgba(214,178,98,.3);background:rgba(255,255,255,.04);color:#efe6cf;padding:4px;text-align:center;font:600 11px/1.15 var(--body)}
 .islit img{width:72px;height:56px;object-fit:contain;display:block;margin:0 auto 2px}.islit small{display:block;color:#f1d897;font-weight:700}.islit.on{border:2px solid #f1d897}.islit:disabled{opacity:.45}
 #islplace{display:flex;gap:6px;margin-top:8px}#islplace .btn{flex:1;padding:10px 4px}#islsel{font-size:12px}#islsel button{margin:6px 6px 0 0}#islmsg{font-size:12px;color:#f1d897;min-height:14px;margin:6px 0 0}
+#fwhud{position:fixed;right:12px;top:calc(200px + env(safe-area-inset-top,0px));z-index:2;background:rgba(8,24,32,.82);border:1px solid rgba(214,178,98,.4);border-radius:12px;padding:7px 11px;text-align:center;min-width:128px;pointer-events:none}
+#fwhud .val{color:var(--brass-hi,#f1d897);font-weight:800;font-size:20px}#fwhud small{display:block;font-size:10px;color:var(--muted)}#fwhud .lbl:first-child{color:#9fd3ff;margin-bottom:2px}
+body.diving #fwhud{display:none}
 #divebtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:6;padding:12px 26px;font-size:17px}
 body.diving>*:not(#divehud):not(#c):not(script):not(.overlay){visibility:hidden!important}
 #divehud{position:fixed;inset:0;z-index:15;font-family:var(--body);color:#eef5f7;touch-action:none}
@@ -459,6 +462,7 @@ body.diving>*:not(#divehud):not(#c):not(script):not(.overlay){visibility:hidden!
 <button id="divebtn" class="btn" hidden>Dive!</button>
 <div id="divehud" hidden><div class="dpanel" style="left:12px;top:calc(12px + env(safe-area-inset-top,0px))"><div class="dlbl">Air</div><div class="dbar"><i id="dair"></i></div></div><div class="dpanel" style="right:12px;top:calc(12px + env(safe-area-inset-top,0px));text-align:right"><div class="dlbl">Treasure</div><div class="dval" id="dgot">0 / 5</div></div><div id="dpad"><i></i></div><button id="dgrab" class="drb">GRAB</button><button id="drise" class="drb small">&#9650;<br>RISE</button><div id="dnote"></div><div id="dend" hidden><h3 id="dendt"></h3><p id="dendp"></p><button class="btn" id="dtrade" hidden>Trade 5 pearls for the Atlantean wake</button><button class="btn" id="dendok">Back to your ship</button></div></div>
 <button id="islbtn" class="btn ghost" hidden>Build your island</button>
+<div id="fwhud" hidden><div class="lbl" id="fwheld"></div><div class="lbl">Your war marks</div><div class="val" id="fwmarks">0</div><small id="fwnext"></small></div>
 <div id="islpanel" hidden><div class="islhead"><b id="isltitle">Your island</b><span id="islgold"></span><button id="islclose" aria-label="Close">&#10005;</button></div><div id="islinfo"></div><div id="islshop"></div><div id="islsel"></div><div id="islplace" hidden><button class="btn ghost" id="islrotl">&#8634;</button><button class="btn" id="islok">&#10003; Build</button><button class="btn ghost" id="islrotr">&#8635;</button><button class="btn ghost" id="islcancel">&#10005;</button></div><p id="islmsg"></p></div>
 <button id="dig" class="btn" hidden><span id="diglbl">Dig for treasure</span></button>
 <div class="hint" id="hint" hidden>Drag here to steer</div>
@@ -512,6 +516,7 @@ body.diving>*:not(#divehud):not(#c):not(script):not(.overlay){visibility:hidden!
         <button class="btn ghost" id="menulog" hidden>Captain's log</button>
         <button class="btn ghost" id="menucap" hidden>Your captain</button>
         <button class="btn ghost" id="menuisl" hidden>Your island</button>
+        <button class="btn ghost" id="menufw" hidden>Fort Wars</button>
       </div></div>
       <div class="msec"><div class="mhead">Settings</div><div class="mset">
         <button class="setrow" id="snd" aria-label="Music on or off">Music <span id="sndv">On</span></button>
@@ -664,6 +669,26 @@ body.diving>*:not(#divehud):not(#c):not(script):not(.overlay){visibility:hidden!
     <p class="menunote" id="dueltxt"></p>
     <button class="btn" id="duelyes">Accept</button>
     <div><button class="linkbtn" id="duelno">Decline</button></div>
+  </div>
+</div>
+<div class="overlay" id="fwov" hidden>
+  <div class="card">
+    <div class="eyebrow">Every week · from Season 4</div>
+    <h2>Fort Wars</h2>
+    <img id="fwpic" alt="The Frozen Fort" style="width:100%;border-radius:12px;margin:4px 0 8px">
+    <div class="lbl">The Frozen Fort this week</div>
+    <p class="note" id="fwheld2" style="font-weight:700"></p>
+    <p class="note">Open all week, day and night, out at sea west of the harbours (the fort on your map). Attack it with your fleet or on your own: the fort guns and guard ships defend it. The fleet with the most war points on Sunday at midnight holds it all next week, and its captains get 25% more gold at sea.</p>
+    <p class="menunote" id="fwleft"></p>
+    <div class="lbl" style="margin-top:10px">Your war marks this week: <span id="fwmk">0</span></div>
+    <div style="height:10px;border-radius:5px;background:rgba(0,0,0,.4);overflow:hidden;margin:6px 0"><i id="fwbar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#c99a45,#f1d897)"></i></div>
+    <div id="fwchests"></div>
+    <p class="menunote">Marks: sink a ship near the fort 10 · hit the fort 2 · every minute in the ring 1</p>
+    <button class="btn" id="fwwin" hidden>Collect your winners' bonus · 2,000 gold</button>
+    <div class="lbl" style="margin-top:12px">War points this week</div>
+    <div id="fwrace"></div>
+    <p class="dressmsg" id="fwmsg"></p>
+    <button class="btn ghost" id="fwclose">Back</button>
   </div>
 </div>
 <div class="overlay" id="islov" hidden>
@@ -3401,6 +3426,13 @@ function passReward(n,i,prem){if(n===4){const T4=PASS4.tiers[i];if(!T4)return nu
 const SUNK={slot:600000,show:60000,air:175000,free:2,temple:1000,hidden:1500,pearls:5};
 const sunkOn=slot=>seasonAt(slot*SUNK.slot).id==='deep';
 function sunkChest(slot,i){if(i===1)return SUNK.temple;if(i===2)return SUNK.hidden;return 300+(seamHash(slot,0x51ed27+i*7919)%301);}
+// Fort Wars (from Season 4, every week): the Frozen Fort out at sea. Fleets (or captains alone) attack it any time; the fleet
+// with the most war points at Sunday midnight (UTC) holds it all next week and its captains get 25% more gold at sea.
+// Everyone earns war marks towards the week's three chests. Numbers as in the Fort Wars designs (Dec 2026).
+const FORT={x:-200,z:35,r:17,ring:46,near:76,marks:{sink:10,hit:2,min:1},pts:{sink:50,min:60,hit:5},
+  chests:[{m:100,g:1000,xp:0},{m:300,g:2500,xp:500},{m:600,g:5000,xp:0,o:'wbanner'}],win:2000,bonus:1.25};
+const fortOpen=now=>seasonAt(now).no>=4;
+const fortIn=(p,extra)=>!!p&&typeof p.x==='number'&&Math.hypot(p.x-FORT.x,p.z-FORT.z)<FORT.ring+(extra||0);
 /*ENDSEASONDEF*/
 const XP_FOR={sloop:20,galleon:50,fireship:35,boss:250,player:120,treasure:60,merchant:80,escort:70,kraken:400,shark:600,seam:600,elf:800};
 const LOCAL_GOLD={sloop:50,galleon:150,fireship:100,boss:300,treasure:400,merchant:500,escort:300,kraken:900,shark:1500,seam:1500,elf:2000};
@@ -4157,8 +4189,8 @@ function capOk(s,c){const o=capDecode(c);if(!o)return false;for(const k in CAP.n
 const ISL={price:15000,sites:[[32,48],[-37,45],[-46,-25],[33,-40],[226,-150],[134,-111],[146,-203],[-140,221],[-224,151],[-132,135]],
   r:[9,12,15],sizeP:[0,10000,20000],max:60,near:75,roof:500,roofs:['red','blue','green','slate'],towerUp:5000,towerMax:3,vaultUp:6000,vaultMax:5,vaultCap:5000,
   cost:{hut:1200,house:1800,house2:2500,tavern:4500,windmill:2500,stall:1200,statue:3500,wall:800,fence:150,path:100,garden:300,palm:200,
-    lighthouse:4000,jetty:1500,tower:3000,shipyard:6000,vault:6000,ilant:0,rune:0,lhouse:0,karm:0,gqueen:0,qcrown:0},
-  one:['lighthouse','shipyard','vault','ilant','rune','lhouse','karm','gqueen','qcrown'],need:{ilant:'ilant',rune:'rune',lhouse:'lhouse',karm:'karm',gqueen:'gqueen',qcrown:'qcrown'},
+    lighthouse:4000,jetty:1500,tower:3000,shipyard:6000,vault:6000,ilant:0,rune:0,lhouse:0,karm:0,gqueen:0,qcrown:0,wbanner:0},
+  one:['lighthouse','shipyard','vault','ilant','rune','lhouse','karm','gqueen','qcrown','wbanner'],need:{ilant:'ilant',rune:'rune',lhouse:'lhouse',karm:'karm',gqueen:'gqueen',qcrown:'qcrown',wbanner:'wbanner'},
   roofed:['hut','house','house2','tavern']};
 const ISL_T=Object.keys(ISL.cost);
 // an island item is [type number, x*10, z*10, turn (0-7, eighths of a circle), extra (roof colour or tower level)]
@@ -4547,8 +4579,8 @@ async function shopBuy(id,say){const u=FB&&FB.user();
   }catch(e){const m=String(e&&e.message||e);say(/cancel/i.test(m)?'':'Google Play said: '+m.slice(0,120));}}
 const shopFounderOpen=()=>serverNowMs()<STORE.founder.until;
 // Season 4 things that aren't ship looks: captain clothes and island pieces
-const ITEM_NAME={s4coat:'Fur-collar coat',s4helm:'Jarl\'s helm',ilant:'Ice lanterns',rune:'Rune stone',lhouse:'Viking longhouse',karm:'Kraken arm trophy',gqueen:'Golden Kraken Queen',qcrown:'Kraken Queen\'s crown'};
-const ITEM_WHERE={s4coat:'Wear it in Create your captain.',s4helm:'Wear it in Create your captain.',ilant:'Place it on your island.',rune:'Place it on your island.',lhouse:'Place it on your island.',karm:'Place it on your island.',gqueen:'Place it on your island.',qcrown:'Place it on your island.'};
+const ITEM_NAME={s4coat:'Fur-collar coat',s4helm:'Jarl\'s helm',ilant:'Ice lanterns',rune:'Rune stone',lhouse:'Viking longhouse',karm:'Kraken arm trophy',gqueen:'Golden Kraken Queen',qcrown:'Kraken Queen\'s crown',wbanner:'War banner'};
+const ITEM_WHERE={s4coat:'Wear it in Create your captain.',s4helm:'Wear it in Create your captain.',ilant:'Place it on your island.',rune:'Place it on your island.',lhouse:'Place it on your island.',karm:'Place it on your island.',gqueen:'Place it on your island.',qcrown:'Place it on your island.',wbanner:'Place it on your island.'};
 function rewardName(r){if(!r)return'';if(r.g)return r.g.toLocaleString()+' gold';if(r.d)return'Extra Sunken City dive';const t=XTI.find(x=>x.id===r.o);if(t)return'Title: '+t.ti;
   if(ITEM_NAME[r.o])return ITEM_NAME[r.o];for(const k of ['trail','ball','fig','pet','sail']){const o=COS[k].find(x=>x.o===r.o);if(o)return o.n+(k==='fig'?' figurehead':k==='pet'?' (pet)':'');}return r.o;}
 function passXp(sv,n){return sv&&sv.px&&sv.px.n===n?sv.px.x|0:0;}
@@ -4695,7 +4727,7 @@ function openMenu(){if(state!=='play')return;setTimeout(menuSections,0);audio();
   menuPaused=!onlineAtSea();if(menuPaused)state='paused';
   $('menueyebrow').textContent=menuPaused?'Paused':'At sea';
   $('menunote').textContent=menuPaused?'The game is paused.':'You are online, so the sea does not stop. Other captains can still see you.';
-  $('menureport').hidden=!onlineAtSea();renderNoAds();$('menuerase').hidden=!eraseOn();eraseArm=false;$('menuerase').textContent='Delete my online data';$('menuerase').classList.remove('warn');$('menufriends').textContent=duelOn()?'Friends & duels':'Friends';$('menufriends').hidden=!friendsOn();$('menulog').hidden=!logOn();$('menucap').hidden=!capOn();$('menuisl').hidden=!capOn()||MODE!=='open';$('menushop').hidden=!shopOn();$('menufleet').hidden=!fleetOn();$('menuboard').hidden=!boardOn();$('menudaily').hidden=!dailyOn();
+  $('menureport').hidden=!onlineAtSea();renderNoAds();$('menuerase').hidden=!eraseOn();eraseArm=false;$('menuerase').textContent='Delete my online data';$('menuerase').classList.remove('warn');$('menufriends').textContent=duelOn()?'Friends & duels':'Friends';$('menufriends').hidden=!friendsOn();$('menulog').hidden=!logOn();$('menucap').hidden=!capOn();$('menuisl').hidden=!capOn()||MODE!=='open';$('menufw').hidden=!fwOn();$('menushop').hidden=!shopOn();$('menufleet').hidden=!fleetOn();$('menuboard').hidden=!boardOn();$('menudaily').hidden=!dailyOn();
   $('menuleave').textContent=MODE==='open'?'Main menu':'Leave battle';
   $('menuleavenote').textContent=MODE==='open'?'Your voyage is saved when you leave.':'';
   $('menuov').hidden=false;}
@@ -4734,7 +4766,7 @@ $('capsave').onclick=()=>{audio();const c=capEncode(CAPUI.o);localCap=c;econRequ
 /* ---- Season 4: your own island. Only you see it; it sits at your spot near a harbour. Buy it, then build it up. ---- */
 const ISLV={g:null,key:'',ghost:null,grid:null,sel:-1,place:null,mode:false,last:0,towers:[],thumbs:{}};
 const ISL_NAME={hut:'Hut',house:'House',house2:'Two-storey house',tavern:'Tavern',windmill:'Windmill',stall:'Market stall',statue:'Statue',wall:'Stone wall',fence:'Fence',path:'Cobbled path',garden:'Garden',palm:'Palm tree',
-  lighthouse:'Lighthouse',jetty:'Jetty',tower:'Cannon tower',shipyard:'Shipyard',vault:'Treasure vault',ilant:'Ice lanterns',rune:'Rune stone',lhouse:'Viking longhouse',karm:'Kraken arm trophy',gqueen:'Golden Kraken Queen',qcrown:'Kraken Queen\'s crown'};
+  lighthouse:'Lighthouse',jetty:'Jetty',tower:'Cannon tower',shipyard:'Shipyard',vault:'Treasure vault',ilant:'Ice lanterns',rune:'Rune stone',lhouse:'Viking longhouse',karm:'Kraken arm trophy',gqueen:'Golden Kraken Queen',qcrown:'Kraken Queen\'s crown',wbanner:'War banner'};
 const ISL_DO={lighthouse:'Sail home in one tap',jetty:'Moor here and switch ships',tower:'Fires at pirates near your island',shipyard:'Free repairs when you\'re here',vault:'Keeps gold safe when you\'re sunk'};
 // (the database drops empty lists, so an island with nothing on it comes back without 'it')
 function islMine(){const sv=logSave();return sv&&sv.isl?Object.assign({sz:0,v:0},sv.isl,{it:Array.isArray(sv.isl.it)?sv.isl.it:Object.values(sv.isl.it||{})}):null;}
@@ -4746,7 +4778,7 @@ function qcrownModel(){const g=new THREE.Group(),st=std({color:L('#a8a294'),roug
     if(i%2===0){const pr=new THREE.Mesh(new THREE.SphereGeometry(.1,12,8),pe);pr.position.set(Math.cos(a)*.62,.95,Math.sin(a)*.62);g.add(pr);}}
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return g;}
 // the island's own pieces from the Season 4 Pass
-function islTrophy(t){const P=passKit();const m=t==='ilant'?P.iceLantern():t==='rune'?P.runeStone():t==='lhouse'?P.longhouse():t==='karm'?P.beakTrophy():t==='gqueen'?P.goldQueen():qcrownModel();return m;}
+function islTrophy(t){const P=passKit();const m=t==='ilant'?P.iceLantern():t==='rune'?P.runeStone():t==='lhouse'?P.longhouse():t==='karm'?P.beakTrophy():t==='gqueen'?P.goldQueen():t==='wbanner'?wbannerModel():qcrownModel();return m;}
 function islItemList(I){return I.it.map(([t,x,z,r,e])=>{const n=ISL_T[t],X=x/10,Z=z/10,ry=r*Math.PI/4,dx=Math.cos(ry),dz=-Math.sin(ry);
   if(n==='wall')return['wall',X-dx*2,Z-dz*2,ry,{x1:X+dx*2,z1:Z+dz*2}];if(n==='fence')return['fence',X-dx*1.5,Z-dz*1.5,ry,{x1:X+dx*1.5,z1:Z+dz*1.5}];if(n==='path')return['path',X-dx*2,Z-dz*2,ry,{x1:X+dx*2,z1:Z+dz*2}];
   if(n==='house')return['house',X,Z,ry,{roof:ISL.roofs[e]||'red',floors:1}];if(n==='house2')return['house',X,Z,ry,{roof:ISL.roofs[e]||'red',floors:2}];if(n==='hut')return['hut',X,Z,ry,{roof:ISL.roofs[e]||'red'}];
@@ -4838,6 +4870,97 @@ const sunkSpot=slot=>krakenSpot(slot*13+7,40);
 const SC={slot:-1,g:null,barge:null,x:0,z:0,ann:-1,dived:-1};
 const DV={on:false,slot:-1,t:0,air:0,bx:0,bz:140,by:18,got:0,bell:null,lit:[],sx:0,sz:0,steer:null,out:false,end:false};
 function divesLeft(){const sv=logSave()||{},d=dayOf(serverNowMs()),used=sv.dv&&sv.dv.d===d?sv.dv.n:0;return Math.max(0,SUNK.free-used)+(sv.xd|0);}
+/* ---- Fort Wars (from Season 4, every week): the Frozen Fort out at sea. Fleets fight for it all week; Sunday midnight's top fleet
+   holds it next week (25% more gold at sea). Everyone earns war marks towards three weekly chests. ---- */
+const FW={g:null,ring:null,key:'',cool:2,guards:[],guardT:0,tickT:0,hitT:-9,claimed:{},warned:'',winShown:''};
+function fwOn(){return MODE==='open'&&econServer()&&fortOpen(serverNowMs());}
+function fortData(){return econServer()?NET.fort||null:null;}
+async function loadFort(){if(!NET.room||!fortOpen(serverNowMs()))return;const wk=weekOf(serverNowMs());const a=await FB.board('board/fw'+(wk-1),'s',1),b=await FB.board('board/fw'+wk,'s',5);
+  NET.fort={wk,hold:a&&a[0]?a[0].uid:null,race:b||[]};if(!$('fwov').hidden)fwRender();}
+setInterval(()=>{if(NET.room&&MODE==='open'&&state!=='title')loadFort();},30000);   // the app: {wk, hold:fleetId|null, race:[{uid:fleetId,n,tag,s}] (this week, top 5)}
+function fwHolder(){const d=fortData();return d&&d.hold?(fleetsAll()[d.hold]?Object.assign({id:d.hold},fleetsAll()[d.hold]):{id:d.hold,tag:'?',n:'A fleet',col:0}):null;}
+function fwMine(){const h=fwHolder();return !!h&&!!myFleetId()&&h.id===myFleetId();}
+function fwMarks(){const sv=logSave(),w=weekOf(serverNowMs());return sv&&sv.fw&&sv.fw.w===w?sv.fw.m|0:0;}
+function fwChestDone(i){const sv=logSave(),w=weekOf(serverNowMs());return !!FW.claimed[w+':'+i]||!!(sv&&sv.fw&&sv.fw.w===w&&(sv.fw.c>>i)&1);}
+// the fort: an island fortress with an outer curtain wall and eight cannon towers, two sea gates, an inner citadel with a great keep
+// flying the holding fleet's flag, barracks, a lighthouse and gun batteries all round (Fort Wars design, Dec 2026)
+function fortModel(F){const I=islandKit(),it=[],R=13,ri=6;
+  for(let k=0;k<8;k++){const a=k/8*Math.PI*2+Math.PI/8;it.push(['tower',Math.cos(a)*R,Math.sin(a)*R]);}
+  for(let k=0;k<8;k++){const a0=k/8*Math.PI*2+Math.PI/8,a1=(k+1)/8*Math.PI*2+Math.PI/8,x0=Math.cos(a0)*R,z0=Math.sin(a0)*R,x1=Math.cos(a1)*R,z1=Math.sin(a1)*R,dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l;
+    if(k===1||k===5){const mx=(x0+x1)/2,mz=(z0+z1)/2;it.push(['wall',x0+ux*1.6,z0+uz*1.6,0,{x1:mx-ux*2,z1:mz-uz*2}],['wall',mx+ux*2,mz+uz*2,0,{x1:x1-ux*1.6,z1:z1-uz*1.6}],['tower',mx-ux*2.6,mz-uz*2.6],['tower',mx+ux*2.6,mz+uz*2.6]);}
+    else it.push(['wall',x0+ux*1.6,z0+uz*1.6,0,{x1:x1-ux*1.6,z1:z1-uz*1.6}]);}
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>it.push(['tower',a*ri,b*ri]));
+  [[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]].forEach(([a,b,c,d])=>{const x0=a*ri,z0=b*ri,x1=c*ri,z1=d*ri,ux=Math.sign(x1-x0),uz=Math.sign(z1-z0);it.push(['wall',x0+ux*1.6,z0+uz*1.6,0,{x1:x1-ux*1.6,z1:z1-uz*1.6}]);});
+  it.push(['keep',0,0,0,{roof:'slate'}],['flag',0,0,0,{y0:8.2,h:6,col:F.col,em:F.em,ecol:'#ece8dc'}],['house',-9.5,-1,Math.PI/2,{roof:'slate',w:4.4,d:2.6}],['house',9.5,1,-Math.PI/2,{roof:'slate',w:4.4,d:2.6}],['house',-1,9.5,0,{roof:'slate',w:4,d:2.4}],
+    ['path',0,-6,0,{x1:0,z1:-13}],['path',0,6,0,{x1:0,z1:13}],['lighthouse',19,-8]);
+  for(let k=0;k<12;k++){const a=k/12*Math.PI*2;it.push(['cannon',Math.cos(a)*16.2,Math.sin(a)*16.2,-a+Math.PI/2]);}
+  return I.build(FORT.r,it,1.0);}
+// the ring round the fort, glowing in the holding fleet's colour; the bright arc shows the week's leader's share of the points
+function fortRing(col,prog){const g=new THREE.Group();const m=new THREE.MeshBasicMaterial({color:L(col),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+  const r=new THREE.Mesh(new THREE.RingGeometry(FORT.ring-3,FORT.ring-1.6,128),m);r.rotation.x=-Math.PI/2;r.position.y=.15;g.add(r);
+  if(prog>0){const p=new THREE.Mesh(new THREE.RingGeometry(FORT.ring-1.4,FORT.ring-.2,128,1,0,Math.PI*2*Math.min(1,prog)),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));p.rotation.x=-Math.PI/2;p.position.y=.16;g.add(p);}
+  const bm=std({color:L('#2a2420'),roughness:.8}),lm=new THREE.SpriteMaterial({map:softTex,color:L(col),transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}),bg=new THREE.CylinderGeometry(.25,.35,1.6,8);
+  for(let i=0;i<36;i++){const a=i/36*Math.PI*2,b=new THREE.Mesh(bg,bm);b.position.set(Math.cos(a)*(FORT.ring-2.3),.3,Math.sin(a)*(FORT.ring-2.3));g.add(b);
+    const lt=new THREE.Sprite(lm);lt.position.set(Math.cos(a)*(FORT.ring-2.3),1.4,Math.sin(a)*(FORT.ring-2.3));lt.scale.setScalar(2.2);g.add(lt);}return g;}
+// the war banner (Gold chest): a tall fleet banner on a stone plinth, crossed cutlasses on top
+function wbannerModel(){const g=new THREE.Group(),st=std({color:L('#9c968a'),roughness:.95,flatShading:true}),wd=std({color:L('#4a3020'),roughness:.8}),cl=std({color:L('#8e1f1a'),roughness:.85,side:THREE.DoubleSide}),gd=std({color:L('#d8b25a'),roughness:.35,metalness:.7}),stl=std({color:L('#c9ccd0'),roughness:.3,metalness:.8});
+  const pl=new THREE.Mesh(new THREE.BoxGeometry(1.3,.6,1.3),st);pl.position.y=.3;g.add(pl);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,4.2,8),wd);pole.position.y=2.6;g.add(pole);
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.7,8),wd);bar.rotation.z=Math.PI/2;bar.position.y=4.3;g.add(bar);
+  const cg=new THREE.PlaneGeometry(1.5,2.2,6,8),pos=cg.attributes.position;for(let i=0;i<pos.count;i++){const y=pos.getY(i),x=pos.getX(i);pos.setZ(i,Math.sin(y*2.2+x)*.08);if(y<-.9)pos.setY(i,y-Math.abs(x)*.5);}cg.computeVertexNormals();
+  const c=new THREE.Mesh(cg,cl);c.position.set(0,3.15,.06);g.add(c);const tr=new THREE.Mesh(new THREE.BoxGeometry(1.52,.1,.04),gd);tr.position.set(0,4.2,.08);g.add(tr);
+  for(const s of[-1,1]){const bl=new THREE.Mesh(new THREE.BoxGeometry(.08,1.1,.03),stl);bl.position.set(0,3.3,.12);bl.rotation.z=s*.6;g.add(bl);const h=new THREE.Mesh(new THREE.BoxGeometry(.3,.06,.05),gd);h.position.set(s*-.32,2.85,.12);h.rotation.z=s*.6;g.add(h);}
+  const top=new THREE.Mesh(new THREE.ConeGeometry(.12,.35,8),gd);top.position.y=4.85;g.add(top);
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return g;}
+function fwDrop(){if(FW.g){scene.remove(FW.g);disposeGroup(FW.g);FW.g=null;}if(FW.ring){scene.remove(FW.ring);disposeGroup(FW.ring);FW.ring=null;}FW.key='';}
+function fwTick(dt){const on=fwOn(),d=Math.hypot(P.x-FORT.x,P.z-FORT.z);
+  if(!on){if(FW.g)fwDrop();if(!$('fwhud').hidden)$('fwhud').hidden=true;return;}
+  const h=fwHolder(),fd=fortData(),race=(fd&&fd.race)||[],tot=race.reduce((a,x)=>a+(x.s|0),0),prog=tot?(race[0].s|0)/tot:0;
+  const col=h?PAINT.f[h.col|0]:'#9fd3ff',key=(h?h.id+':'+h.col+':'+h.em:'-')+(WIN.on?'w':'')+':'+Math.round(prog*20);
+  if(d<ISL_IN&&(!FW.g||FW.key!==key)){fwDrop();FW.g=fortModel({col:h?col:'#3a4a5c',em:h&&h.em||'anchor'});FW.g.position.set(FORT.x,0,FORT.z);scene.add(FW.g);FW.ring=fortRing(col,prog);FW.ring.position.set(FORT.x,0,FORT.z);scene.add(FW.ring);FW.key=key;}
+  else if(d>ISL_OUT&&FW.g)fwDrop();
+  const mine=fwMine(),inRing=fortIn(P,4)&&state==='play';
+  // a minute in the ring = 1 war mark (and points for your fleet)
+  if(inRing&&!mine){FW.tickT+=dt;if(FW.tickT>=60){FW.tickT=0;econRequest({k:'fort',op:'tick'});hudNote('+1 war mark: a minute at the fort');}}else FW.tickT=Math.min(FW.tickT,50);
+  if(FW.g&&state==='play'&&!mine&&d<FORT.ring+8){
+    if(FW.warned!==weekOf(serverNowMs())+''){FW.warned=weekOf(serverNowMs())+'';showBanner(h?'The Frozen Fort · held by ['+h.tag+']':'The Frozen Fort · unclaimed this week');}
+    // the fort guns fire on attackers from the battery nearest you
+    FW.cool-=dt;if(FW.cool<=0&&!P.down&&!inSafe(P)){FW.cool=2.4;const a0=Math.atan2(P.z-FORT.z,P.x-FORT.x),k=Math.round((a0/(Math.PI*2))*12),a=k/12*Math.PI*2,gx=FORT.x+Math.cos(a)*19,gz=FORT.z+Math.sin(a)*19;
+      const lx=P.x+Math.cos(P.a)*P.v*.9,lz=P.z+Math.sin(P.a)*P.v*.9,dx=lx-gx,dz=lz-gz,dd=Math.hypot(dx,dz)||1,sp=26;if(dd<40){const m=new THREE.Mesh(BALL,M.ball);m.castShadow=true;scene.add(m);
+        balls.push({m,x:gx,z:gz,vx:dx/dd*sp,vz:dz/dd*sp,life:Math.min(1.6,dd/sp+.2),max:Math.min(1.6,dd/sp+.2),owner:'e',trail:0,fw:1});boom(gx,gz,false,.6);noise(.2,110,.3);}}
+    // fort guard ships come out to meet attackers (two at a time)
+    FW.guards=FW.guards.filter(e=>e.hp>0&&enemies.includes(e));FW.guardT-=dt;
+    if(FW.guards.length<2&&FW.guardT<=0&&d<FORT.ring+4){FW.guardT=30;const a=Math.atan2(P.z-FORT.z,P.x-FORT.x)+rnd(-.6,.6);spawnShip('galleon',FORT.x+Math.cos(a)*24,FORT.z+Math.sin(a)*24);const e=enemies[enemies.length-1];e.mode='attack';e.guard=1;FW.guards.push(e);hudNote('Fort guard ship!');}}
+  // the war marks panel near the fort
+  const show=d<FORT.near+60&&state==='play';if($('fwhud').hidden===show)$('fwhud').hidden=!show;
+  if(show){const mk=fwMarks(),nx=FORT.chests.find((C,i)=>mk<C.m),names=['Bronze','Silver','Gold'];$('fwmarks').textContent=mk.toLocaleString();
+    $('fwnext').textContent=nx?(nx.m-mk)+' more to '+names[FORT.chests.indexOf(nx)]+' chest':'All three chests earned';$('fwheld').textContent=mine?'Your fleet holds the fort':h?'Held by ['+h.tag+']':'Unclaimed this week';}
+  // last week's winners: a reminder to collect the bonus
+  if(mine&&fd&&FW.winShown!==fd.wk+''){const sv=logSave();FW.winShown=fd.wk+'';if(sv&&sv.fww!==fd.wk-1)setTimeout(()=>{showBanner('The fort is yours!');hudNote('Winners: 2,000 gold in Menu → Fort Wars');},2500);}}
+// a hit on the fort: 2 war marks (counted at most once every 3 seconds)
+function fwBall(b){if(!FW.g||b.fw)return false;if(Math.hypot(b.x-FORT.x,b.z-FORT.z)>FORT.r*1.05)return false;b.life=0;boom(b.x,b.z,false);
+  if((b.owner==='p')&&!fwMine()&&clock-FW.hitT>3){FW.hitT=clock;econRequest({k:'fort',op:'hit'});}return true;}
+function fwCollide(s){if(!FW.g)return false;const dx=s.x-FORT.x,dz=s.z-FORT.z,d=Math.hypot(dx,dz),m=FORT.r*1.1+s.r*.8;if(d<m&&d>0){s.x=FORT.x+dx/d*m;s.z=FORT.z+dz/d*m;s.v*=.6;return true;}return false;}
+function fwMap(g,tx,tz,edge){if(!fwOn())return;const h=fwHolder(),x=tx(FORT.x),y=tz(FORT.z),sc=(tx(1)-tx(0));
+  g.strokeStyle=h?PAINT.f[h.col|0]:'#9fd3ff';g.lineWidth=1.5;g.beginPath();g.arc(x,y,FORT.ring*sc,0,TAU);g.stroke();g.lineWidth=1;
+  g.fillStyle='#cfd8e0';g.strokeStyle='#26323c';g.beginPath();g.rect(x-4,y-3,8,6);g.fill();g.stroke();for(const o of[-4,-1,2])g.fillRect(x+o,y-5,2,2);edge(FORT.x,FORT.z,'#9fd3ff',3.6);}
+// ---- the Fort Wars page ----
+function fwOpenMenu(){if(!fwOn())return;audio();$('menuov').hidden=true;$('fwmsg').textContent='';
+  try{if(!fwOpenMenu.pic){const g=fortModel({col:'#a8302a',em:'skull'});fwOpenMenu.pic=captainKit().portrait(g,560,300,[[30,21,33],[3,1.5,-2]]);disposeGroup(g);}$('fwpic').src=fwOpenMenu.pic;}catch(e){}
+  fwRender();$('fwov').hidden=false;}
+function fwRender(){const h=fwHolder(),fd=fortData(),mine=fwMine(),now=serverNowMs(),left=(weekOf(now)+1)*7*86400000-3*86400000-now,dd=Math.floor(left/86400000),hh=Math.floor(left%86400000/3600000);
+  $('fwheld2').textContent=mine?'Held by your fleet ['+h.tag+'] · you get 25% more gold at sea this week':h?'Held by ['+h.tag+'] '+h.n:'Nobody holds it this week';
+  $('fwleft').textContent='This week ends in '+dd+'d '+hh+'h (Sunday midnight, UTC)';
+  const mk=fwMarks(),box=$('fwchests');box.innerHTML='';$('fwmk').textContent=mk.toLocaleString();$('fwbar').style.width=Math.min(100,mk/FORT.chests[2].m*100)+'%';
+  ['Bronze','Silver','Gold'].forEach((n,i)=>{const C=FORT.chests[i],r=document.createElement('div');r.className='flmem';const l=document.createElement('div');l.innerHTML='<b></b><small style="display:block;color:var(--muted);font-size:12px"></small>';
+    l.querySelector('b').textContent=n+' chest · '+C.m+' marks';l.querySelector('small').textContent=C.g.toLocaleString()+' gold'+(C.xp?' + '+C.xp+' XP':'')+(C.o?' + war banner for your island':'');r.appendChild(l);
+    const b=document.createElement('button');b.className='btn small';b.id='fwchest-'+i;const done=fwChestDone(i);b.textContent=done?'Opened ✓':'Open';b.disabled=done||mk<C.m;
+    b.onclick=()=>{if(fwChestDone(i)||fwMarks()<C.m)return;audio();econRequest({k:'fort',op:'chest',ii:i});FW.claimed[weekOf(serverNowMs())+':'+i]=1;addGold(C.g);if(C.xp)addXP(C.xp);updHud();chime(true);showBanner(n+' chest: '+C.g.toLocaleString()+' gold'+(C.o?' + war banner':''));fwRender();};
+    r.appendChild(b);box.appendChild(r);});
+  const sv=logSave(),wb=$('fwwin');wb.hidden=!(mine&&fd&&sv&&sv.fww!==fd.wk-1&&!FW.claimed['win'+fd.wk]);
+  wb.onclick=()=>{audio();econRequest({k:'fort',op:'win'});FW.claimed['win'+fd.wk]=1;addGold(FORT.win);updHud();chime(true);showBanner('Fort Wars winners: +2,000 gold');fwRender();};
+  const rb=$('fwrace');rb.innerHTML='';const race=(fd&&fd.race)||[];if(!race.length){const p=document.createElement('p');p.className='menunote';p.textContent='No fleet has scored this week yet.';rb.appendChild(p);}
+  race.forEach((x,k)=>{const r=document.createElement('div');r.className='flmem';const b=document.createElement('b');b.textContent=(k+1)+'. ['+x.tag+'] '+x.n;const s=document.createElement('span');s.textContent=(x.s|0).toLocaleString();r.appendChild(b);r.appendChild(s);rb.appendChild(r);});}
+$('menufw').onclick=fwOpenMenu;$('fwclose').onclick=()=>{audio();$('fwov').hidden=true;$('menuov').hidden=false;};
 function sunkTick(dt){const now=krakenNow(),slot=Math.floor(now/SUNK.slot),age=now-slot*SUNK.slot,up=MODE==='open'&&sunkOn(slot)&&age<SUNK.show;
   if(DV.on){diveTick(dt);return;}
   if(up&&SC.slot!==slot){sunkDrop();SC.slot=slot;const sp=sunkSpot(slot);SC.x=sp.x;SC.z=sp.z;const K=sunkenKit();SC.g=K.surface();SC.g.position.set(SC.x,0,SC.z);scene.add(SC.g);
@@ -5004,7 +5127,7 @@ function shoot(s,ang,speed,owner,quiet,off=0){
   spark(sx,0,sz,{flat:true,op:.55,s:1.2,life:.8,grow:2.6});
   if(!quiet)noise(.28,owner==='p'?850:600,owner==='p'?.35:.22);
 }
-function collideIslands(s){let hit=winterCollide(s)||islCollide(s);for(const r of islands){const dx=s.x-r.x,dz=s.z-r.z;if(Math.abs(dx)>14||Math.abs(dz)>14)continue;const d=Math.hypot(dx,dz),m=r.r*1.3+s.r*.8;if(d<m&&d>0){s.x=r.x+dx/d*m;s.z=r.z+dz/d*m;s.v*=.6;hit=true;}}return hit;}
+function collideIslands(s){let hit=winterCollide(s)||islCollide(s)||fwCollide(s);for(const r of islands){const dx=s.x-r.x,dz=s.z-r.z;if(Math.abs(dx)>14||Math.abs(dz)>14)continue;const d=Math.hypot(dx,dz),m=r.r*1.3+s.r*.8;if(d<m&&d>0){s.x=r.x+dx/d*m;s.z=r.z+dz/d*m;s.v*=.6;hit=true;}}return hit;}
 function steer(s,target,rate,dt){const d=angDiff(target,s.a);const st=Math.max(-rate*dt,Math.min(rate*dt,d));s.a+=st;return st/dt;}
 function hurtPlayer(){if(P.inv>0||state!=='play'||P.down)return;buzz('heavy');P.hp--;P.inv=1.2;shake=.9;updHud();noise(.4,400,.4);if(P.hp<=0){if(coop)coopDown();else gameOver();}}
 function gameOver(){
@@ -5041,7 +5164,7 @@ function goOnline(){if(!FB||NET.room||NET.banned)return;const u=FB.user();if(!u)
   R.onReward(r=>{NET.kills++;showBanner(r.d?'Duel won: +100 gold':'You sank '+(FB.cleanName(r.n)||'a captain'));chime(true);});
   NET.pending=new Map();NET.srv=null;if(notifOn&&NET.pushToken)FB.saveToken(NET.pushToken);NET.unwatch=FB.watchSave(sv=>{NET.srv=sv;cacheSave(sv);econSync();dailyNotice();fleetChanged();achNotice();shopSync();if(sv&&(+sv.na||0)!==ADST.na&&!(ADST.na>Date.now()&&!sv.na&&ADST.na-Date.now()<3600000))noAdsSet(+sv.na||0);});
   NET.unworld=FB.watchWorld(w=>{NET.world=w;setWorldTier(worldTierWanted());});
-  NET.fleets={};NET.unfleets=FB.watchFleets(f=>{NET.fleets=f;fleetChanged();});setTimeout(loadPorts,1500);
+  NET.fleets={};NET.unfleets=FB.watchFleets(f=>{NET.fleets=f;fleetChanged();});setTimeout(loadPorts,1500);setTimeout(loadFort,1800);
   NET.unduel=FB.duelWatch(duelInbox);NET.uncoop=FB.coopInboxWatch(coopInbox);
   let reqN=-1;NET.friends={list:{},reqs:{}};NET.unfriends=FB.watchFriends(fd=>{NET.friends={list:fd.list,reqs:fd.reqs};const n=Object.keys(fd.reqs).length;if(reqN>=0&&n>reqN&&state==='play')showBanner('New friend request (Menu → Friends)');reqN=n;renderFriends();});
   R.onBanned(()=>{NET.banned=true;closeOnline();saveMode='none';showBanner('Removed from online play by the referee');});}
@@ -5238,6 +5361,7 @@ function update(dt){
     if(b.cw&&b.cw!=='sling'){_pv.set(b.vx,2*Math.PI*Math.cos(pr*Math.PI)/b.max,b.vz).normalize();b.m.quaternion.setFromUnitVectors(_up,_pv);}
     b.trail-=dt;if(b.cw)b.trail=1;if(b.trail<=0){b.trail=.05;spark(b.x,b.m.position.y,b.z,{tex:smokeTex,color:'#dcd8d0',op:.35,s:.5,life:.5,grow:1.5});}
     if(b.life<=0){splash(b.x,b.z);continue;}
+    if(fwBall(b))continue;
     if(islands.some(r=>Math.hypot(b.x-r.x,b.z-r.z)<r.r*1.1)){b.life=0;boom(b.x,b.z,false);continue;}
     if(b.owner==='p'||b.owner==='p2'){for(const e of enemies){if(Math.hypot(b.x-e.x,b.z-e.z)<e.r+.5){b.life=0;if(e.proxy){boom(b.x,b.z,false);break;}e.hp--;e.flash=.15;onEnemyHit(e);boom(b.x,b.z,false);noise(.15,1500,.2);break;}}
       if(b.life>0&&kraken.on&&Math.hypot(b.x-kraken.x,b.z-kraken.z)<kraken.r+.6){b.life=0;krakenHurt(b);}
@@ -5994,7 +6118,7 @@ function seaEventsTick(dt){
   if(!convoy){if(MODE==='open'){convoyT-=dt;if(convoyT<=0){convoyT=360;spawnConvoy();}}}
   else if(!convoy.m||convoy.m.hp<=0||!enemies.includes(convoy.m)){convoy=null;}
   else if(Math.hypot(convoy.m.x-P.x,convoy.m.z-P.z)>260){for(const e of [convoy.m,...convoy.esc])if(e.hp>0){e.hp=-99;e.silent=true;}convoy=null;}
-  krakenTick(dt);sharkTick(dt);seamTick(dt);clamJetTick(dt);elfTick(dt);xmasTick(dt);winterTick(dt);islTick(dt);sunkTick(dt);
+  krakenTick(dt);sharkTick(dt);seamTick(dt);clamJetTick(dt);elfTick(dt);xmasTick(dt);winterTick(dt);islTick(dt);sunkTick(dt);fwTick(dt);
 }
 
 function seaEventsMap(g,tx,tz,S,edge){
@@ -6196,7 +6320,7 @@ function drawMap(){
   const edge=(x,z,col,r)=>{const dx=x-P.x,dz=z-P.z;if(Math.hypot(dx,dz)*sc<R2-7)return;const a=Math.atan2(dz,dx),ex=R2+Math.cos(a)*(R2-7),ey=R2+Math.sin(a)*(R2-7);
     g.fillStyle=col;g.beginPath();g.arc(ex,ey,r,0,TAU);g.fill();g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.stroke();};
   if(MODE==='open'){g.strokeStyle='rgba(255,255,255,.55)';g.setLineDash([2,3]);g.beginPath();g.arc(tx(ARENA_D.x),tz(ARENA_D.z),ARENA_D.r*sc,0,TAU);g.stroke();g.setLineDash([]);}
-  seaEventsMap(g,tx,tz,S,edge);sunkMap(g,tx,tz,edge);
+  seaEventsMap(g,tx,tz,S,edge);sunkMap(g,tx,tz,edge);fwMap(g,tx,tz,edge);
   PORTS.forEach(p=>edge(p.x,p.z,'#f1d897',3.2));enemies.forEach(e=>{if(e.kind==='boss')edge(e.x,e.z,'#ff2d1a',4);});
   g.save();g.translate(R2,R2);g.rotate(P.a);g.fillStyle='#ffffff';g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=1;g.beginPath();g.moveTo(7,0);g.lineTo(-4.5,4);g.lineTo(-2,0);g.lineTo(-4.5,-4);g.closePath();g.fill();g.stroke();g.restore();
   g.fillStyle='rgba(241,216,151,.9)';g.font='700 9px sans-serif';g.textAlign='center';g.fillText('N',R2,10);
