@@ -129,6 +129,9 @@
     if (typeof s.title === 'string' && (ACH.some(a => a.id === s.title) || (XTI.some(t => t.id === s.title) && owns(o, s.title)))) o.title = s.title; else delete o.title;
     if (typeof s.cx === 'string' && COS_RE.test(s.cx)) o.cx = s.cx; else delete o.cx;
     if (typeof s.cap === 'string' && CAP_RE.test(s.cap)) o.cap = s.cap; else delete o.cap;
+    // Fort Wars: this week's war marks {w: week, m: marks, c: chests claimed, lt: last minute counted, lh: last fort hit}, last win bonus week
+    if (s.fw && Number.isInteger(s.fw.w)) o.fw = { w: s.fw.w, m: Math.max(0, s.fw.m | 0), c: (s.fw.c | 0) & 7, lt: num(s.fw.lt) ? s.fw.lt : 0, lh: num(s.fw.lh) ? s.fw.lh : 0 }; else delete o.fw;
+    if (Number.isInteger(s.fww)) o.fww = s.fww; else delete o.fww;
     // Sunken City dives: today's count {d, n} and the dive under way {id: city slot, t: start, done}
     if (s.dv && Number.isInteger(s.dv.d) && Number.isInteger(s.dv.n)) o.dv = { d: s.dv.d, n: s.dv.n }; else delete o.dv;
     if (s.dvs && Number.isInteger(s.dvs.id) && num(s.dvs.t)) o.dvs = { id: s.dvs.id, t: s.dvs.t, done: s.dvs.done ? 1 : 0 }; else delete o.dvs;
@@ -265,8 +268,8 @@ function capOk(s,c){const o=capDecode(c);if(!o)return false;for(const k in CAP.n
 const ISL={price:15000,sites:[[32,48],[-37,45],[-46,-25],[33,-40],[226,-150],[134,-111],[146,-203],[-140,221],[-224,151],[-132,135]],
   r:[9,12,15],sizeP:[0,10000,20000],max:60,near:75,roof:500,roofs:['red','blue','green','slate'],towerUp:5000,towerMax:3,vaultUp:6000,vaultMax:5,vaultCap:5000,
   cost:{hut:1200,house:1800,house2:2500,tavern:4500,windmill:2500,stall:1200,statue:3500,wall:800,fence:150,path:100,garden:300,palm:200,
-    lighthouse:4000,jetty:1500,tower:3000,shipyard:6000,vault:6000,ilant:0,rune:0,lhouse:0,karm:0,gqueen:0,qcrown:0},
-  one:['lighthouse','shipyard','vault','ilant','rune','lhouse','karm','gqueen','qcrown'],need:{ilant:'ilant',rune:'rune',lhouse:'lhouse',karm:'karm',gqueen:'gqueen',qcrown:'qcrown'},
+    lighthouse:4000,jetty:1500,tower:3000,shipyard:6000,vault:6000,ilant:0,rune:0,lhouse:0,karm:0,gqueen:0,qcrown:0,wbanner:0},
+  one:['lighthouse','shipyard','vault','ilant','rune','lhouse','karm','gqueen','qcrown','wbanner'],need:{ilant:'ilant',rune:'rune',lhouse:'lhouse',karm:'karm',gqueen:'gqueen',qcrown:'qcrown',wbanner:'wbanner'},
   roofed:['hut','house','house2','tavern']};
 const ISL_T=Object.keys(ISL.cost);
 // an island item is [type number, x*10, z*10, turn (0-7, eighths of a circle), extra (roof colour or tower level)]
@@ -360,6 +363,13 @@ function passReward(n,i,prem){if(n===4){const T4=PASS4.tiers[i];if(!T4)return nu
 const SUNK={slot:600000,show:60000,air:175000,free:2,temple:1000,hidden:1500,pearls:5};
 const sunkOn=slot=>seasonAt(slot*SUNK.slot).id==='deep';
 function sunkChest(slot,i){if(i===1)return SUNK.temple;if(i===2)return SUNK.hidden;return 300+(seamHash(slot,0x51ed27+i*7919)%301);}
+// Fort Wars (from Season 4, every week): the Frozen Fort out at sea. Fleets (or captains alone) attack it any time; the fleet
+// with the most war points at Sunday midnight (UTC) holds it all next week and its captains get 25% more gold at sea.
+// Everyone earns war marks towards the week's three chests. Numbers as in the Fort Wars designs (Dec 2026).
+const FORT={x:-200,z:35,r:17,ring:46,near:76,marks:{sink:10,hit:2,min:1},pts:{sink:50,min:60,hit:5},
+  chests:[{m:100,g:1000,xp:0},{m:300,g:2500,xp:500},{m:600,g:5000,xp:0,o:'wbanner'}],win:2000,bonus:1.25};
+const fortOpen=now=>seasonAt(now).no>=4;
+const fortIn=(p,extra)=>!!p&&typeof p.x==='number'&&Math.hypot(p.x-FORT.x,p.z-FORT.z)<FORT.ring+(extra||0);
 /*ENDSEASONDEF*/
   const docked = p => !!p && inHarbour(p.x, p.z);
   // XP also counts towards this season's Season Pass
@@ -408,6 +418,7 @@ function sunkChest(slot,i){if(i===1)return SUNK.temple;if(i===2)return SUNK.hidd
         const g = Math.round(base.g * (opts && opts.goldMul || 1) * eventMul(req.e, now));
         s.gold += g; s.earned += g; addXp(s, base.xp, now); if (ship) s.sunk += 1;
         if (queen && !owns(s, 'qcrown')) s.own = [...new Set((s.own || []).concat(['qcrown']))];
+        if (ship && fortOpen(now) && fortIn(player, 30)) fortMarks(s, now, FORT.marks.sink);
         if (wserp) { s.scl = (s.scl | 0) + 1; if (s.scl >= WSERP.figAt && !owns(s, 'sfig')) s.own = [...new Set((s.own || []).concat(['sfig']))]; }
         if (req.e === 'seam' && seamPearl(Number(req.id))) { s.gold += SEAM.pearl; s.earned += SEAM.pearl; }
         questEvent(s, req.e, 1, now); if (ship) questEvent(s, 'ship', 1, now); questEvent(s, 'gold', g, now);
@@ -476,6 +487,16 @@ function sunkChest(slot,i){if(i===1)return SUNK.temple;if(i===2)return SUNK.hidd
       // Create your captain: the look is checked (pass clothes must be owned) and kept with the save
       // your island: buy it, grow it, place and move things, roofs, towers and the vault
       case 'isl': return islRequest(s, req, player, no);
+      // Fort Wars: a minute in the ring, a hit on the fort, a weekly chest, the winners' bonus
+      case 'fort': {
+        if (!fortOpen(now)) return no('Fort Wars has not started');
+        if (req.op === 'tick') { if (opts && opts.fortHolder) return no('your fleet holds the fort'); if (!atSea(player, now) || !fortIn(player, 4)) return no('not in the ring'); const f = fortWeek(s, now); if (now - f.lt < 55000) return no('too soon'); f.lt = now; fortMarks(s, now, FORT.marks.min); return { save: s, ok: true, fp: FORT.pts.min }; }
+        if (req.op === 'hit') { if (opts && opts.fortHolder) return no('your fleet holds the fort'); if (!atSea(player, now) || !fortIn(player, 30)) return no('too far from the fort'); const f = fortWeek(s, now); if (now - f.lh < 2800) return no('too soon'); f.lh = now; fortMarks(s, now, FORT.marks.hit); return { save: s, ok: true, fp: FORT.pts.hit }; }
+        if (req.op === 'chest') { const i = req.ii, C = FORT.chests[i]; if (!C) return no('unknown chest'); const f = fortWeek(s, now); if (f.m < C.m) return no('not enough war marks'); if (f.c & (1 << i)) return no('already claimed');
+          f.c |= 1 << i; s.gold += C.g; s.earned += C.g; if (C.xp) addXp(s, C.xp, now); if (C.o) s.own = [...new Set((s.own || []).concat([C.o]))]; return { save: s, ok: true }; }
+        if (req.op === 'win') { const wk = weekOf(now) - 1; if (!(opts && opts.fortHolder)) return no('your fleet did not hold the fort'); if (s.fww === wk) return no('already claimed'); s.fww = wk; s.gold += FORT.win; s.earned += FORT.win; return { save: s, ok: true }; }
+        return no('unknown fort request');
+      }
       // the Sunken City: start a dive (uses a free dive, then an extra one), finish it with the chests found, trade pearls
       case 'dive': {
         if (req.op === 'trade') { if ((s.prl | 0) < SUNK.pearls) return no('not enough pearls'); s.prl -= SUNK.pearls; if (!s.prl) delete s.prl; s.own = [...new Set((s.own || []).concat(['atlwake']))]; return { save: s, ok: true }; }
@@ -628,6 +649,8 @@ function sunkChest(slot,i){if(i===1)return SUNK.temple;if(i===2)return SUNK.hidd
     questsFor(day).forEach((qi, i) => { const Q = QUESTS[qi]; if (Q.ev === ev && !q.c[i]) q.p[i] = Math.min(Q.n, q.p[i] + amount); });
   }
   // A captain sank: they lose half the gold in their hold.
+  function fortWeek(s, now) { const w = weekOf(now); if (!s.fw || s.fw.w !== w) s.fw = { w, m: 0, c: 0, lt: 0, lh: 0 }; return s.fw; }
+  function fortMarks(s, now, n) { fortWeek(s, now).m += n; }
   function islRequest(s, req, player, no) {
     const op = req.op, pay = g => { if (s.gold < g) return false; s.gold -= g; return true; };
     if (op === 'buy') {
@@ -693,6 +716,6 @@ function sunkChest(slot,i){if(i===1)return SUNK.temple;if(i===2)return SUNK.hidd
   const portNear = (x, z) => num(x) && num(z) ? PORTS.findIndex(([px, pz]) => Math.hypot(x - px, z - pz) < PORT_R) : -1;
   // Leaderboard weeks start on Monday 00:00 UTC.
   const weekOf = now => Math.floor((now / 86400000 + 3) / 7);
-  const api = { SUNK, sunkOn, sunkChest, ISL, ISL_T, islSite, islHas, vaultCap, islNear, CAP, capDecode, capEncode, capOk, PASS4, passSteps, COS_RE, XMAS, VOYAGERS, DEEP, QUEEN, WSERP, seamHp, seamLife, SEASON_NO, seasonOver, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
+  const api = { FORT, fortOpen, fortIn, SUNK, sunkOn, sunkChest, ISL, ISL_T, islSite, islHas, vaultCap, islNear, CAP, capDecode, capEncode, capOk, PASS4, passSteps, COS_RE, XMAS, VOYAGERS, DEEP, QUEEN, WSERP, seamHp, seamLife, SEASON_NO, seasonOver, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ECONOMY = api;
 })(typeof self !== 'undefined' ? self : this);

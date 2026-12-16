@@ -749,3 +749,31 @@ test('Sunken City: Season 4 only, a minute to start, 2 free dives a day then pas
   assert.strictEqual(dive({ ...E.fresh(), prl: 4 }, { op: 'trade' }, T).ok, false);
   r = dive({ ...E.fresh(), prl: 5 }, { op: 'trade' }, T); assert.ok(r.ok); assert.ok(E.owns(r.save, 'atlwake')); assert.strictEqual(E.norm(r.save).prl, undefined);
 });
+
+test('Fort Wars: from Season 4, marks for kills near the fort, ring minutes and fort hits; weekly chests once; winners bonus once; holders earn no marks', () => {
+  const T = Date.UTC(2027, 1, 17, 12), at = (t, x = E.FORT.x + 44, z = E.FORT.z) => ({ x, z, al: 1, t: t - 300 });
+  const fort = (sv, r, p, t, o) => E.processRequest(sv, { k: 'fort', ...r }, p, t, o);
+  assert.strictEqual(fort(rich(), { op: 'tick' }, at(Date.UTC(2027, 0, 20, 12)), Date.UTC(2027, 0, 20, 12)).ok, false, 'not before Season 4');
+  let s = rich(); let r = fort(s, { op: 'tick' }, at(T), T); assert.ok(r.ok); assert.strictEqual(r.fp, 60); s = r.save;
+  assert.strictEqual(fort(s, { op: 'tick' }, at(T + 30000), T + 30000).ok, false, 'one ring minute at a time');
+  assert.strictEqual(fort(s, { op: 'tick' }, at(T + 61000, E.FORT.x + 80), T + 61000).ok, false, 'outside the ring');
+  r = fort(s, { op: 'hit' }, at(T + 1000, E.FORT.x + 30), T + 1000); assert.ok(r.ok); s = r.save;
+  assert.strictEqual(fort(s, { op: 'hit' }, at(T + 2000, E.FORT.x + 30), T + 2000).ok, false, 'hits counted once every 3 s');
+  assert.strictEqual(E.norm(s).fw.m, 3);
+  assert.strictEqual(fort(s, { op: 'tick' }, at(T + 70000), T + 70000, { fortHolder: true }).ok, false, 'holders earn no marks at their own fort');
+  // a sinking near the fort: 10 marks
+  r = E.processRequest(s, { k: 'kill', e: 'galleon' }, at(T + 5000, E.FORT.x + 40), T + 5000); assert.ok(r.ok); s = r.save; assert.strictEqual(E.norm(s).fw.m, 13);
+  assert.strictEqual(fort(s, { op: 'chest', ii: 0 }, null, T + 6000).ok, false, 'not enough marks');
+  s.fw.m = 650; const g0 = s.gold, x0 = s.xp;
+  r = fort(s, { op: 'chest', ii: 0 }, null, T + 6000); assert.ok(r.ok); s = r.save; assert.strictEqual(s.gold, g0 + 1000);
+  r = fort(s, { op: 'chest', ii: 1 }, null, T + 6000); assert.ok(r.ok); s = r.save; assert.strictEqual(s.gold, g0 + 3500); assert.ok(s.xp > x0);
+  r = fort(s, { op: 'chest', ii: 2 }, null, T + 6000); assert.ok(r.ok); s = r.save; assert.strictEqual(s.gold, g0 + 8500); assert.ok(s.own.includes('wbanner'));
+  assert.strictEqual(fort(s, { op: 'chest', ii: 2 }, null, T + 6000).ok, false, 'each chest once a week');
+  // a new week: marks start again, chests open again
+  const T2 = T + 7 * 86400000; r = fort(s, { op: 'tick' }, at(T2), T2); s = r.save; assert.strictEqual(E.norm(s).fw.m, 1); assert.strictEqual(E.norm(s).fw.c, 0);
+  assert.strictEqual(fort(s, { op: 'win' }, null, T2).ok, false, 'only the holding fleet');
+  r = fort(s, { op: 'win' }, null, T2, { fortHolder: true }); assert.ok(r.ok); const g1 = r.save.gold; assert.strictEqual(g1, s.gold + 2000); s = r.save;
+  assert.strictEqual(fort(s, { op: 'win' }, null, T2 + 1000, { fortHolder: true }).ok, false, 'once a week');
+  // the war banner goes on your island
+  assert.ok(E.ISL.need.wbanner && E.ISL.one.includes('wbanner'));
+});

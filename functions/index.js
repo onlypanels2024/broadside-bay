@@ -107,6 +107,19 @@ async function boardAdd(db, uid, name, add, save) {
   if (save && name && await isGoogle(uid)) await db.ref(`board/all/${uid}`).set({ n: cleanName(name), xp: save.xp | 0, s: save.sunk | 0 });
 }
 
+// ---- Fort Wars: board/fw<week>/<fleet> = {n, tag, s}; the top fleet of last week holds the fort
+async function fortHolder(db, week) {
+  const key = 'fw:' + week, c = holderCache.get(key);
+  if (c && Date.now() - c.at < 300000) return c.fid;
+  let fid = null;
+  try { const snap = await db.ref(`board/fw${week}`).orderByChild('s').limitToLast(1).get(); snap.forEach(x => { fid = x.key; }); } catch (e) {}
+  holderCache.set(key, { fid, at: Date.now() }); return fid;
+}
+async function fortScore(db, fid, pts) {
+  if (!fid || !pts) return;
+  const f = (await db.ref(`fleets/${fid}`).get()).val(); if (!f) return;
+  await db.ref(`board/fw${E.weekOf(Date.now())}/${fid}`).transaction(r => ({ n: f.n, tag: f.tag, s: ((r && r.s) | 0) + pts }));
+}
 // ---- port battles: board/p<week>/<port>/<fleet> = {n, tag, s}
 const holderCache = new Map();
 async function portHolder(db, port, week) {
@@ -285,6 +298,13 @@ exports.refereeRequest = onValueCreated({ ref: '/requests/{uid}/{rid}', timeoutS
     port = E.portNear(player.x, player.z);
     myFleet = (await db.ref(`saves/${uid}/fleet`).get()).val();
     if (port >= 0 && myFleet && (await portHolder(db, port, E.weekOf(Date.now()) - 1)) === myFleet) opts = { goldMul: E.PORT_BONUS };
+    // the fleet holding the Frozen Fort this week: 25% more gold at sea (not on top of a port's bonus)
+    if (myFleet && E.fortOpen(Date.now()) && (await fortHolder(db, E.weekOf(Date.now()) - 1)) === myFleet) opts = { goldMul: E.FORT.bonus };
+  }
+  if (req.k === 'fort') {
+    myFleet = (await db.ref(`saves/${uid}/fleet`).get()).val();
+    // (last week's top fleet holds the fort: no marks for sitting at your own fort, and only they collect the winners' bonus)
+    if (myFleet && (await fortHolder(db, E.weekOf(Date.now()) - 1)) === myFleet) opts = { ...(opts || {}), fortHolder: true };
   }
   // season reward: this captain must be in that season's top 10 (by ships sunk)
   if (req.k === 'season') {
@@ -308,6 +328,8 @@ exports.refereeRequest = onValueCreated({ ref: '/requests/{uid}/{rid}', timeoutS
   // a repaired ship starts counting hits afresh (otherwise hits from before the repair look like ignoring damage)
   if (verdict && verdict.ok && (req.k === 'repair' || req.k === 'adfix')) await db.ref(`ref/lives/${uid}`).remove();
   if (verdict && verdict.ok && req.k === 'kill') await portScore(db, myFleet, port, E.PORT_PTS[req.e] || 0);
+  if (verdict && verdict.ok && req.k === 'kill' && E.fortOpen(Date.now()) && E.fortIn(player, 30) && ['sloop', 'galleon', 'boss', 'fireship', 'merchant'].includes(req.e)) await fortScore(db, myFleet, E.FORT.pts.sink);
+  if (verdict && verdict.ok && req.k === 'fort' && verdict.fp) await fortScore(db, myFleet, verdict.fp);
   if (verdict && verdict.ok && req.k === 'kill') await boardAdd(db, uid, player && player.n, { s: ['sloop', 'galleon', 'boss', 'fireship', 'merchant', 'kraken', 'shark', 'seam', 'elf'].includes(req.e) ? 1 : 0, g: E.KILL[req.e].g }, res.snapshot.val());
   else if (verdict && verdict.ok && (req.k === 'daily' || req.k === 'quest') && await isGoogle(uid)) await boardAdd(db, uid, player && player.n, {}, res.snapshot.val());
   if (verdict && verdict.strike) await strike(db, uid, 'claims: ' + verdict.reason);

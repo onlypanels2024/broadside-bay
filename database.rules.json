@@ -177,7 +177,7 @@
           ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && !root.child('banned').child($uid).exists()",
           ".validate": "newData.hasChildren(['k','t']) && newData.child('t').val() === now",
           "k": {
-            ".validate": "newData.isString() && newData.val().matches(/^(kill|up|repair|ship|look|check|daily|quest|fleet|title|cos|starter|season|erase|reset|adgold|chest2|noads|buy|pass|adfix|adchest|advent|cap|isl|dive)$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^(kill|up|repair|ship|look|check|daily|quest|fleet|title|cos|starter|season|erase|reset|adgold|chest2|noads|buy|pass|adfix|adchest|advent|cap|isl|dive|fort)$/)"
           },
           "e": {
             ".validate": "newData.isString() && newData.val().matches(/^(sloop|galleon|boss|fireship|treasure|merchant|escort|kraken|shark|seam|elf|map)$/)"
@@ -201,7 +201,7 @@
             ".validate": "newData.isString() && newData.val().matches(/^([0-9a-f]{64})?$/)"
           },
           "op": {
-            ".validate": "newData.isString() && newData.val().matches(/^(create|join|leave|kick|buy|size|put|move|roof|tup|vault|start|end|trade)$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^(create|join|leave|kick|buy|size|put|move|roof|tup|vault|start|end|trade|tick|hit|chest|win)$/)"
           },
           "n": {
             ".validate": "newData.isString() && newData.val().length <= 24"

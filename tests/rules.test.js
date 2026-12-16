@@ -126,6 +126,10 @@ test('captains can post requests to the referee, but only well-formed ones and o
   assert.strictEqual(ok('A', '/requests/A/r4', { k: 'gimme', t: TS }), false);
   assert.strictEqual(ok('A', '/requests/A/r5', { k: 'kill', e: 'sloop', t: TS, gold: 5000 }), false);
   assert.strictEqual(ok('A', '/requests/A/r6', { k: 'kill', e: 'leviathan', t: TS }), false);
+  // Fort Wars (Season 4)
+  assert.strictEqual(ok('A', '/requests/A/f1', { k: 'fort', op: 'tick', t: TS }), true);
+  assert.strictEqual(ok('A', '/requests/A/f2', { k: 'fort', op: 'chest', ii: 2, t: TS }), true);
+  assert.strictEqual(ok('A', '/requests/A/f3', { k: 'fort', op: 'take', t: TS }), false);
 });
 
 test('you can only sail a ship the referee has recorded you owning', () => {

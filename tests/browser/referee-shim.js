@@ -44,18 +44,26 @@
           window.__refLog.push(['fleet',req.op,msg.ok,msg.why]);
           await txn('saves/'+uid,sv=>{const o=E.norm(sv);o.fmsg={ok:msg.ok,why:msg.why,t:Date.now()};o.last=sv&&typeof sv.last==='string'&&sv.last>rid?sv.last:rid;return o;});continue;}
         if(req.k==='check'){await txn('saves/'+uid,sv=>{const o=E.norm(sv);o.last=sv&&typeof sv.last==='string'&&sv.last>rid?sv.last:rid;return o;});continue;}
-        const player=(await db.ref('players/'+uid).get()).val();let verdict;
+        const player0=(await db.ref('players/'+uid).get()).val();let verdict;
+        // (tests that move the clock: the ship's last report moves with it)
+        const player=player0&&window.__refShift&&typeof player0.t==='number'?{...player0,t:player0.t+window.__refShift}:player0;
         if(req.k==='kill'&&req.e==='shark'){const sh=(await db.ref('shark/'+req.id).get()).val();if(!sh||sh.hp>0||!sh.hits||(sh.hits[uid]|0)<3||!E.sharkRises(Number(req.id))){window.__refLog.push(['req','kill','shark',false,'shark not earned']);await txn('saves/'+uid,sv=>{const o=E.norm(sv);o.last=sv&&sv.last>rid?sv.last:rid;return o;});continue;}}
         if(req.k==='kill'&&req.e==='seam'){const sm=(await db.ref('seam/'+req.id).get()).val();if(!sm||sm.hp>0||!sm.hits||(sm.hits[uid]|0)<3||!(window.__seamForce||E.seamKind(Number(req.id)))){window.__refLog.push(['req','kill','seam',false,'monster not earned']);await txn('saves/'+uid,sv=>{const o=E.norm(sv);o.last=sv&&sv.last>rid?sv.last:rid;return o;});continue;}}
         if(req.k==='kill'&&req.e==='kraken'){const kr=(await db.ref('kraken/'+req.id).get()).val();if(!kr||kr.hp>0||!kr.hits||(kr.hits[uid]|0)<3){window.__refLog.push(['req','kill','kraken',false,'kraken not earned']);await txn('saves/'+uid,sv=>{const o=E.norm(sv);o.last=sv&&sv.last>rid?sv.last:rid;return o;});continue;}}
         let opts=null,port=-1,myF=null;if(req.k==='kill'&&player){port=E.portNear(player.x,player.z);myF=(await db.ref('saves/'+uid+'/fleet').get()).val();
           if(port>=0&&myF){const wk=E.weekOf(Date.now());const hb=(await db.ref('board/p'+(wk-1)+'/'+port).get()).val()||{};const top=Object.entries(hb).sort((a,b)=>b[1].s-a[1].s)[0];if(top&&top[0]===myF)opts={goldMul:E.PORT_BONUS};}}
+        // Fort Wars (as functions/index.js): last week's top fleet holds the fort; fleet points this week
+        const fnow=Date.now()+(window.__refShift||0),fwk=E.weekOf(fnow);let fHold=null;
+        if((req.k==='kill'||req.k==='fort')&&E.fortOpen&&E.fortOpen(fnow)){if(!myF)myF=(await db.ref('saves/'+uid+'/fleet').get()).val();const hb=(await db.ref('board/fw'+(fwk-1)).get()).val()||{};const top=Object.entries(hb).sort((a,b)=>b[1].s-a[1].s)[0];fHold=top?top[0]:null;
+          if(myF&&fHold===myF)opts=req.k==='kill'?{goldMul:E.FORT.bonus}:{...(opts||{}),fortHolder:true};}
         if(req.k==='buy'&&typeof req.tok==='string'&&req.tok.startsWith('test-')){const used=(await db.ref('ref/buytok/'+req.tok.replace(/[^A-Za-z0-9]/g,'')).get()).val();if(!used)opts={bought:{id:req.id}};}
         await txn('saves/'+uid,sv=>{verdict=E.processRequest(sv,req,player,Date.now()+(window.__refShift||0),opts);const out=verdict.save;
           out.last=sv&&typeof sv.last==='string'&&sv.last>rid?sv.last:rid;return out;});
         window.__refLog.push(['req',req.k,req.e||req.id||'',verdict.ok,verdict.reason||'']);
         if(verdict.ok&&req.k==='buy')await db.ref('ref/buytok/'+req.tok.replace(/[^A-Za-z0-9]/g,'')).set(uid);
         if(verdict.ok&&req.k==='kill'&&myF&&port>=0&&E.PORT_PTS[req.e]){const f=(await db.ref('fleets/'+myF).get()).val();if(f)await txn('board/p'+E.weekOf(Date.now())+'/'+port+'/'+myF,r=>({n:f.n,tag:f.tag,s:((r&&r.s)|0)+E.PORT_PTS[req.e]}));}
+        const fpts=verdict.ok&&E.fortOpen&&E.fortOpen(fnow)?(req.k==='fort'?verdict.fp|0:req.k==='kill'&&E.fortIn(player,30)&&['sloop','galleon','boss','fireship','merchant'].includes(req.e)?E.FORT.pts.sink:0):0;
+        if(fpts&&myF){const f=(await db.ref('fleets/'+myF).get()).val();if(f)await txn('board/fw'+fwk+'/'+myF,r=>({n:f.n,tag:f.tag,s:((r&&r.s)|0)+fpts}));}
         if(verdict.ok&&req.k==='kill'){const wk=E.weekOf(Date.now());await txn('board/w'+wk+'/'+uid,r=>{const o=r||{s:0,g:0,c:0};o.n=(player&&player.n)||o.n||'Captain';o.s++;o.g+=E.KILL[req.e].g;return o;});
           if(uid.startsWith('google_')){const sv=(await db.ref('saves/'+uid).get()).val();await db.ref('board/all/'+uid).set({n:(player&&player.n)||'Captain',xp:sv.xp|0,s:sv.sunk|0});}}}
     }while(again);}finally{busy=false;}}
