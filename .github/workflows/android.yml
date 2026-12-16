@@ -36,6 +36,8 @@ jobs:
           sed -i "s#classpath 'com.google.gms:google-services:\([0-9.]*\)'#classpath 'com.google.gms:google-services:\1'\n        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.2'#" android/build.gradle
           grep -n "crashlytics-gradle" android/build.gradle
           printf "\napply plugin: 'com.google.firebase.crashlytics'\n" >> android/app/build.gradle
+          # EdgeToEdge (androidx.activity 1.8+) for the full-screen setup below
+          printf "\ndependencies { implementation 'androidx.activity:activity:1.9.3' }\n" >> android/app/build.gradle
       - name: Turn with the phone (portrait and landscape)
         run: |
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity"\n            android:screenOrientation="fullUser"/' android/app/src/main/AndroidManifest.xml
@@ -55,14 +57,19 @@ jobs:
           import android.os.Build;
           import android.os.Bundle;
           import android.view.WindowManager;
+          import androidx.activity.EdgeToEdge;
           import androidx.core.view.WindowCompat;
           import androidx.core.view.WindowInsetsCompat;
           import androidx.core.view.WindowInsetsControllerCompat;
           import com.getcapacitor.BridgeActivity;
           public class MainActivity extends BridgeActivity {
             @Override public void onCreate(Bundle savedInstanceState) {
+              // edge to edge (what Android 15 expects), set up before the game's view is made
+              EdgeToEdge.enable(this);
               super.onCreate(savedInstanceState);
-              if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+              // use the whole screen round the camera: ALWAYS on Android 11+ (SHORT_EDGES is deprecated there), SHORT_EDGES on 9 and 10
+              if (Build.VERSION.SDK_INT >= 30) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+              else if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
               getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
               hideBars();
             }
@@ -90,7 +97,7 @@ jobs:
           cat >> android/app/build.gradle <<GRADLE
           android {
             signingConfigs { release { storeFile file("release.jks"); storePassword System.getenv("KS_PASS"); keyAlias "overboard"; keyPassword System.getenv("KS_PASS") } }
-            buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+            buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false; ndk { debugSymbolLevel 'FULL' } } }
           }
           GRADLE
       - name: Build
