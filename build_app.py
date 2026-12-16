@@ -253,11 +253,11 @@ function fleetChanged(){const f=fleetsAll()[myFleetId()],k=f?f.tag+f.col+f.em:''
 function closeOnline(){if(NET.unwatch){NET.unwatch();NET.unwatch=null;}if(NET.unfleets){NET.unfleets();NET.unfleets=null;}NET.fleets={};fleetKey='';""")
 # ---- the shared kraken
 rep("function krakenWatch(slot,cb){return ()=>{};}","function krakenWatch(slot,cb){return FB&&NET.room?FB.krakenWatch(slot,cb):()=>{};}")
-rep("function krakenHitShared(slot){}","function krakenHitShared(slot){if(FB&&NET.room)FB.krakenHit(slot,kraken.max>100);}")
+rep("function krakenHitShared(slot){}","function krakenHitShared(slot){if(FB&&NET.room)FB.krakenHit(slot,kraken.max||KR.hp);}")
 rep("function sharkWatch(slot,cb){return ()=>{};}","function sharkWatch(slot,cb){return FB&&NET.room?FB.sharkWatch(slot,cb):()=>{};}")
 rep("function sharkHitShared(slot){}","function sharkHitShared(slot){if(FB&&NET.room)FB.sharkHit(slot);}")
 rep("function seamWatch(slot,cb){return ()=>{};}","function seamWatch(slot,cb){return FB&&NET.room?FB.seamWatch(slot,cb):()=>{};}")
-rep("function seamHitShared(slot){}","function seamHitShared(slot){if(FB&&NET.room)FB.seamHit(slot);}")
+rep("function seamHitShared(slot){}","function seamHitShared(slot){if(FB&&NET.room)FB.seamHit(slot,seam.max||SEAM.hp);}")
 rep("function elfWatch(slot,cb){return ()=>{};}","function elfWatch(slot,cb){return FB&&NET.room?FB.elfWatch(slot,cb):()=>{};}")
 rep("function elfHitShared(slot){}","function elfHitShared(slot){if(FB&&NET.room)FB.elfHit(slot);}")
 # ---- captain's log, titles and looks

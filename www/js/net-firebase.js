@@ -86,9 +86,11 @@
         watchFleets(cb) { const ref = db.ref('fleets'), fn = s => cb(s.val() || {}); ref.on('value', fn); return () => ref.off('value', fn); },
         // The shared kraken: follow its health, and record a hit on it (health down one, my hit count up one).
         krakenWatch(slot, cb) { const ref = db.ref('kraken/' + slot + '/hp'), fn = s => cb(s.val()); ref.on('value', fn); return () => ref.off('value', fn); },
-        krakenHit(slot, big) {
+        // max: the kraken's full health (100, 150, or the Kraken Queen's 300/450); older app versions sent true/false for 150/100
+        krakenHit(slot, max) {
           const u = auth.currentUser; if (!u) return;
-          db.ref('kraken/' + slot + '/hp').transaction(h => (h === null ? (big ? 149 : 99) : h > 0 ? h - 1 : undefined)).catch(() => {});
+          const first = typeof max === 'number' ? max - 1 : (max ? 149 : 99);
+          db.ref('kraken/' + slot + '/hp').transaction(h => (h === null ? first : h > 0 ? h - 1 : undefined)).catch(() => {});
           db.ref('kraken/' + slot + '/hits/' + u.uid).transaction(n => (n || 0) + 1).catch(() => {});
         },
         // The Ironfang shark: shared health like the kraken
@@ -107,9 +109,10 @@
         },
         // Season 3 sea monsters: shared health like the megalodon
         seamWatch(slot, cb) { const ref = db.ref('seam/' + slot + '/hp'), fn = s => cb(s.val()); ref.on('value', fn); return () => ref.off('value', fn); },
-        seamHit(slot) {
+        seamHit(slot, max) {
           const u = auth.currentUser; if (!u) return;
-          db.ref('seam/' + slot + '/hp').transaction(h => (h === null ? 149 : h > 0 ? h - 1 : undefined)).catch(() => {});
+          const first = typeof max === 'number' ? max - 1 : 149;   // 150, or the World Serpent's 300
+          db.ref('seam/' + slot + '/hp').transaction(h => (h === null ? first : h > 0 ? h - 1 : undefined)).catch(() => {});
           db.ref('seam/' + slot + '/hits/' + u.uid).transaction(n => (n || 0) + 1).catch(() => {});
         },
         // Friends: my list (uid -> name) and requests to me (uid -> {n}); both followed live.

@@ -115,7 +115,7 @@
     // lifetime counts for the captain's log and achievements
     o.ks = {}; for (const k of ['sloop', 'galleon', 'boss', 'fireship', 'merchant', 'kraken', 'shark', 'seam', 'elf', 'treasure', 'escort', 'captain', 'duel']) { const v = s.ks && s.ks[k]; if (num(v) && v > 0) o.ks[k] = Math.floor(v); }
     if (!Object.keys(o.ks).length) delete o.ks;
-    for (const k of ['dn', 'bs']) { if (num(s[k]) && s[k] > 0) o[k] = Math.floor(s[k]); else delete o[k]; }
+    for (const k of ['dn', 'bs', 'scl']) { if (num(s[k]) && s[k] > 0) o[k] = Math.floor(s[k]); else delete o[k]; }
     // things bought or won (Founder's Pack, Season Pass items), Season Passes bought (season numbers),
     // XP earned this season {n: season, x}, pass rewards claimed this season {n, f: free bits, p: pass bits},
     // last repair video (af) and last free-chest video (ac), in ms
@@ -252,6 +252,9 @@ const XMAS={id:'xmas',n:'Christmas is Coming',d:'Snow on the islands, lights on 
 const DEEP={id:'deep',n:'Rise of the Deep',d:'Winter comes to the bay. Viking longships join the shipyard: buy one with gold this season and keep it for good. The Kraken Queen rises with her young, and the World Serpent coils up from the deep.'};
 // A season ship is sold for gold only in its own season; after it, for real money (Google Play, STORE.sh*).
 const SEASON_NO={voyagers:3,deep:4};
+// Season 4's Kraken Queen rises in place of the kraken: three times as tough, with her young; pays more, and the crown
+// trophy for your island the first time she's beaten.
+const QUEEN={hp:300,g:3000,xp:1200,n:'The Kraken Queen'};
 const VOYAGERS={id:'voyagers',n:'Season of the Voyagers',d:'Pacific voyaging canoes join the bay: buy one with gold this season and keep it for good. Te Wheke, the giant octopus, rises in place of the kraken.'};
 // New Year party (31 Dec - 1 Jan, Malta time): a disco in the bay and double gold.
 const NEWYEAR={from:1798671600000,to:1798844400000,id:'newyear',n:'New Year party',d:'A disco in the bay! Every ship you sink pays double gold, the bosses too.'};
@@ -269,7 +272,11 @@ function elfSlot(now){if(now<ELF.from||now>=ELF.to)return -1;const d=Math.floor(
 // The clam has a pearl one time in four (+300 gold). The Storm Bird brings a storm with it.
 const SEAM={slot:600000,life:180000,hp:150,odds:5,minHits:3,pearl:300,kinds:['clam','serpent','bird'],n:{clam:'The Giant Clam',serpent:'The Reef Serpent',bird:'The Storm Bird'}};
 function seamHash(slot,k){let a=(slot^k)>>>0;a^=a>>>16;a=Math.imul(a,0x85ebca6b)>>>0;a^=a>>>13;a=Math.imul(a,0xc2b2ae35)>>>0;a^=a>>>16;return a>>>0;}
-function seamKind(slot){if(seasonAt(slot*SEAM.slot).id!=='voyagers'||sharkRises(slot)||seamHash(slot,0x27d4eb2f)%SEAM.odds!==0)return null;return SEAM.kinds[seamHash(slot,0x165667b1)%3];}
+// Season 4: the World Serpent comes out in about one window in five instead (a team fight: much tougher, stays longer, pays more,
+// and each one beaten gives a serpent scale; WSERP.figAt scales make the serpent figurehead).
+const WSERP={hp:300,life:300000,g:2500,xp:1000,figAt:5,n:'The World Serpent'};
+function seamKind(slot){const id=seasonAt(slot*SEAM.slot).id;if((id!=='voyagers'&&id!=='deep')||sharkRises(slot)||seamHash(slot,0x27d4eb2f)%SEAM.odds!==0)return null;return id==='deep'?'wserp':SEAM.kinds[seamHash(slot,0x165667b1)%3];}
+const seamHp=k=>k==='wserp'?WSERP.hp:SEAM.hp,seamLife=k=>k==='wserp'?WSERP.life:SEAM.life;
 function seamPearl(slot){return seamKind(slot)==='clam'&&seamHash(slot,0x3c6ef372)%4===0;}
 const WEEKENDS=[
   {id:'gold2',n:'Double gold weekend',d:'Every ship you sink pays double gold.'},
@@ -344,8 +351,13 @@ function passReward(n,i,prem){const T=PASS.tiers[i];if(!T)return null;const it0=
         rl.rj = 0; s.rl = rl;
         const ship = ['sloop', 'galleon', 'boss', 'fireship', 'merchant', 'kraken', 'shark', 'seam', 'elf'].includes(req.e);
         s.ks = { ...(s.ks || {}), [req.e]: ((s.ks && s.ks[req.e]) | 0) + 1 };
-        const g = Math.round(K.g * (opts && opts.goldMul || 1) * eventMul(req.e, now));
-        s.gold += g; s.earned += g; addXp(s, K.xp, now); if (ship) s.sunk += 1;
+        // Season 4: the Kraken Queen and the World Serpent pay their own rewards
+        const queen = req.e === 'kraken' && seasonAt(now).id === 'deep', wserp = req.e === 'seam' && seamKind(Number(req.id)) === 'wserp';
+        const base = queen ? QUEEN : wserp ? WSERP : K;
+        const g = Math.round(base.g * (opts && opts.goldMul || 1) * eventMul(req.e, now));
+        s.gold += g; s.earned += g; addXp(s, base.xp, now); if (ship) s.sunk += 1;
+        if (queen && !owns(s, 'qcrown')) s.own = [...new Set((s.own || []).concat(['qcrown']))];
+        if (wserp) { s.scl = (s.scl | 0) + 1; if (s.scl >= WSERP.figAt && !owns(s, 'sfig')) s.own = [...new Set((s.own || []).concat(['sfig']))]; }
         if (req.e === 'seam' && seamPearl(Number(req.id))) { s.gold += SEAM.pearl; s.earned += SEAM.pearl; }
         questEvent(s, req.e, 1, now); if (ship) questEvent(s, 'ship', 1, now); questEvent(s, 'gold', g, now);
         return { save: s, ok: true };
@@ -566,6 +578,6 @@ function passReward(n,i,prem){const T=PASS.tiers[i];if(!T)return null;const it0=
   const portNear = (x, z) => num(x) && num(z) ? PORTS.findIndex(([px, pz]) => Math.hypot(x - px, z - pz) < PORT_R) : -1;
   // Leaderboard weeks start on Monday 00:00 UTC.
   const weekOf = now => Math.floor((now / 86400000 + 3) / 7);
-  const api = { XMAS, VOYAGERS, DEEP, SEASON_NO, seasonOver, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
+  const api = { XMAS, VOYAGERS, DEEP, QUEEN, WSERP, seamHp, seamLife, SEASON_NO, seasonOver, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ECONOMY = api;
 })(typeof self !== 'undefined' ? self : this);

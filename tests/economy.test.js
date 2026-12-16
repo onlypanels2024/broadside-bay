@@ -599,6 +599,30 @@ test('Christmas: presents pay more, New Year doubles gold, Advent calendar, Sant
   assert.ok(E.XTI.some(t => t.id === 's2cap' && t.ti === 'Christmas Captain'));
 });
 
+test('Season 4: the Kraken Queen pays 3,000 and the crown once; the World Serpent pays 2,500 and a scale, five scales make the figurehead', () => {
+  const a = Math.floor(Date.UTC(2027, 1, 15) / E.SEAM.slot), b = Math.floor(Date.UTC(2027, 2, 29) / E.SEAM.slot);
+  const slots = []; for (let s = a; s < b; s++) { const k = E.seamKind(s); if (k) { assert.strictEqual(k, 'wserp'); assert.ok(!E.sharkRises(s)); slots.push(s); } }
+  const hours = (b - a) / 6; assert.ok(slots.length > hours * .85 && slots.length < hours * 1.2, 'about once an hour: ' + slots.length);
+  for (let s = b; s < b + 3000; s++) assert.strictEqual(E.seamKind(s), null, 'none after Season 4');
+  assert.strictEqual(E.seamHp('wserp'), 300); assert.strictEqual(E.seamHp('clam'), 150);
+  let s = { ...E.fresh(), xp: 9500 };
+  // the serpent, five times
+  slots.slice(0, 5).forEach((sl, i) => {
+    const T = sl * E.SEAM.slot + 120000, r = E.processRequest(s, { k: 'kill', e: 'seam', id: String(sl) }, seaAt(T), T);
+    assert.strictEqual(r.ok, true, 'serpent ' + i); assert.strictEqual(r.save.gold - s.gold, 2500); assert.strictEqual(r.save.xp - s.xp, 1000); s = r.save;
+    assert.strictEqual(E.norm(s).scl, i + 1); assert.strictEqual(E.owns(s, 'sfig'), i === 4, 'figurehead after five scales');
+  });
+  // the queen (a kraken slot in Season 4), twice: the crown only once
+  const k1 = Math.floor(Date.UTC(2027, 1, 17, 10) / E.KRAKEN.slot), T1 = k1 * E.KRAKEN.slot + 60000;
+  let r = E.processRequest(s, { k: 'kill', e: 'kraken', id: String(k1) }, seaAt(T1), T1); assert.strictEqual(r.ok, true);
+  assert.strictEqual(r.save.gold - s.gold, 3000); assert.strictEqual(r.save.xp - s.xp, 1200); assert.ok(E.owns(r.save, 'qcrown')); s = r.save;
+  const T2 = T1 + 3 * E.KRAKEN.slot; r = E.processRequest(s, { k: 'kill', e: 'kraken', id: String(k1 + 3) }, seaAt(T2), T2); assert.strictEqual(r.ok, true);
+  assert.strictEqual(r.save.own.filter(x => x === 'qcrown').length, 1);
+  // the old kraken after Season 4 pays its usual 900
+  const T3 = Date.UTC(2027, 3, 7, 10), k3 = Math.floor(T3 / E.KRAKEN.slot);
+  const r3 = E.processRequest(E.fresh(), { k: 'kill', e: 'kraken', id: String(k3) }, seaAt(T3), T3); assert.strictEqual(r3.save.gold, Math.round(900 * E.eventMul('kraken', T3)), 'the usual kraken pay (Kraken Season adds its 50%)');
+});
+
 test('Season 3 sea monsters: about once an hour, only in the season, never with the megalodon, pay 1500 (+300 for a pearl)', () => {
   const a = Math.floor(Date.UTC(2027, 0, 4) / E.SEAM.slot), b = Math.floor(Date.UTC(2027, 1, 15) / E.SEAM.slot);
   const c = { clam: 0, serpent: 0, bird: 0 }; let n = 0, pearls = 0, pearlSlot = null, plainSlot = null;
@@ -610,7 +634,7 @@ test('Season 3 sea monsters: about once an hour, only in the season, never with 
   assert.ok(pearls > c.clam * .15 && pearls < c.clam * .35, 'about one clam in four has a pearl');
   // none outside Season 3
   for (let s = Math.floor(Date.UTC(2026, 10, 1) / E.SEAM.slot), e = s + 3000; s < e; s++) assert.strictEqual(E.seamKind(s), null);
-  for (let s = b; s < b + 3000; s++) assert.strictEqual(E.seamKind(s), null);
+  for (let s = b; s < b + 3000; s++) assert.ok(E.seamKind(s) === null || E.seamKind(s) === 'wserp', 'only the World Serpent in Season 4');
   // the reward: once per monster, 1500 gold and 600 XP, plus 300 when the clam had a pearl
   const T = pearlSlot * E.SEAM.slot + 120000;
   let s = { ...E.fresh(), xp: 9500 };

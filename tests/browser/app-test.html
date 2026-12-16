@@ -1667,6 +1667,178 @@ function projMesh(w){if(!projKit){const K=canoeKit(),v=(x,y,z)=>new THREE.Vector
     projKit={bow:arrow,spear,sling:stone,axe};}
   const m=projKit[w].clone();m.traverse(o=>{if(o.isMesh)o.castShadow=true;});return m;}
 
+/* ---- Season 4: the Kraken Queen, her young and the World Serpent, built as beasts (approved by Gary on 15 Dec 2026) ----
+// Organic shapes come from noise displacement; skins are painted from noise (wet, wrinkled, scarred), with barnacles.
+   Made only when one first comes out, then kept for the next time. */
+function beastKit(){if(window.__BK)return window.__BK;const K={};const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
+  // ---- noise ----
+  const hash=(x,y,z)=>{let h=x*374761393+y*668265263+z*1274126177;h=(h^(h>>>13))*1274126177;h=h^(h>>>16);return (h>>>0)/4294967295;};
+  const sm=t=>t*t*(3-2*t);
+  const vn=(x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=sm(x-X),fy=sm(y-Y),fz=sm(z-Z);let r=0;
+    for(let i=0;i<2;i++)for(let j=0;j<2;j++)for(let k=0;k<2;k++)r+=hash(X+i,Y+j,Z+k)*(i?fx:1-fx)*(j?fy:1-fy)*(k?fz:1-fz);return r*2-1;};
+  const fbm=(x,y,z,o)=>{let a=.5,f=1,s=0;for(let i=0;i<(o||4);i++){s+=a*vn(x*f,y*f,z*f);a*=.5;f*=2.03;}return s;};
+  K.fbm=fbm;
+  // ridged noise for wrinkles and veins
+  const ridge=(x,y,z)=>{let a=.5,f=1,s=0;for(let i=0;i<3;i++){s+=a*(1-Math.abs(vn(x*f,y*f,z*f)));a*=.5;f*=2.1;}return s;};
+  // push every vertex out along its normal by a noise amount: lumps, wrinkles, muscle
+  K.displace=(geo,amp,freq,wr)=>{geo.computeVertexNormals();const p=geo.attributes.position,n=geo.attributes.normal;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const d=fbm(x*freq,y*freq,z*freq,4)*amp+(wr?(ridge(x*freq*3,y*freq*3,z*freq*3)-.55)*wr:0);
+      p.setXYZ(i,x+n.getX(i)*d,y+n.getY(i)*d,z+n.getZ(i)*d);}geo.computeVertexNormals();return geo;};
+  // ---- painted skins (colour + matching height map for the bump) ----
+  const paint=(W,H,fn)=>{const c=document.createElement('canvas'),h=document.createElement('canvas');c.width=h.width=W;c.height=h.height=H;
+    const cx=c.getContext('2d'),hx=h.getContext('2d'),ci=cx.createImageData(W,H),hi=hx.createImageData(W,H);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=(y*W+x)*4,[r,g,b,ht]=fn(x/W,y/H);ci.data[o]=r;ci.data[o+1]=g;ci.data[o+2]=b;ci.data[o+3]=255;const hv=Math.max(0,Math.min(255,ht*255));hi.data[o]=hi.data[o+1]=hi.data[o+2]=hv;hi.data[o+3]=255;}
+    cx.putImageData(ci,0,0);hx.putImageData(hi,0,0);const T=new THREE.CanvasTexture(c),B=new THREE.CanvasTexture(h);T.encoding=THREE.sRGBEncoding;[T,B].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;});return [T,B,c];};
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  // tileable noise on a torus so the skin repeats without seams
+  const tn=(u,v,f,o)=>{const a=u*TAU,b=v*TAU,R=f/TAU*1.2;return fbm(Math.cos(a)*R+7,Math.sin(a)*R+3,Math.cos(b)*R+Math.sin(b)*R*.7+11,o||5);};
+  const tr=(u,v,f)=>{const a=u*TAU,b=v*TAU,R=f/TAU*1.2;return ridge(Math.cos(a)*R+2,Math.sin(a)*R+5,Math.cos(b)*R+Math.sin(b)*R*.7+9);};
+  // kraken skin: deep oxblood to near black, mottled, wrinkled, pale scars, faint glowing pores
+  [K.qT,K.qB]=paint(512,512,(u,v)=>{const m=tn(u,v,6),w=tr(u,v,22),s=tr(u,v,5),t=Math.max(0,Math.min(1,.5+m*1.1));
+    let c=mix([70,12,24],[132,34,46],t);c=mix(c,[28,6,14],Math.max(0,(w-.62))*2.2);
+    const scar=Math.max(0,(s-.93)*14);c=mix(c,[196,150,140],Math.min(1,scar));
+    const spot=Math.max(0,tn(u,v,28)-.32)*3;c=mix(c,[190,90,70],Math.min(.6,spot));
+    return [...c,.5+m*.35-(w-.6)*.6+scar*.3];});
+  // under-side of the arms: pale, fleshy
+  [K.uT,K.uB]=paint(256,256,(u,v)=>{const m=tn(u,v,8),w=tr(u,v,26);const c=mix([200,150,132],[226,186,166],.5+m);return [...mix(c,[150,90,80],Math.max(0,w-.7)*2),.5+m*.3];});
+  // serpent scales: rows of overlapping scales, dark green-black with a bronze edge, worn and scratched
+  [K.sT,K.sB]=paint(512,512,(u,v)=>{const rows=18,cols=12,y=v*rows,row=Math.floor(y),x=u*cols+(row%2)*.5,fx=x-Math.floor(x)-.5,fy=y-row;
+    const d=Math.sqrt(fx*fx*1.6+(fy-.15)*(fy-.15)),edge=Math.max(0,Math.min(1,(d-.36)*8)),dome=Math.max(0,1-d*1.9);
+    const m=tn(u,v,5),tint=Math.max(0,Math.min(1,.5+m));let c=mix([12,24,20],[34,56,44],tint*.8+dome*.35);c=mix(c,[86,72,44],edge*.45);
+    const scratch=Math.max(0,(tr(u,v,30)-.9)*9);c=mix(c,[150,150,130],Math.min(.5,scratch));
+    return [...c,dome*.8+(1-edge)*.2-scratch*.2];});
+  [K.bT,K.bB]=paint(256,256,(u,v)=>{const y=v*10,f=y-Math.floor(y),m=tn(u,v,6);const plate=Math.max(0,Math.sin(f*Math.PI));let c=mix([74,66,46],[112,100,72],plate*.8+m*.2);
+    c=mix(c,[70,60,40],Math.max(0,.2-plate)*3);return [...c,plate*.9];});
+  [K.sT,K.sB].forEach(t=>t.repeat.set(1,4));
+  K.irisT=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const gr=x.createRadialGradient(128,128,4,128,128,128);
+    gr.addColorStop(0,'#fff2a0');gr.addColorStop(.35,'#ffb020');gr.addColorStop(.75,'#c04a08');gr.addColorStop(1,'#2a0804');x.fillStyle=gr;x.fillRect(0,0,256,256);
+    for(let i=0;i<160;i++){const a=Math.random()*TAU,r0=20+Math.random()*30,r1=80+Math.random()*45;x.strokeStyle=Math.random()<.5?'rgba(90,20,0,.5)':'rgba(255,230,140,.35)';x.lineWidth=1+Math.random()*2;
+      x.beginPath();x.moveTo(128+Math.cos(a)*r0,128+Math.sin(a)*r0);x.lineTo(128+Math.cos(a+.1)*r1,128+Math.sin(a+.1)*r1);x.stroke();}
+    const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();
+  const wet=(map,bump,bs,ex)=>std(Object.assign({map,bumpMap:bump,bumpScale:bs,roughness:.32,metalness:.05},ex||{}));
+  K.m={queen:wet(K.qT,K.qB,.12),under:wet(K.uT,K.uB,.06,{roughness:.45}),serp:wet(K.sT,K.sB,.07,{roughness:.26,metalness:.2}),belly:wet(K.bT,K.bB,.1,{roughness:.4}),
+    bone:std({color:L('#c8bb9c'),roughness:.55}),cup:std({color:L('#a8665c'),roughness:.35}),boneDk:std({color:L('#6e6252'),roughness:.7}),coral:std({color:L('#7a2a22'),roughness:.8}),
+    barn:std({color:L('#9a9484'),roughness:.9}),barnIn:std({color:L('#2a2622'),roughness:.9}),
+    eye:std({map:K.irisT,emissiveMap:K.irisT,emissive:L('#ffffff'),emissiveIntensity:.9,roughness:.08}),pupil:std({color:L('#060304'),roughness:.2}),
+    beak:std({color:L('#141016'),roughness:.25,metalness:.1}),mouth:std({color:L('#4a0c10'),roughness:.5}),tongue:std({color:L('#6a1418'),roughness:.4}),
+    fang:std({color:L('#e8dcc0'),roughness:.3}),memb:std({color:L('#3a2a22'),roughness:.5,side:THREE.DoubleSide,transparent:true,opacity:.5,depthWrite:false}),
+    pearl:std({color:L('#e8e2d6'),metalness:.2,roughness:.18}),
+    foam:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false}),spray:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false})};
+  // ---- shapes ----
+  // a muscular tube: tapers, bulges a little, then gets noise-displaced; uv runs along (u) and around (v)
+  K.limb=(pts,r0,r1,m,o)=>{o=o||{};const cv=new THREE.CatmullRomCurve3(pts),N=o.seg||90,R=o.radial||18,geo=new THREE.TubeGeometry(cv,N,1,R,false),pos=geo.attributes.position,uv=geo.attributes.uv;
+    const fr=cv.computeFrenetFrames(N,false),len=cv.getLength();
+    for(let i=0;i<=N;i++){const t=i/N,c=cv.getPointAt(t),r=(r0+(r1-r0)*Math.pow(t,o.pw||.85))*(1+(o.bulge||.08)*Math.sin(t*Math.PI*3));
+      for(let j=0;j<=R;j++){const k=i*(R+1)+j,a=j/R*TAU,flat=o.flat||1;const p=c.clone().addScaledVector(fr.normals[i],Math.cos(a)*r*flat).addScaledVector(fr.binormals[i],Math.sin(a)*r);pos.setXYZ(k,p.x,p.y,p.z);
+        uv.setXY(k,t*len/(o.uvLen||6),j/R);}}
+    K.displace(geo,o.amp===undefined?r0*.07:o.amp,o.freq||.9,o.wr===undefined?r0*.05:o.wr);
+    const me=new THREE.Mesh(geo,m);me.castShadow=true;me.receiveShadow=true;me.userData.cv=cv;me.userData.fr=fr;me.userData.r=[r0,r1];return me;};
+  // barnacle clusters stuck to a surface point
+  K.barnacles=(g,p,nrm,n,s)=>{for(let i=0;i<n;i++){const off=v3((Math.random()-.5),(Math.random()-.5),(Math.random()-.5)).multiplyScalar(s*1.6);off.sub(nrm.clone().multiplyScalar(off.dot(nrm)));
+      const b=new THREE.Mesh(new THREE.CylinderGeometry(s*.12,s*.3,s*.35,7,1,false),K.m.barn);b.position.copy(p).add(off);b.quaternion.setFromUnitVectors(v3(0,1,0),nrm);g.add(b);
+      const h=new THREE.Mesh(new THREE.CircleGeometry(s*.1,7),K.m.barnIn);h.position.copy(b.position).addScaledVector(nrm,s*.18);h.quaternion.setFromUnitVectors(v3(0,0,1),nrm);g.add(h);}};
+  // sucker cups: a raised rim with a dark centre, two staggered rows on the inner side of a limb
+  K.cups=(limb,from,to,n,sc)=>{const g=new THREE.Group(),cv=limb.userData.cv,fr=limb.userData.fr,[r0,r1]=limb.userData.r;
+    const rimG=new THREE.TorusGeometry(1,.2,6,16),pitG=new THREE.CircleGeometry(.9,16);
+    for(let i=0;i<n;i++){const t=from+(to-from)*i/n,fi=Math.round(t*(fr.normals.length-1)),r=r0+(r1-r0)*Math.pow(t,.85),p=cv.getPointAt(t),nm=fr.normals[fi].clone(),bn=fr.binormals[fi].clone();
+      const side=(i%2?1:-1)*.42,dir=nm.clone().multiplyScalar(Math.cos(side)).addScaledVector(bn,Math.sin(side)).normalize(),cs=r*(.2+.08*(1-t))*(sc||1);
+      const rim=new THREE.Mesh(rimG,K.m.cup);rim.scale.set(cs,cs,cs*.6);rim.position.copy(p).addScaledVector(dir,r*.97);rim.quaternion.setFromUnitVectors(v3(0,0,1),dir);g.add(rim);
+      const pit=new THREE.Mesh(pitG,K.m.mouth);pit.scale.setScalar(cs);pit.position.copy(rim.position).addScaledVector(dir,cs*.05);pit.quaternion.copy(rim.quaternion);g.add(pit);}
+    return g;};
+  // a writhing arm path: up out of the sea, a muscular sweep, a twist, and a coiled tip
+  K.armPath=(base,dir,len,hgt,curl,twist)=>{const pts=[],n=30,side=v3(-dir.z,0,dir.x);for(let i=0;i<=n;i++){const t=i/n;
+      let out=len*(t<.72?t:.72+(t-.72)*.5),y=hgt*Math.sin(Math.PI*Math.min(1,t*1.25))*(1-.35*t)-1.2*(1-t)*(1-t),sw=Math.sin(t*Math.PI*2.2+twist)*len*.09;
+      if(t>.72){const k=(t-.72)/.28,a=k*Math.PI*1.7*curl,rr=len*.1*(1-k*.5);out+=Math.sin(a)*rr;y+=(1-Math.cos(a))*rr*.9-k*rr*.3;}
+      pts.push(base.clone().addScaledVector(dir,out).addScaledVector(side,sw).add(v3(0,y,0)));}return pts;};
+  // ================= THE KRAKEN QUEEN =================
+  K.queen=()=>{const g=new THREE.Group(),Q=K.m.queen;
+    // mantle: a heavy bulbous sac leaning back, ridged and lumpy
+    const prof=[[0,-1.8],[4.4,-1.8],[5.2,-.2],[5.4,1.6],[5.2,3.4],[4.9,5.2],[4.4,7.0],[3.6,8.6],[2.6,9.8],[1.3,10.6],[0,10.9]].map(([x,y])=>new THREE.Vector2(x,y));
+    const mg=new THREE.LatheGeometry(prof,64);const mp=mg.attributes.position;for(let i=0;i<mp.count;i++){const y=mp.getY(i);mp.setX(i,mp.getX(i)*(1+.06*Math.sin(y*.9)));mp.setZ(i,mp.getZ(i)*(1-.04*Math.sin(y*.7)));}
+    K.displace(mg,.45,.35,.35);const mantle=new THREE.Mesh(mg,Q);mantle.rotation.z=.32;mantle.position.x=-1.0;mantle.castShadow=true;g.add(mantle);
+    // the face: a heavy brow and two deep sockets; octopus eyes with horizontal bar pupils, glowing amber
+    [-1,1].forEach(s=>{const sock=new THREE.Mesh(K.displace(new THREE.SphereGeometry(1.5,24,18),.12,1.4,.1),Q);sock.scale.set(.7,.8,1.0);sock.position.set(3.7,3.0,s*2.2);g.add(sock);
+      const pit=new THREE.Mesh(new THREE.SphereGeometry(1.3,20,14),K.m.mouth);pit.scale.set(.5,.85,1.05);pit.position.set(4.05,3.0,s*2.25);g.add(pit);const e=new THREE.Mesh(new THREE.SphereGeometry(1.25,24,18),K.m.eye);e.scale.set(.5,.8,1.0);e.position.set(4.3,3.0,s*2.25);e.rotation.y=-s*.35;g.add(e);
+      const pu=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,1.1,8),K.m.pupil);pu.rotation.x=Math.PI/2;pu.scale.set(1.2,1.25,1.2);pu.position.set(4.9,3.0,s*2.25);pu.rotation.y=-s*.35;g.add(pu);
+      const brow=new THREE.Mesh(K.displace(new THREE.SphereGeometry(1.3,20,14),.15,1.2,.12),Q);brow.scale.set(.75,.45,1.25);brow.position.set(3.9,4.05,s*2.0);brow.rotation.x=-s*.35;g.add(brow);
+      // wrinkled lower lid
+      const lid=new THREE.Mesh(new THREE.TorusGeometry(.85,.2,8,20,Math.PI),Q);lid.position.set(4.35,2.75,s*2.25);lid.rotation.set(0,Math.PI/2-s*.35,Math.PI);g.add(lid);});
+    // siphon and beak below the face
+    const siph=K.limb([v3(3.2,.4,-3.2),v3(4.6,.0,-4.2),v3(5.6,-.6,-4.6)],.8,.5,Q,{seg:20,radial:14});g.add(siph);
+    const beak=new THREE.Group();[1,-1].forEach(s=>{const c=new THREE.Mesh(new THREE.ConeGeometry(.75,2.0,10),K.m.beak);c.rotation.z=-Math.PI/2+s*.35;c.position.set(4.6,1.0+s*.25,0);c.scale.z=.7;beak.add(c);});g.add(beak);
+    // webbing (the skirt between the arm roots), lumpy and drooping into the sea
+    const web=new THREE.Mesh(K.displace(new THREE.CylinderGeometry(5.0,8.5,2.6,48,4,true),.5,.4,.2),Q);web.position.set(-.2,-.6,0);g.add(web);
+    // twelve heavy arms: thick at the root, writhing, coiled tips, pale cups underneath, barnacles near the roots
+    for(let i=0;i<12;i++){const a=.45+i/11*(TAU-.9),c=Math.cos(a),s=Math.sin(a),dir=v3(c,0,s),raised=i%3!==1;
+      const len=raised?15+(i%4)*2.2:18+(i%3)*2,hgt=raised?8+(i%5)*1.6:2.6;
+      const pts=K.armPath(v3(c*4.8-.4,-.2,s*4.8),dir,len,hgt,raised?1.05:.55,i*1.7);
+      const arm=K.limb(pts,1.55,.1,Q,{seg:110,radial:16,uvLen:5,bulge:.1});g.add(arm);g.add(K.cups(arm,.12,.95,40));
+      const p=pts[3],nm=v3(0,1,0);if(i%2===0)K.barnacles(g,p.clone().add(v3(0,1.1,0)),nm,4,.6);}
+    // two long hunting arms raised high, ending in broad clubs studded with hooked cups
+    [-1,1].forEach(s=>{const pts=[v3(3.0,-.6,s*2.6),v3(5.8,5,s*4.4),v3(7.6,11,s*5.6),v3(7.2,17,s*6.6),v3(5.2,21,s*7.2),v3(3.4,22.5,s*7.6)];const arm=K.limb(pts,1.0,.45,Q,{seg:90,radial:14});g.add(arm);
+      const club=new THREE.Mesh(K.displace(new THREE.SphereGeometry(1.4,24,16),.15,1.2,.1),Q);club.scale.set(1.0,2.0,.85);club.position.copy(pts[5]).add(v3(-.9,1.4,0));club.rotation.z=.55;g.add(club);
+      for(let k=0;k<14;k++){const a=k/14*TAU,hk=new THREE.Mesh(new THREE.ConeGeometry(.12,.6,6),K.m.bone);const off=v3(Math.cos(a)*1.05,Math.sin(k*1.9)*1.9,Math.sin(a)*.95);hk.position.copy(club.position).add(off);
+        hk.quaternion.setFromUnitVectors(v3(0,1,0),off.clone().normalize());g.add(hk);}});
+    // her crown: jagged coral and bone growing out of the top of the mantle, pearls grown into it, barnacles around
+    const top=v3(-3.2,10.2,0);for(let i=0;i<11;i++){const a=i/11*TAU,r=1.7+(i%3)*.25,base=top.clone().add(v3(Math.cos(a)*r,-(i%2)*.3,Math.sin(a)*r));
+      const h=2.2+(i%3)*1.3+(i%2?0:.8),tip=base.clone().add(v3(Math.cos(a)*.9-.6,h,Math.sin(a)*.9));
+      const sp=K.limb([base,base.clone().lerp(tip,.5).add(v3(.25,0,0)),tip],.75,.05,i%3===0?K.m.bone:K.m.coral,{seg:16,radial:8,amp:.06,freq:2,wr:.03});g.add(sp);
+      if(i%2===0){const br=K.limb([base.clone().lerp(tip,.45),base.clone().lerp(tip,.45).add(v3(Math.cos(a+1)*.8,1.1,Math.sin(a+1)*.8))],.18,.03,K.m.coral,{seg:8,radial:6,amp:.03,freq:3,wr:0});g.add(br);}
+      if(i%3===1){const pr=new THREE.Mesh(new THREE.SphereGeometry(.34,14,10),K.m.pearl);pr.position.copy(base.clone().lerp(tip,.25));g.add(pr);}}
+    for(let i=0;i<7;i++){const a=i/7*TAU+.3;K.barnacles(g,top.clone().add(v3(Math.cos(a)*2.4,-1.1,Math.sin(a)*2.4)),v3(Math.cos(a)*.5,1,Math.sin(a)*.5).normalize(),5,.55);}
+    // scars and barnacles on the mantle
+    [[2.6,6.5,2.6],[1.2,8.2,-2.4],[3.5,4.8,-3.4],[-2.4,5.5,3.8]].forEach(([x,y,z])=>K.barnacles(g,v3(x,y,z),v3(x+1,1.2,z).normalize(),6,.6));
+    // white water: foam rings and spray where she breaks the surface
+    const foam=new THREE.Mesh(new THREE.RingGeometry(5,14,64),K.m.foam);foam.rotation.x=-Math.PI/2;foam.position.y=-.3;g.add(foam);
+    g.traverse(o=>{if(o.isMesh&&o!==foam)o.castShadow=true;});return g;};
+  // her young: the same skin, a lumpy mantle and thick writhing arms, about ship-sized
+  K.young=(seed)=>{const g=new THREE.Group(),Q=K.m.queen;const prof=[[0,-.8],[1.6,-.8],[1.9,.4],[1.8,1.6],[1.4,2.7],[.8,3.4],[0,3.6]].map(([x,y])=>new THREE.Vector2(x,y));
+    const mg=K.displace(new THREE.LatheGeometry(prof,36),.16,.9,.1);const m=new THREE.Mesh(mg,Q);m.rotation.z=.35;m.position.x=-.4;g.add(m);
+    [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),K.m.eye);e.scale.set(.6,.75,.95);e.position.set(1.45,1.0,s*.8);g.add(e);
+      const pu=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.5,6),K.m.pupil);pu.rotation.x=Math.PI/2;pu.position.set(1.72,1.0,s*.8);g.add(pu);
+      const br=new THREE.Mesh(new THREE.SphereGeometry(.5,12,8),Q);br.scale.set(.7,.4,1.1);br.position.set(1.4,1.45,s*.75);g.add(br);});
+    for(let i=0;i<8;i++){const a=.4+i/7*(TAU-.8)+(seed||0)*.4,c=Math.cos(a),s=Math.sin(a),raised=i%2===0;
+      const arm=K.limb(K.armPath(v3(c*1.4,-.3,s*1.4),v3(c,0,s),raised?5.5:6.5,raised?3.2:1.0,raised?1:.5,i+seed),.55,.05,Q,{seg:60,radial:12,uvLen:3});g.add(arm);g.add(K.cups(arm,.15,.9,12));}
+    const foam=new THREE.Mesh(new THREE.RingGeometry(1.8,4.5,36),K.m.foam);foam.rotation.x=-Math.PI/2;foam.position.y=-.3;g.add(foam);
+    g.traverse(o=>{if(o.isMesh&&o!==foam)o.castShadow=true;});return g;};
+  // ================= THE WORLD SERPENT =================
+  K.serpent=()=>{const g=new THREE.Group(),S=K.m.serp;
+    // one continuous body: three great arches through the sea, then the neck rearing up
+    const P=[];const arch=(x0,x1,h,zz)=>{for(let i=0;i<=8;i++){const t=i/8;P.push(v3(x0+(x1-x0)*t,-3.2+(h+3.2)*Math.sin(Math.PI*t),zz*Math.sin(Math.PI*t*2)));}};
+    arch(-60,-44,6.5,2);arch(-42,-24,8.8,-2.5);arch(-22,-2,11,2.8);
+    const segs=[];for(let k=0;k<3;k++){const sp=P.slice(k*9,k*9+9),r=1.1+.45*k;const b=K.limb(sp,r,r*1.12,S,{seg:70,radial:20,uvLen:2.6,bulge:.04,amp:.08,freq:.6,wr:.06,pw:1});g.add(b);segs.push(b);
+      // armoured belly plates along the underside
+      const bl=K.limb(sp.map(p=>p.clone().add(v3(0,-r*.55,0))),r*.62,r*.66,K.m.belly,{seg:70,radial:12,uvLen:1.2,bulge:0,amp:0,wr:0,pw:1});bl.scale.set(1,1,.92);g.add(bl);}
+    const neck=[v3(0,-3,0),v3(4,1,.6),v3(7.5,7,1.2),v3(8.8,13,1.4),v3(8.2,18,1.2),v3(9.6,21.5,1.0)];const nk=K.limb(neck,2.4,1.7,S,{seg:90,radial:22,uvLen:2.6,bulge:.05,amp:.1,freq:.5,wr:.08,pw:1});g.add(nk);segs.push(nk);
+    // (no spines or membrane on the back: removed at Gary's request)
+    // the head: a long armoured skull, heavy brow, open jaws full of fangs, horns swept back, a frill of spines
+    const hd=new THREE.Group();hd.position.copy(neck[5]).add(v3(1.4,.6,0));hd.rotation.z=-.3;g.add(hd);g.userData.head=hd;
+    const skull=new THREE.Mesh(K.displace(new THREE.SphereGeometry(2.0,32,24),.12,.9,.08),S);skull.scale.set(1.55,.85,.95);hd.add(skull);
+    const sn=new THREE.Mesh(K.displace(new THREE.CylinderGeometry(.7,1.45,4.4,24,8),.1,.9,.06),S);sn.rotation.z=-Math.PI/2;sn.position.set(3.9,.05,0);sn.scale.z=.82;hd.add(sn);
+    const jw=new THREE.Mesh(K.displace(new THREE.CylinderGeometry(.5,1.15,4.1,20,8),.08,.9,.05),S);jw.rotation.z=-Math.PI/2+.5;jw.position.set(3.2,-1.75,0);jw.scale.z=.78;hd.add(jw);
+    const mouth=new THREE.Mesh(new THREE.SphereGeometry(1.1,20,14),K.m.mouth);mouth.scale.set(2.6,.6,.8);mouth.position.set(3.2,-.95,0);hd.add(mouth);
+    [-1,1].forEach(f=>hd.add(K.limb([v3(1.8,-1.05,0),v3(3.4,-1.15,f*.04),v3(4.3,-1.0,f*.16)],.16,.03,K.m.tongue,{seg:14,radial:8,amp:0,wr:0})));
+    for(let k=0;k<12;k++)[-1,1].forEach(s=>{const L=(k%3===0?.95:.55)*(1-k*.03),t=new THREE.Mesh(new THREE.ConeGeometry(.12,L,7),K.m.fang);t.position.set(1.5+k*.42,-.45,s*(.62-k*.02));t.rotation.set(s*.12,0,Math.PI);hd.add(t);
+      const b=new THREE.Mesh(new THREE.ConeGeometry(.11,L*.85,7),K.m.fang);b.position.set(1.6+k*.37,-1.5+k*.14,s*(.55-k*.02));b.rotation.x=-s*.12;hd.add(b);});
+    [-1,1].forEach(s=>{const so=new THREE.Mesh(new THREE.SphereGeometry(.6,16,12),K.m.mouth);so.scale.set(.9,.6,.5);so.position.set(1.4,.72,s*1.12);hd.add(so);
+      const e=new THREE.Mesh(new THREE.SphereGeometry(.44,16,12),K.m.eye);e.scale.set(.9,.55,.6);e.position.set(1.55,.72,s*1.2);hd.add(e);
+      const pu=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.5,6),K.m.pupil);pu.position.set(1.86,.72,s*1.32);hd.add(pu);
+      const brow=new THREE.Mesh(K.displace(new THREE.SphereGeometry(.8,16,12),.06,2,.04),S);brow.scale.set(1.5,.45,.6);brow.position.set(1.2,1.25,s*1.0);brow.rotation.y=-s*.2;hd.add(brow);
+      // main horns sweeping back, and a row of smaller horns along the skull
+      hd.add(K.limb([v3(-.4,1.2,s*.8),v3(-2.2,2.6,s*1.4),v3(-4.4,2.6,s*2.0),v3(-5.8,1.4,s*2.2),v3(-6.2,.2,s*2.0)],.55,.04,K.m.bone,{seg:30,radial:10,amp:.03,freq:2,wr:.03}));
+      for(let k=0;k<4;k++)hd.add(K.limb([v3(-.6-k*.8,1.5-k*.1,s*.4),v3(-1.4-k*.8,2.3-k*.2,s*.55)],.22-k*.03,.02,K.m.boneDk,{seg:8,radial:6,amp:0,wr:0}));
+      // frill of spines behind the jaw with membrane
+      for(let k=0;k<5;k++){const a=-.3-k*.35,base=v3(-.4,-.6,s*1.2),tip=base.clone().add(v3(-1.8*Math.cos(a+.2),1.8*Math.sin(a+.2)*-1,s*1.0));hd.add(K.limb([base,tip],.14,.02,K.m.bone,{seg:6,radial:5,amp:0,wr:0}));}
+      const nos=new THREE.Mesh(new THREE.SphereGeometry(.15,8,6),K.m.pupil);nos.position.set(5.9,.4,s*.42);hd.add(nos);
+      K.barnacles(hd,v3(.2,.9,s*1.4),v3(0,.4,s).normalize(),5,.4);});
+    // the tail breaking the surface far behind, with a ragged fin of spines
+    const tail=K.limb([v3(-70,-2.5,5),v3(-67,2,6),v3(-64.5,5,7.5),v3(-63,6.2,9.5)],.9,.06,S,{seg:30,radial:12,amp:.04});g.add(tail);
+    // foam and spray where each arch enters and leaves the sea
+    [-60,-44,-42,-24,-22,-2,0,-70].forEach(x=>{const f=new THREE.Mesh(new THREE.RingGeometry(1.6,4.4,32),K.m.foam);f.rotation.x=-Math.PI/2;f.position.set(x,-.25,x===-70?5:0);g.add(f);
+      for(let k=0;k<5;k++){const sp=new THREE.Mesh(new THREE.SphereGeometry(.6+Math.random()*.8,8,6),K.m.spray);sp.position.set(x+(Math.random()-.5)*3,.3+Math.random()*1.5,(Math.random()-.5)*3);g.add(sp);}});
+    g.traverse(o=>{if(o.isMesh&&o.material!==K.m.foam&&o.material!==K.m.spray)o.castShadow=true;});return g;};
+  window.__BK=K;return K;}
+
 /* ================= Season 3 sea monsters (Giant Clam, Reef Serpent, Storm Bird), built in code; made only when one first comes out ================= */
 const MZ={};let mzReady=false;
 function seamKit(){if(mzReady)return;mzReady=true;const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -2224,6 +2396,9 @@ const XMAS={id:'xmas',n:'Christmas is Coming',d:'Snow on the islands, lights on 
 const DEEP={id:'deep',n:'Rise of the Deep',d:'Winter comes to the bay. Viking longships join the shipyard: buy one with gold this season and keep it for good. The Kraken Queen rises with her young, and the World Serpent coils up from the deep.'};
 // A season ship is sold for gold only in its own season; after it, for real money (Google Play, STORE.sh*).
 const SEASON_NO={voyagers:3,deep:4};
+// Season 4's Kraken Queen rises in place of the kraken: three times as tough, with her young; pays more, and the crown
+// trophy for your island the first time she's beaten.
+const QUEEN={hp:300,g:3000,xp:1200,n:'The Kraken Queen'};
 const VOYAGERS={id:'voyagers',n:'Season of the Voyagers',d:'Pacific voyaging canoes join the bay: buy one with gold this season and keep it for good. Te Wheke, the giant octopus, rises in place of the kraken.'};
 // New Year party (31 Dec - 1 Jan, Malta time): a disco in the bay and double gold.
 const NEWYEAR={from:1798671600000,to:1798844400000,id:'newyear',n:'New Year party',d:'A disco in the bay! Every ship you sink pays double gold, the bosses too.'};
@@ -2241,7 +2416,11 @@ function elfSlot(now){if(now<ELF.from||now>=ELF.to)return -1;const d=Math.floor(
 // The clam has a pearl one time in four (+300 gold). The Storm Bird brings a storm with it.
 const SEAM={slot:600000,life:180000,hp:150,odds:5,minHits:3,pearl:300,kinds:['clam','serpent','bird'],n:{clam:'The Giant Clam',serpent:'The Reef Serpent',bird:'The Storm Bird'}};
 function seamHash(slot,k){let a=(slot^k)>>>0;a^=a>>>16;a=Math.imul(a,0x85ebca6b)>>>0;a^=a>>>13;a=Math.imul(a,0xc2b2ae35)>>>0;a^=a>>>16;return a>>>0;}
-function seamKind(slot){if(seasonAt(slot*SEAM.slot).id!=='voyagers'||sharkRises(slot)||seamHash(slot,0x27d4eb2f)%SEAM.odds!==0)return null;return SEAM.kinds[seamHash(slot,0x165667b1)%3];}
+// Season 4: the World Serpent comes out in about one window in five instead (a team fight: much tougher, stays longer, pays more,
+// and each one beaten gives a serpent scale; WSERP.figAt scales make the serpent figurehead).
+const WSERP={hp:300,life:300000,g:2500,xp:1000,figAt:5,n:'The World Serpent'};
+function seamKind(slot){const id=seasonAt(slot*SEAM.slot).id;if((id!=='voyagers'&&id!=='deep')||sharkRises(slot)||seamHash(slot,0x27d4eb2f)%SEAM.odds!==0)return null;return id==='deep'?'wserp':SEAM.kinds[seamHash(slot,0x165667b1)%3];}
+const seamHp=k=>k==='wserp'?WSERP.hp:SEAM.hp,seamLife=k=>k==='wserp'?WSERP.life:SEAM.life;
 function seamPearl(slot){return seamKind(slot)==='clam'&&seamHash(slot,0x3c6ef372)%4===0;}
 const WEEKENDS=[
   {id:'gold2',n:'Double gold weekend',d:'Every ship you sink pays double gold.'},
@@ -3899,6 +4078,7 @@ function update(dt){
     if(islands.some(r=>Math.hypot(b.x-r.x,b.z-r.z)<r.r*1.1)){b.life=0;boom(b.x,b.z,false);continue;}
     if(b.owner==='p'||b.owner==='p2'){for(const e of enemies){if(Math.hypot(b.x-e.x,b.z-e.z)<e.r+.5){b.life=0;if(e.proxy){boom(b.x,b.z,false);break;}e.hp--;e.flash=.15;onEnemyHit(e);boom(b.x,b.z,false);noise(.15,1500,.2);break;}}
       if(b.life>0&&kraken.on&&Math.hypot(b.x-kraken.x,b.z-kraken.z)<kraken.r+.6){b.life=0;krakenHurt(b);}
+      if(b.life>0&&kraken.on&&kraken.qn)youngShot(b);
       if(b.life>0&&shark.on&&sharkDist(b.x,b.z)<3.6){b.life=0;sharkHurt(b);}
       if(b.life>0&&seam.on)seamShot(b);
       if(b.life>0&&elf.on&&Math.hypot(b.x-elf.x,b.z-elf.z)<elf.r){b.life=0;elfHurt(b);}
@@ -4024,7 +4204,7 @@ function krakenSpot(slot,pad=0){let a=(slot*2654435761)>>>0;const R=()=>{a=(a+0x
     if(PORTS.some(p=>Math.hypot(x-p.x,z-p.z)<SAFE_R+40+pad)||Math.hypot(x-ARENA_D.x,z-ARENA_D.z)<ARENA_D.r+30)continue;if(islands.some(i=>Math.hypot(x-i.x,z-i.z)<i.r+14+pad))continue;return{x,z};}return{x:120,z:120};}
 // online: the app shares the kraken's health through the database
 function krakenWatch(slot,cb){return FB&&NET.room?FB.krakenWatch(slot,cb):()=>{};}
-function krakenHitShared(slot){if(FB&&NET.room)FB.krakenHit(slot,kraken.max>100);}
+function krakenHitShared(slot){if(FB&&NET.room)FB.krakenHit(slot,kraken.max||KR.hp);}
 let krakenOff=null;
 const KTEX=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,256);
   for(let i=0;i<700;i++){const r=1+Math.random()*3.5;x.fillStyle='rgba('+(60+Math.random()*60|0)+','+(25+Math.random()*25|0)+','+(30+Math.random()*25|0)+','+(.25+Math.random()*.4)+')';x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,r,r*(.5+Math.random()),Math.random()*3,0,TAU);x.fill();}
@@ -4082,17 +4262,19 @@ function buildKraken(){const g=new THREE.Group(),S=1.7;g.scale.setScalar(S);cons
 function krakenNow(){return (typeof serverNowMs==='function'?serverNowMs():Date.now())+(window.__wxShift||0);}
 function krakenTick(dt){
   const sto=MODE==='story'&&story.kraken,now=krakenNow(),slot=sto?-7:Math.floor(now/KR.slot),age=sto?0:now-slot*KR.slot,big=!sto&&krakenBig(slot*KR.slot),alive=sto||(age<(big?360000:KR.life)&&MODE==='open');
-  if(slot!==kraken.slot){if(krakenOff){krakenOff();krakenOff=null;}Object.assign(kraken,{slot,hp:big?KR.big:KR.hp,mine:0,dead:false,rage:false});kraken.max=big?KR.big:KR.hp;const sp=krakenSpot(slot);kraken.x=sp.x;kraken.z=sp.z;
+  if(slot!==kraken.slot){if(krakenOff){krakenOff();krakenOff=null;}const qn=!sto&&MODE==='open'&&queenOn(slot*KR.slot),mx=qn?(big?3*KR.big:QUEEN.hp):big?KR.big:KR.hp;Object.assign(kraken,{slot,hp:mx,mine:0,dead:false,rage:false,qn,r:qn?11:7.5});kraken.max=mx;const sp=krakenSpot(slot);kraken.x=sp.x;kraken.z=sp.z;
     if(MODE==='open')krakenOff=krakenWatch(slot,v=>{if(typeof v==='number'&&v<kraken.hp)kraken.hp=v;});
     if(sto){kraken.x=story.kraken.x;kraken.z=story.kraken.z;kraken.hp=story.kraken.hp;}}
   const show=alive&&!kraken.dead;
   if(show&&!kraken.g){const k=buildKraken();Object.assign(kraken,{g:k.g,tent:k.tent,beard:k.beard,sprayT:0,warn:k.ring,warn2:k.ring2,foam:k.foam,rise:0,rage:false,warnT:0,wk:whekeOn(),wkm:null});
-    if(kraken.wk){k.g.children.forEach(c=>{if(c!==k.foam)c.visible=false;});whekeLoad();}}
-  if(!show&&kraken.g){kraken.rise-=dt*.5;if(kraken.rise<=0||MODE!=='open'){scene.remove(kraken.g);scene.remove(kraken.warn);scene.remove(kraken.warn2);kraken.g=null;kraken.wkm=null;kraken.tent=[];kraken.beard=[];}}
+    if(kraken.wk){k.g.children.forEach(c=>{if(c!==k.foam)c.visible=false;});whekeLoad();}
+    if(kraken.qn){k.g.children.forEach(c=>c.visible=false);queenAttach();}}
+  if(!show&&kraken.g){kraken.rise-=dt*.5;if(kraken.rise<=0||MODE!=='open'){scene.remove(kraken.g);scene.remove(kraken.warn);scene.remove(kraken.warn2);kraken.g=null;kraken.wkm=null;kraken.tent=[];kraken.beard=[];queenDrop();}}
   kraken.on=show&&!!kraken.g;
   if(show&&kraken.announced!==slot&&state==='play'){kraken.announced=slot;showBanner(krName()+' has risen!',true);noise(1.4,60,.5);}
   if(!kraken.g)return;
   if(kraken.wk)whekeTick(dt);
+  if(kraken.qn)queenTick(dt,show);
   if(show)kraken.rise=Math.min(1,kraken.rise+dt*.35);
   const d=Math.hypot(P.x-kraken.x,P.z-kraken.z);
   // health from everyone's hits; when it reaches 0 the kraken sinks
@@ -4129,7 +4311,7 @@ function krakenTick(dt){
   // ships can't sail through it
   if(d<kraken.r+P.r){const k=(kraken.r+P.r-d)/(d||1);P.x+=(P.x-kraken.x)*k;P.z+=(P.z-kraken.z)*k;P.v*=.8;}
   // boss bar
-  if(show){const near=d<90;if(near){$('bossname').textContent=kraken.wk?'Te Wheke':'The Kraken';$('bossfill').style.width=(Math.max(0,kraken.hp)/(kraken.max||KR.hp)*100)+'%';}
+  if(show){const near=d<90;if(near){$('bossname').textContent=kraken.qn?QUEEN.n:kraken.wk?'Te Wheke':'The Kraken';$('bossfill').style.width=(Math.max(0,kraken.hp)/(kraken.max||KR.hp)*100)+'%';}
     if(near!==kraken.bar){kraken.bar=near;$('boss').hidden=!near&&!enemies.some(e=>e.kind==='boss'&&Math.hypot(e.x-P.x,e.z-P.z)<80);}}
   else if(kraken.bar){kraken.bar=false;$('boss').hidden=true;}
 }
@@ -4140,7 +4322,7 @@ function krakenHurt(b){const hy=2+Math.random()*2;spark(b.x,hy,b.z,{color:'#ffb0
 const WHEKE_MODEL='te_wheke.glb';
 let whekeModel=null,whekeLoading=false;
 const WK={uTime:{value:0},uSlam:{value:0},uSlamPhi:{value:0},uC:{value:new THREE.Vector2()},uRb:{value:1},uL:{value:1},uY0:{value:0},uH:{value:1}},WKM=[];
-const krName=()=>kraken.wk?'Te Wheke':'The kraken';
+const krName=()=>kraken.qn?QUEEN.n:kraken.wk?'Te Wheke':'The kraken';
 function whekeOn(){if(window.__wheke!==undefined)return !!window.__wheke;return MODE==='open'&&seasonAt(krakenNow()).id==='voyagers';}
 function whekeBend(o){const p=o.geometry.attributes.position;o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox,h=bb.max.y-bb.min.y;
   let cx=0,cz=0,n=0,rb=0,rmax=0;for(let i=0;i<p.count;i++){if(p.getY(i)>bb.min.y+h*.6){cx+=p.getX(i);cz+=p.getZ(i);n++;}}cx/=n||1;cz/=n||1;
@@ -4169,6 +4351,37 @@ function whekeTick(dt){if(!kraken.wkm&&whekeModel){kraken.wkm=whekeModel.clone()
   WK.uTime.value=clock*(kraken.rage?1.5:1);kraken.slamT=Math.max(0,(kraken.slamT||0)-dt);
   WK.uSlam.value=kraken.slamT>0?Math.sin((1-kraken.slamT/.7)*Math.PI):0;WK.uSlamPhi.value=(kraken.slamAng||0)+Math.PI/2;
   const f=kraken.flash||0;WKM.forEach(m=>{if(m.emissive)m.emissive.setRGB(f*.3+(kraken.rage?.05+.04*Math.sin(clock*6):0),f*.1,0);});}
+/* ---- Season 4: the Kraken Queen rises in place of the kraken (same slots and shared health, three times as tough),
+   with her three young circling her; they strike at ships too and can be driven off, but only the Queen pays ---- */
+function queenOn(t){if(window.__queen!==undefined)return !!window.__queen;return seasonAt(t).id==='deep';}
+const QN={model:null,young:[],ring:null};
+function queenAttach(){const K=beastKit();if(!QN.model){QN.model=K.queen();QN.model.scale.setScalar(2.2);}
+  if(QN.model.parent)QN.model.parent.remove(QN.model);kraken.g.add(QN.model);kraken.g.scale.setScalar(1);kraken.qm=QN.model;kraken.young=null;}
+function queenDrop(){if(kraken.young){kraken.young.forEach(y=>{scene.remove(y.g);if(y.ring)scene.remove(y.ring);});kraken.young=null;}kraken.qm=null;}
+function queenTick(dt,show){const K=beastKit();
+  if(kraken.qm){kraken.qm.rotation.z=Math.sin(clock*.55)*.035;kraken.qm.rotation.x=Math.sin(clock*.4)*.03;
+    const f=kraken.flash||0;K.m.queen.emissive.setRGB(f*.3+(kraken.rage?.06+.04*Math.sin(clock*6):0),f*.08,0);}
+  if(!kraken.young&&show){kraken.young=[0,1,2].map(i=>{if(!QN.young[i])QN.young[i]=K.young(i);const g=QN.young[i];scene.add(g);
+      const ring=new THREE.Mesh(new THREE.RingGeometry(2.4,3.2,32),KM.warn.clone());ring.rotation.x=-Math.PI/2;ring.renderOrder=3;ring.visible=false;scene.add(ring);
+      return{g,ring,hp:12,a:i*TAU/3,x:kraken.x,z:kraken.z,y:-8,atk:3+i*1.3,warn:0,wx:0,wz:0,flash:0};});}
+  if(!kraken.young)return;
+  for(const y of kraken.young){
+    if(y.hp<=0){y.y-=dt*3;y.ring.visible=false;}
+    else{y.a+=dt*(kraken.rage?.2:.13);y.x=kraken.x+Math.cos(y.a)*22;y.z=kraken.z+Math.sin(y.a)*22;y.y=(-8)*(1-kraken.rise)+Math.sin(clock*1.3+y.a)*.3;
+      if(!show)y.y-=dt*2;
+      const dy=Math.hypot(P.x-y.x,P.z-y.z);
+      // a young one lunges at a ship that comes close: a red ring warns, then its arms slam down
+      if(show&&state==='play'&&!inSafe(P)&&!P.down&&dy<16&&!y.warn){y.atk-=dt;if(y.atk<=0){y.warn=1;y.wx=P.x+Math.cos(P.a)*P.v*.7;y.wz=P.z+Math.sin(P.a)*P.v*.7;}}
+      if(y.warn){y.warn-=dt;y.ring.visible=true;y.ring.position.set(y.wx,wh(y.wx,y.wz,clock)+.25,y.wz);y.ring.material.opacity=.35+.35*Math.sin(clock*18);
+        if(y.warn<=0){y.warn=0;y.ring.visible=false;y.atk=rnd(3.5,5.5);splash(y.wx,y.wz);noise(.45,170,.4);if(Math.hypot(P.x-y.wx,P.z-y.wz)<3.6){NET.lastHitBy=null;hurtPlayer();}}}
+      // ships bump off them
+      if(dy<3.4+P.r){const k=(3.4+P.r-dy)/(dy||1);P.x+=(P.x-y.x)*k;P.z+=(P.z-y.z)*k;P.v*=.8;}}
+    y.flash=Math.max(0,y.flash-dt*3);
+    y.g.position.set(y.x,y.y,y.z);y.g.rotation.y=-Math.atan2(P.z-y.z,P.x-y.x);y.g.visible=y.y>-7.5;}}
+// a shot that reaches one of her young
+function youngShot(b){if(!kraken.young)return;for(const y of kraken.young){if(y.hp<=0||Math.hypot(b.x-y.x,b.z-y.z)>3.4)continue;b.life=0;
+  spark(b.x,1.8,b.z,{color:'#ffb04a',add:true,s:1.3,life:.14});smoke(b.x,1.8,b.z,2,true,.7);noise(.12,1000,.22);y.hp--;y.flash=.15;
+  if(y.hp<=0){boom(y.x,y.z,true,1.6);noise(.8,130,.5);if(Math.hypot(P.x-y.x,P.z-y.z)<90)hudNote('One of her young is driven off');}return;}}
 /* ================= Christmas (Season 2: Christmas is Coming) and the New Year party =================
    Everything here only shows while the Christmas season or the New Year party runs; the rest of the year nothing changes. */
 function xmasOn(){if(window.__xmas!==undefined)return !!window.__xmas;return seasonAt(krakenNow()).id==='xmas';}
@@ -4494,29 +4707,36 @@ function sharkHurt(b){const hy=1.5+Math.random()*1.5;spark(b.x,hy,b.z,{color:'#f
 const seam={on:false,slot:-1,kind:null,g:null,hp:SEAM.hp,max:SEAM.hp,mine:0,dead:false,claimed:-1,announced:-1,rise:0,x:0,z:0,cx:0,cz:0,a:0,y:0,vuln:false,bar:false,mode:'idle',mt:0,atkT:5,off:{x:0,z:0},tx:0,tz:0,sx:0,sz:0,sy:0,bit:0,shut:false,ring:null};
 let seamOff=null;const SEAM_CLAM=3;/* the Giant Clam is three times its model size (about three ships long) */
 function seamWatch(slot,cb){return FB&&NET.room?FB.seamWatch(slot,cb):()=>{};}
-function seamHitShared(slot){if(FB&&NET.room)FB.seamHit(slot);}
+function seamHitShared(slot){if(FB&&NET.room)FB.seamHit(slot,seam.max||SEAM.hp);}
 // where it comes out: out in the open sea, away from islands and harbours (the same for everyone)
-function seamSpot(slot,kind){const p=krakenSpot(slot*11+5,48);p.rot=(seamHash(slot,0x7f4a7c15)%628)/100;return p;}
+function seamSpot(slot,kind){if(kind==='wserp')return wserpSpot(slot);const p=krakenSpot(slot*11+5,48);p.rot=(seamHash(slot,0x7f4a7c15)%628)/100;return p;}
+// the World Serpent is huge: keep it well clear of wherever the Kraken Queen rises during its window (the same for everyone)
+function wserpSpot(slot){const t0=slot*SEAM.slot,k0=Math.floor(t0/KR.slot),k1=Math.floor((t0+WSERP.life)/KR.slot);let p=null;
+  for(let i=0;i<12;i++){p=krakenSpot(slot*11+5+i*977,48);let ok=true;for(let k=k0;k<=k1;k++){const q=krakenSpot(k);if(Math.hypot(p.x-q.x,p.z-q.z)<110)ok=false;}if(ok)break;}
+  p.rot=(seamHash(slot,0x7f4a7c15)%628)/100;return p;}
 // distance from a point to the monster's body (the serpent is long, the others round)
-function seamDist(x,z){if(seam.kind!=='serpent')return Math.hypot(x-seam.x,z-seam.z);
+function seamDist(x,z){if(seam.kind==='wserp'){let b=1e9;for(const p of seam.pts||[])b=Math.min(b,Math.hypot(x-p.x,z-p.z));return b;}
+  if(seam.kind!=='serpent')return Math.hypot(x-seam.x,z-seam.z);
   const ca=Math.cos(seam.a),sa=Math.sin(seam.a),dx=x-seam.x,dz=z-seam.z,t=Math.max(-16,Math.min(14,dx*ca+dz*sa));return Math.hypot(dx-ca*t,dz-sa*t);}
 function seamTick(dt){
   const now=krakenNow(),slot=Math.floor(now/SEAM.slot),age=now-slot*SEAM.slot;
-  const kind=MODE==='open'||window.__seamForce?(window.__seamForce||seamKind(slot)):null,up=!!kind&&age<SEAM.life;
+  const kind=MODE==='open'||window.__seamForce?(window.__seamForce||seamKind(slot)):null,up=!!kind&&age<seamLife(kind);
   if(slot!==seam.slot||(up&&kind!==seam.kind)){if(seamOff){seamOff();seamOff=null;}if(seam.g){scene.remove(seam.g);if(seam.ring)scene.remove(seam.ring);seam.g=seam.ring=null;seam.on=false;}const sp=seamSpot(slot,kind);
-    Object.assign(seam,{slot,kind,rot:sp.rot||0,hp:SEAM.hp,max:SEAM.hp,mine:0,dead:false,cx:sp.x,cz:sp.z,x:sp.x,z:sp.z,mode:'idle',mt:0,atkT:5,off:{x:0,z:0},bit:0});
+    Object.assign(seam,{slot,kind,rot:sp.rot||0,hp:seamHp(kind),max:seamHp(kind),mine:0,dead:false,cx:sp.x,cz:sp.z,x:sp.x,z:sp.z,mode:'idle',mt:0,atkT:5,off:{x:0,z:0},bit:0});
     if(MODE==='open'&&up)seamOff=seamWatch(slot,v=>{if(typeof v==='number'&&v<seam.hp)seam.hp=v;});}
   const show=up&&!seam.dead;
+  if(show&&!seam.g&&kind==='wserp')wserpBuild();
   if(show&&!seam.g){seamKit();const g=new THREE.Group(),m=MZ[kind](kind==='clam'?.02:0);if(kind==='clam')m.scale.setScalar(SEAM_CLAM);g.add(m);seam.m=m;scene.add(g);seam.g=g;seam.rise=0;
     if(kind==='bird'){const r=new THREE.Mesh(new THREE.RingGeometry(2.2,3,32),new THREE.MeshBasicMaterial({color:0xff4a3a,transparent:true,opacity:0,depthWrite:false}));r.rotation.x=-Math.PI/2;scene.add(r);seam.ring=r;}}
   if(!show&&seam.g){seam.rise-=dt*.5;if(seam.rise<=0){scene.remove(seam.g);if(seam.ring)scene.remove(seam.ring);seam.g=seam.ring=null;seam.on=false;}}
   seam.on=show&&!!seam.g;
-  if(seam.on&&seam.announced!==slot&&state==='play'){seam.announced=slot;hudNote({clam:'A Giant Clam has surfaced by an island',serpent:'The Reef Serpent is circling the reef',bird:'The Storm Bird is riding the storm'}[kind]);noise(1.6,60,.5);}
+  if(seam.on&&seam.announced!==slot&&state==='play'){seam.announced=slot;hudNote({clam:'A Giant Clam has surfaced by an island',serpent:'The Reef Serpent is circling the reef',bird:'The Storm Bird is riding the storm',wserp:'The World Serpent has risen from the deep!'}[kind]);noise(1.6,60,.5);}
   if(!seam.g){if(seam.bar){seam.bar=false;$('boss').hidden=true;}return;}
   if(show)seam.rise=Math.min(1,seam.rise+dt*.4);
   const d=Math.hypot(P.x-seam.x,P.z-seam.z),hunt=show&&state==='play'&&!P.down&&!inSafe(P)&&d<70;
   if(show&&seam.hp<=0){seam.dead=true;boom(seam.x,seam.z,true,3);noise(1.4,110,.6);shake=Math.max(shake,1.1);
     if(MODE==='open'&&seam.mine>=SEAM.minHits&&seam.claimed!==slot){seam.claimed=slot;econKill('seam',String(slot));askReview();chime(true);setTimeout(()=>chime(true),180);
+      if(seam.kind==='wserp')setTimeout(()=>showBanner('You won a serpent scale!',false,'Five make the serpent figurehead'),900);
       if(seamPearl(slot)){addGold(SEAM.pearl);setTimeout(()=>showBanner('You found a pearl!',false,'+'+SEAM.pearl+' gold'),900);}
       updHud();for(let i=0;i<16;i++)addPickup('coin',seam.x+rnd(-7,7),seam.z+rnd(-7,7),20);}}
   const sink=-10*(1-seam.rise),g=seam.g,m=seam.m;seam.mt-=dt;
@@ -4526,6 +4746,7 @@ function seamTick(dt){
     if(!open&&!seam.shut){seam.shut=true;noise(.25,160,.5);if(show&&state==='play'&&d<12+4.6*SEAM_CLAM&&!inSafe(P))clamJet();}
     if(open)seam.shut=false;
     g.position.set(seam.x,.8*SEAM_CLAM+sink*SEAM_CLAM+Math.sin(clock*.9)*.08,seam.z);g.rotation.y=seam.rot;}
+  else if(seam.kind==='wserp')wserpTick(dt,show,now);
   else if(seam.kind==='serpent'){// circles the reef, diving and surfacing; only hittable above the water; bites ships that come close to its head
     const pa=now/1000*.1+slot,R=26,ph=(clock+slot)%10,upw=ph<6;seam.y+=((upw?0:-9)-seam.y)*Math.min(1,dt*1.4);seam.vuln=seam.y>-2;
     seam.x=seam.cx+Math.cos(pa)*R;seam.z=seam.cz+Math.sin(pa)*R;seam.a=pa+Math.PI/2;
@@ -4552,10 +4773,33 @@ function seamTick(dt){
   if(show&&seam.kind!=='bird'){const sd=seamDist(P.x,P.z),rr=seam.kind==='clam'?4.4*SEAM_CLAM:2.4;// bumping into it pushes you off
     if(sd<rr+P.r&&(seam.kind==='clam'||seam.vuln)){const nx=(P.x-seam.x)||1,nz=P.z-seam.z,nl=Math.hypot(nx,nz)||1;P.x+=nx/nl*.8;P.z+=nz/nl*.8;P.v*=.6;}}
   // boss bar
-  if(show){const near=d<90;if(near){$('bossname').textContent=SEAM.n[seam.kind];$('bossfill').style.width=(Math.max(0,seam.hp)/(seam.max||SEAM.hp)*100)+'%';}
+  if(show){const near=d<90;if(near){$('bossname').textContent=seam.kind==='wserp'?WSERP.n:SEAM.n[seam.kind];$('bossfill').style.width=(Math.max(0,seam.hp)/(seam.max||SEAM.hp)*100)+'%';}
     if(near!==seam.bar){seam.bar=near;$('boss').hidden=!near&&!kraken.bar&&!shark.bar&&!enemies.some(e=>e.kind==='boss'&&Math.hypot(e.x-P.x,e.z-P.z)<80);}}
   else if(seam.bar){seam.bar=false;$('boss').hidden=true;}
 }
+/* ---- Season 4: the World Serpent (approved at 65% of the mock-up). It rises in its window and stays put, three great
+   arches of its body through the sea and its head reared up; the head strikes at ships in reach (a red ring warns first).
+   Every part of it can be hit; it's a team fight (300 hits, 5 minutes). ---- */
+let wserpModel=null;
+function wserpBuild(){if(!wserpModel){wserpModel=beastKit().serpent();wserpModel.scale.setScalar(.65);}
+  const g=new THREE.Group();if(wserpModel.parent)wserpModel.parent.remove(wserpModel);g.add(wserpModel);g.position.set(seam.cx,-12,seam.cz);g.rotation.y=seam.rot;scene.add(g);
+  seam.g=g;seam.m=wserpModel;seam.rise=0;seam.atkT=3;seam.mode='idle';
+  // points along the body (for hits and bumping), in world space
+  g.updateMatrixWorld(true);seam.pts=[];for(let x=-70;x<=10;x+=3.5){const v=new THREE.Vector3(x,0,0);g.localToWorld(v);seam.pts.push({x:v.x,z:v.z});}
+  const r=new THREE.Mesh(new THREE.RingGeometry(3.2,4.4,36),new THREE.MeshBasicMaterial({color:0xff4a3a,transparent:true,opacity:0,depthWrite:false}));r.rotation.x=-Math.PI/2;r.renderOrder=3;scene.add(r);seam.ring=r;}
+function wserpTick(dt,show,now){const g=seam.g,hd=g.children[0].userData.head;seam.x=seam.cx;seam.z=seam.cz;seam.vuln=seam.rise>.6;
+  const rage=seam.hp<=seam.max*.4;
+  g.position.set(seam.cx,-12*(1-seam.rise)+Math.sin(clock*.6)*.25,seam.cz);g.rotation.y=seam.rot+Math.sin(clock*.12)*.04;
+  if(hd){hd.rotation.x=Math.sin(clock*.9)*.08;hd.rotation.y=Math.sin(clock*.5)*.12;}
+  const hp=new THREE.Vector3();if(hd)hd.getWorldPosition(hp);const dh=Math.hypot(P.x-hp.x,P.z-hp.z);
+  seam.mt-=dt;
+  if(show&&seam.mode==='idle'&&state==='play'&&!inSafe(P)&&!P.down&&dh<48){seam.atkT-=dt*(rage?1.4:1);
+    if(seam.atkT<=0){seam.mode='warn';seam.mt=rage?.85:1.05;seam.tx=P.x+Math.cos(P.a)*P.v*.9;seam.tz=P.z+Math.sin(P.a)*P.v*.9;noise(.5,180,.4);}}
+  if(seam.mode==='warn'){seam.ring.material.opacity=.35+.3*Math.abs(Math.sin(clock*12));seam.ring.position.set(seam.tx,wh(seam.tx,seam.tz,clock)+.3,seam.tz);
+    if(seam.mt<=0){seam.mode='idle';seam.atkT=rage?rnd(1.8,2.6):rnd(2.6,3.6);seam.ring.material.opacity=0;splash(seam.tx,seam.tz,true);splash(seam.tx+1.4,seam.tz-1,true);boom(seam.tx,seam.tz,false);
+      noise(.3,2000,.5);noise(.6,80,.6);shake=Math.max(shake,.7);if(state==='play'&&!inSafe(P)&&Math.hypot(P.x-seam.tx,P.z-seam.tz)<4.6){NET.lastHitBy=null;hurtPlayer();if(rage&&P.hp>0){P.inv=0;hurtPlayer();}}}}
+  else seam.ring.material.opacity=0;
+  if(show&&seam.rise>.5&&Math.random()<dt*2){const p=seam.pts[Math.floor(Math.random()*seam.pts.length)];splash(p.x+rnd(-2,2),p.z+rnd(-2,2));}}
 // the Giant Clam's water jet: shot from its mouth when it snaps shut, arcs through the air and lands on the ship (it follows the ship, so a ship in range is always hit)
 const clamJets=[];let jetGeo=null,jetMat=null;
 function clamJet(){if(!jetGeo){jetGeo=new THREE.SphereGeometry(1,10,8);jetMat=new THREE.MeshStandardMaterial({color:0xdff6ff,roughness:.15,metalness:0,transparent:true,opacity:.82,emissive:0x5fb8d8,emissiveIntensity:.35});}
@@ -4569,7 +4813,7 @@ function clamJetTick(dt){for(let j=clamJets.length-1;j>=0;j--){const J=clamJets[
   if(!J.hit&&J.t>=J.dur){J.hit=true;splash(P.x,P.z,true);splash(P.x+1.5,P.z-1,true);if(state==='play'&&!inSafe(P)){NET.lastHitBy=null;hurtPlayer();}}
   if(J.t>J.dur+.5){J.b.forEach(o=>scene.remove(o.m));clamJets.splice(j,1);}}}
 // a shot that reaches the monster: only counts while it can be hurt (clam open, serpent up, bird low in a dive)
-function seamShot(b){const r=seam.kind==='clam'?4.6*SEAM_CLAM:seam.kind==='serpent'?2.8:3.6;if(seamDist(b.x,b.z)>r)return false;
+function seamShot(b){const r=seam.kind==='clam'?4.6*SEAM_CLAM:seam.kind==='serpent'?2.8:seam.kind==='wserp'?3.2:3.6;if(seamDist(b.x,b.z)>r)return false;
   if(!seam.vuln){if(seam.kind==='clam'){b.life=0;spark(b.x,1.4,b.z,{color:'#fff4d6',add:true,s:.8,life:.1});noise(.08,2600,.25);return true;}return false;}
   b.life=0;const hy=seam.kind==='bird'?seam.y:1.5+Math.random();spark(b.x,hy,b.z,{color:'#ffd27a',add:true,s:1.4,life:.12});smoke(b.x,hy,b.z,2,true,.7);
   noise(.12,1400,.22);seam.mine++;seam.hp=Math.max(0,seam.hp-1);if(MODE==='open')seamHitShared(seam.slot);return true;}
