@@ -1782,7 +1782,7 @@ const islands=[];
 // sail far off, so a bigger sea costs no extra memory. The same island always looks the same (seeded by its position).
 const ISL_IN=230,ISL_OUT=290;
 function addIslandData(x,z,r,rot,port){const i={x,z,r,rot:rot||0,g:null};if(port)i.port=port;islands.push(i);return i;}
-function buildIsland(i){const seed=(Math.round(i.x*31)*73856093^Math.round(i.z*31)*19349663)>>>0,old=Math.random;Math.random=mulberry(seed);
+function buildIsland(i){WIN.port=!!i.port;const seed=(Math.round(i.x*31)*73856093^Math.round(i.z*31)*19349663)>>>0,old=Math.random;Math.random=mulberry(seed);
   try{i.g=makeIsland(i.r,!!i.port);}finally{Math.random=old;}i.g.position.set(i.x,0,i.z);i.g.rotation.y=i.rot;}
 function dropIsland(i){if(!i.g)return;scene.remove(i.g);i.g.userData.ownGeo.forEach(x=>x.dispose());i.g=null;}
 function streamIslands(){for(const i of islands){const d=Math.hypot(i.x-P.x,i.z-P.z);if(!i.g&&d<ISL_IN)buildIsland(i);else if(i.g&&d>ISL_OUT)dropIsland(i);}}
@@ -1790,6 +1790,7 @@ const FROND=(()=>{const L2=2.7,g=new THREE.PlaneGeometry(L2,1.05,10,1);g.rotateX
   for(let i=0;i<p.count;i++){const t=p.getX(i)/L2;p.setY(i,t*.55-t*t*1.5);}g.computeVertexNormals();return g;})();
 const COCO=new THREE.SphereGeometry(.15,8,6);
 function makePalm(parent,x,y0,z,h,lean,rot){
+  if(WIN.on&&!WIN.port)return winterPine(parent,x,y0,z,h,rot);
   const pts=[];for(let i=0;i<=6;i++){const t=i/6;pts.push(new THREE.Vector3(Math.sin(t*1.3)*lean*h*.4,t*h,0));}
   const p=new THREE.Group();p.position.set(x,y0,z);p.rotation.y=rot;parent.add(p);
   const tg=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),14,.15,8);const tr=new THREE.Mesh(tg,M.bark);tr.castShadow=true;p.add(tr);
@@ -3459,7 +3460,7 @@ function shoot(s,ang,speed,owner,quiet,off=0){
   spark(sx,0,sz,{flat:true,op:.55,s:1.2,life:.8,grow:2.6});
   if(!quiet)noise(.28,owner==='p'?850:600,owner==='p'?.35:.22);
 }
-function collideIslands(s){let hit=false;for(const r of islands){const dx=s.x-r.x,dz=s.z-r.z;if(Math.abs(dx)>14||Math.abs(dz)>14)continue;const d=Math.hypot(dx,dz),m=r.r*1.3+s.r*.8;if(d<m&&d>0){s.x=r.x+dx/d*m;s.z=r.z+dz/d*m;s.v*=.6;hit=true;}}return hit;}
+function collideIslands(s){let hit=winterCollide(s);for(const r of islands){const dx=s.x-r.x,dz=s.z-r.z;if(Math.abs(dx)>14||Math.abs(dz)>14)continue;const d=Math.hypot(dx,dz),m=r.r*1.3+s.r*.8;if(d<m&&d>0){s.x=r.x+dx/d*m;s.z=r.z+dz/d*m;s.v*=.6;hit=true;}}return hit;}
 function steer(s,target,rate,dt){const d=angDiff(target,s.a);const st=Math.max(-rate*dt,Math.min(rate*dt,d));s.a+=st;return st/dt;}
 function hurtPlayer(){if(P.inv>0||state!=='play'||P.down)return;buzz('heavy');P.hp--;P.inv=1.2;shake=.9;updHud();noise(.4,400,.4);if(P.hp<=0){if(coop)coopDown();else gameOver();}}
 function gameOver(){
@@ -4018,11 +4019,96 @@ function xmasDisco(dt,on){
     if(Math.random()<.5)noise(.35,90,.25);}}
 function xmasTick(dt){
   XM.chk-=dt;if(XM.chk<=0){XM.chk=5;const on=xmasOn(),ny=newYearOn();
-    if(on!==XM.on){XM.on=on;xmasIslands(on);allShips().forEach(g=>xmasShip(g,on));xmasHarbours();}
+    if(on!==XM.on){XM.on=on;xmasIslands(on||WIN.on);allShips().forEach(g=>xmasShip(g,on));xmasHarbours();}
     XM.ny=ny;}
-  xmasSnow(dt,XM.on&&!wxNoSnow());
+  xmasSnow(dt,(XM.on||WIN.on)&&!wxNoSnow());
   if(xCoreM){const n=typeof lampGlowM!=='undefined'?lampGlowM.opacity:0;xGlowM.opacity=.35+.4*n+.12*Math.sin(clock*3);}
   xmasDisco(dt,!!XM.ny);}
+/* ================= Season 4 winter (Rise of the Deep), approved by Gary on 15 Dec 2026 =================
+   Colder sea, snow on the islands (the Christmas snow without the Christmas dressing), snowy pines on the small islands,
+   snowfall, drifting ice floes round your ship, icebergs you can't sail through, and the northern lights on clear nights.
+   Only while Season 4 runs; nothing changes the rest of the year. */
+function winterOn(){if(window.__winter!==undefined)return !!window.__winter;return seasonAt(krakenNow()).id==='deep';}
+const WIN={on:false,chk:0,floes:[],bergs:[],sea:null,kit:null,sky:null,building:false,port:false};
+function winterKit(){if(WIN.kit)return WIN.kit;const K={};const r=(a,b)=>a+Math.random()*(b-a);
+  K.sea={uDeep:L('#0c2c42'),uMid:L('#1b5872'),uShallow:L('#62a6b0'),uSand:L('#d3e6e6')};
+  K.iceM=std({color:L('#eaf6fb'),roughness:.32,metalness:.02,emissive:L('#5aa8c8'),emissiveIntensity:.12});
+  K.iceDk=std({color:L('#a8d4e4'),roughness:.25,emissive:L('#2a7ea8'),emissiveIntensity:.15});
+  K.snowM=std({color:L('#ffffff'),roughness:.9});
+  K.underM=new THREE.MeshBasicMaterial({color:L('#7fd6e6'),transparent:true,opacity:.35,depthWrite:false});
+  K.sideM=std({color:L('#6cc4d8'),roughness:.15,transparent:true,opacity:.85,emissive:L('#1f7fa0'),emissiveIntensity:.25});
+  K.crackM=std({color:L('#2a6a88'),roughness:.4});
+  // a flat ice floe: an irregular slab with a snowy top and a pale glow under the water
+  K.floe=(rad)=>{const g=new THREE.Group(),n=14+Math.floor(Math.random()*8),pts=[],own=[];for(let i=0;i<n;i++){const a=i/n*TAU+r(-.12,.12),rr=rad*r(.7,1.05)*(i%3===0?r(.75,.9):1);pts.push(new THREE.Vector2(Math.cos(a)*rr,Math.sin(a)*rr));}
+    const geo=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:.22,bevelEnabled:true,bevelThickness:.05,bevelSize:.08,bevelSegments:1});geo.rotateX(-Math.PI/2);own.push(geo);
+    const ice=new THREE.Mesh(geo,[K.iceM,K.sideM]);ice.position.y=-.14;ice.receiveShadow=true;g.add(ice);
+    for(let i=0;i<5;i++){const dg=new THREE.SphereGeometry(r(.3,.8)*rad*.35,10,6);own.push(dg);const d=new THREE.Mesh(dg,K.snowM);d.scale.y=.18;const a=r(0,TAU),dd=r(0,rad*.5);d.position.set(Math.cos(a)*dd,.12,Math.sin(a)*dd);g.add(d);}
+    const cg=new THREE.PlaneGeometry(rad*1.4,.06);own.push(cg);const ck=new THREE.Mesh(cg,K.crackM);ck.rotation.set(-Math.PI/2,0,r(0,3));ck.position.y=.105;g.add(ck);
+    const tg=new THREE.ShapeGeometry(new THREE.Shape(pts.map(p=>p.clone().multiplyScalar(.78))),1);own.push(tg);const top=new THREE.Mesh(tg,K.snowM);top.rotation.x=-Math.PI/2;top.position.y=.1;g.add(top);
+    const gg=new THREE.ShapeGeometry(new THREE.Shape(pts.map(p=>p.clone().multiplyScalar(1.25))),1);own.push(gg);const glow=new THREE.Mesh(gg,K.underM);glow.rotation.x=-Math.PI/2;glow.position.y=-.05;g.add(glow);
+    for(let i=0;i<3;i++){const dg=new THREE.DodecahedronGeometry(r(.25,.6),0);own.push(dg);const c=new THREE.Mesh(dg,K.iceDk);const a=r(0,TAU);c.position.set(Math.cos(a)*rad*1.2,0,Math.sin(a)*rad*1.2);c.scale.y=.5;c.rotation.set(r(0,3),r(0,3),0);g.add(c);}
+    g.userData.own=own;return g;};
+  // an iceberg: jagged, layered, blue in the cracks
+  K.berg=(h)=>{const g=new THREE.Group(),geo=new THREE.IcosahedronGeometry(1,3),p=geo.attributes.position,own=[geo];
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.32*Math.sin(x*4.1+z*2.3)+.22*Math.sin(y*5.7)+.12*Math.sin(x*11+y*9)+.06*Math.round(Math.sin(y*14)*2)/2+r(-.05,.05);p.setXYZ(i,x*k,Math.max(-.3,y)*k*1.5,z*k);}
+    geo.computeVertexNormals();const bm=std({color:L('#f2fafd'),roughness:.4,flatShading:true,emissive:L('#4aa0c8'),emissiveIntensity:.14});own.push(bm);
+    const m=new THREE.Mesh(geo,bm);m.scale.set(h*.9,h,h*.75);m.castShadow=true;g.add(m);
+    const cr=new THREE.Mesh(geo,K.iceDk);cr.scale.set(h*.88,h*.98,h*.73);cr.position.y=-.05;g.add(cr);
+    const cg=new THREE.CircleGeometry(h*1.4,24);own.push(cg);const glow=new THREE.Mesh(cg,K.underM);glow.rotation.x=-Math.PI/2;glow.position.y=-.05;g.add(glow);
+    for(let i=0;i<6;i++){const dg=new THREE.DodecahedronGeometry(h*r(.06,.14),1);own.push(dg);const c=new THREE.Mesh(dg,K.iceDk);const a=r(0,TAU),d=h*r(1.0,1.5);c.position.set(Math.cos(a)*d,0,Math.sin(a)*d);c.scale.y=.6;c.rotation.set(r(0,3),r(0,3),0);g.add(c);}
+    g.userData.own=own;return g;};
+  // the northern lights: tall rippling curtains, green at the hem fading to purple above, slowly moving
+  K.auroraM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{t:{value:0},o:{value:0}},
+    vertexShader:'varying vec2 vU;uniform float t;void main(){vU=uv;vec3 p=position;p.z+=sin(p.x*.02+t*.3)*18.+sin(p.x*.05-t*.5)*6.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+    fragmentShader:'varying vec2 vU;uniform float t;uniform float o;float h(float n){return fract(sin(n)*43758.5453);}float ns(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}'+
+      'void main(){float x=vU.x*60.;float rays=.55+.45*ns(x*3.+t*.6)*ns(x*.7-t*.2);float hem=smoothstep(0.,.08,vU.y)*(1.-smoothstep(.15,1.,vU.y));'+
+      'float band=.6+.4*ns(x*.4+t*.15);vec3 g=vec3(.15,1.,.55),pu=vec3(.55,.25,.95),c=mix(g,pu,smoothstep(.25,.9,vU.y));float a=hem*rays*band*(1.-abs(vU.x-.5)*1.6)*o;'+
+      'gl_FragColor=vec4(c*a*1.6,a);}'});
+  K.aurora=()=>{const g=new THREE.Group();[[0,0,1],[40,-30,.8],[-60,25,.7]].forEach(([x,z,s],i)=>{const geo=new THREE.PlaneGeometry(420,70*s,160,8);geo.translate(0,35*s,0);
+      const m=new THREE.Mesh(geo,K.auroraM);m.position.set(x,45+i*8,z-260-i*40);m.rotation.x=-.25;m.frustumCulled=false;g.add(m);});return g;};
+  K.pineM=std({color:L('#1d4433'),roughness:.85,flatShading:true});K.pineSnow=std({color:L('#f4f9fc'),roughness:.8,flatShading:true});
+  return WIN.kit=K;}
+// a snowy pine in place of a palm on the small islands (the harbour islands keep their frosted palms)
+function winterPine(parent,x,y0,z,h,rot){const K=winterKit(),p=new THREE.Group();p.position.set(x,y0,z);p.rotation.y=rot;parent.add(p);const H=h*1.15,geos=[];
+  const tr=new THREE.CylinderGeometry(.14,.22,H*.35,7);tr.translate(0,H*.17,0);geos.push(tr);p.add(new THREE.Mesh(tr,M.bark));
+  for(let k=0;k<4;k++){const t=k/4,rr=(1.6-t*1.15)*(h/4.2),hh=H*.36,y=H*.25+t*H*.6;
+    const c=new THREE.ConeGeometry(rr,hh,8);c.translate(0,y+hh/2,0);geos.push(c);const cm=new THREE.Mesh(c,K.pineM);cm.castShadow=true;p.add(cm);
+    const sn=new THREE.ConeGeometry(rr*.92,hh*.55,8);sn.translate(0,y+hh*.72,0);geos.push(sn);p.add(new THREE.Mesh(sn,K.pineSnow));}
+  return geos;}
+// icebergs: the same spots for everyone, out in open water away from islands and harbours
+function winterBergSpots(){const out=[],rng=mulberry(4242),W=WORLD*.92;let tries=0;
+  while(out.length<14&&tries++<4000){const x=(rng()*2-1)*W,z=(rng()*2-1)*W,h=7+rng()*9,rad=h*1.05;
+    if(islands.some(I=>Math.hypot(I.x-x,I.z-z)<I.r*1.6+rad+18))continue;if(out.some(b=>Math.hypot(b.x-x,b.z-z)<rad+b.r+40))continue;if(Math.hypot(x,z)<40)continue;
+    out.push({x,z,h,r:rad,rot:rng()*TAU,g:null});}
+  return out;}
+function winterDropAll(){for(const f of WIN.floes){scene.remove(f.g);f.g.userData.own.forEach(o=>o.dispose());}WIN.floes.length=0;
+  for(const b of WIN.bergs)if(b.g){scene.remove(b.g);b.g.userData.own.forEach(o=>o.dispose());b.g=null;}
+  if(WIN.sky){scene.remove(WIN.sky);WIN.sky.children.forEach(m=>m.geometry.dispose());WIN.sky=null;}}
+function winterSet(on){WIN.on=on;
+  if(on){const K=winterKit();if(!WIN.sea){WIN.sea={};for(const k in K.sea)WIN.sea[k]=WATER0[k].clone();}for(const k in K.sea)WATER0[k].copy(K.sea[k]);
+    if(!WIN.bark0)WIN.bark0=M.bark.color.clone();xmasIslands(true);M.sand.color=L('#eef4f8');M.frond.color=L('#e4eee9');M.bark.color=L('#5a4a3e');M.grass.needsUpdate=true;
+    WIN.nIsl=-1;}
+  else{if(WIN.sea)for(const k in WIN.sea)WATER0[k].copy(WIN.sea[k]);if(!XM.on)xmasIslands(false);if(WIN.bark0)M.bark.color.copy(WIN.bark0);winterDropAll();WIN.bergs=[];}
+  for(const I of islands)if(I.g){dropIsland(I);buildIsland(I);}}
+// ships bump off icebergs like they do off islands
+function winterCollide(s){if(!WIN.on||!WIN.bergs.length)return false;let hit=false;for(const b of WIN.bergs){const dx=s.x-b.x,dz=s.z-b.z;if(Math.abs(dx)>30||Math.abs(dz)>30)continue;const d=Math.hypot(dx,dz),m=b.r+s.r*.8;if(d<m&&d>0){s.x=b.x+dx/d*m;s.z=b.z+dz/d*m;s.v*=.6;hit=true;}}return hit;}
+function winterTick(dt){
+  WIN.chk-=dt;if(WIN.chk<=0){WIN.chk=5;const on=winterOn()&&MODE!=='waves';if(on!==WIN.on)winterSet(on);}
+  if(!WIN.on)return;const K=winterKit(),r=(a,b)=>a+Math.random()*(b-a);
+  // icebergs only on the open sea; worked out again when the sea grows (new islands)
+  const nI=MODE==='open'?islands.length:0;if(nI!==WIN.nIsl){WIN.nIsl=nI;for(const b of WIN.bergs)if(b.g){scene.remove(b.g);b.g.userData.own.forEach(o=>o.dispose());}WIN.bergs=nI?winterBergSpots():[];}
+  // icebergs are built when you come near and thrown away when you sail off, like the islands
+  for(const b of WIN.bergs){const d=Math.hypot(b.x-P.x,b.z-P.z);if(!b.g&&d<ISL_IN){b.g=K.berg(b.h);b.g.position.set(b.x,0,b.z);b.g.rotation.y=b.rot;scene.add(b.g);}else if(b.g&&d>ISL_OUT){scene.remove(b.g);b.g.userData.own.forEach(o=>o.dispose());b.g=null;}}
+  // ice floes drift round your ship; ones left far behind come back ahead of you
+  const N=gfxQ===0?22:40,clear=(x,z)=>!islands.some(I=>Math.abs(I.x-x)<I.r*2+6&&Math.hypot(I.x-x,I.z-z)<I.r*1.8+4)&&!WIN.bergs.some(b=>Math.hypot(b.x-x,b.z-z)<b.r+4);
+  while(WIN.floes.length<N){let x=0,z=0,ok=false;for(let t=0;t<8&&!ok;t++){const a=r(0,TAU),d=r(16,120);x=P.x+Math.cos(a)*d;z=P.z+Math.sin(a)*d;ok=clear(x,z);}
+    const g=K.floe(r(1.2,4.2));g.position.set(x,0,z);g.rotation.y=r(0,TAU);scene.add(g);WIN.floes.push({g,x,z,a:r(-.05,.05)});if(!ok)g.visible=false;}
+  for(const f of WIN.floes){if(Math.hypot(f.x-P.x,f.z-P.z)>140){let ok=false;for(let t=0;t<8&&!ok;t++){const a=P.a+r(-1.1,1.1),d=r(90,125);f.x=P.x+Math.cos(a)*d;f.z=P.z+Math.sin(a)*d;ok=clear(f.x,f.z);}f.g.visible=ok;}
+    f.g.rotation.y+=f.a*dt;f.g.position.set(f.x,Math.sin(clock*.8+f.x)*.05,f.z);}
+  // the northern lights on clear nights
+  const show=Math.max(0,WX.night-.55)/.45*(1-WX.cloud)*(1-WX.rain);
+  if(show>.02&&!WIN.sky){WIN.sky=K.aurora();scene.add(WIN.sky);}
+  if(WIN.sky){K.auroraM.uniforms.t.value+=dt;K.auroraM.uniforms.o.value=show;WIN.sky.position.set(P.x,0,P.z);WIN.sky.visible=show>.02;}}
 function wxNoSnow(){return false;}
 /* ---- Santa's Evil Helper: a Christmas boss ship. 8pm Malta time every evening in December, the same one for everyone online ---- */
 const ELF_MODEL=null;   // file name in models/ once the 3D model is ready (after tools/prepare_model.py); until then a festive pirate ship stands in
@@ -4281,7 +4367,7 @@ function seaEventsTick(dt){
   if(!convoy){if(MODE==='open'){convoyT-=dt;if(convoyT<=0){convoyT=360;spawnConvoy();}}}
   else if(!convoy.m||convoy.m.hp<=0||!enemies.includes(convoy.m)){convoy=null;}
   else if(Math.hypot(convoy.m.x-P.x,convoy.m.z-P.z)>260){for(const e of [convoy.m,...convoy.esc])if(e.hp>0){e.hp=-99;e.silent=true;}convoy=null;}
-  krakenTick(dt);sharkTick(dt);seamTick(dt);clamJetTick(dt);elfTick(dt);xmasTick(dt);
+  krakenTick(dt);sharkTick(dt);seamTick(dt);clamJetTick(dt);elfTick(dt);xmasTick(dt);winterTick(dt);
 }
 
 function seaEventsMap(g,tx,tz,S,edge){
