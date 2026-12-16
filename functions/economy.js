@@ -115,7 +115,7 @@
     // lifetime counts for the captain's log and achievements
     o.ks = {}; for (const k of ['sloop', 'galleon', 'boss', 'fireship', 'merchant', 'kraken', 'shark', 'seam', 'elf', 'treasure', 'escort', 'captain', 'duel']) { const v = s.ks && s.ks[k]; if (num(v) && v > 0) o.ks[k] = Math.floor(v); }
     if (!Object.keys(o.ks).length) delete o.ks;
-    for (const k of ['dn', 'bs', 'scl', 'xd']) { if (num(s[k]) && s[k] > 0) o[k] = Math.floor(s[k]); else delete o[k]; }
+    for (const k of ['dn', 'bs', 'scl', 'xd', 'prl']) { if (num(s[k]) && s[k] > 0) o[k] = Math.floor(s[k]); else delete o[k]; }
     // things bought or won (Founder's Pack, Season Pass items), Season Passes bought (season numbers),
     // XP earned this season {n: season, x}, pass rewards claimed this season {n, f: free bits, p: pass bits},
     // last repair video (af) and last free-chest video (ac), in ms
@@ -129,6 +129,9 @@
     if (typeof s.title === 'string' && (ACH.some(a => a.id === s.title) || (XTI.some(t => t.id === s.title) && owns(o, s.title)))) o.title = s.title; else delete o.title;
     if (typeof s.cx === 'string' && COS_RE.test(s.cx)) o.cx = s.cx; else delete o.cx;
     if (typeof s.cap === 'string' && CAP_RE.test(s.cap)) o.cap = s.cap; else delete o.cap;
+    // Sunken City dives: today's count {d, n} and the dive under way {id: city slot, t: start, done}
+    if (s.dv && Number.isInteger(s.dv.d) && Number.isInteger(s.dv.n)) o.dv = { d: s.dv.d, n: s.dv.n }; else delete o.dv;
+    if (s.dvs && Number.isInteger(s.dvs.id) && num(s.dvs.t)) o.dvs = { id: s.dvs.id, t: s.dvs.t, done: s.dvs.done ? 1 : 0 }; else delete o.dvs;
     // your island: {st: spot, sz: size 0-2, v: vault level, it: placed items}
     if (s.isl && typeof s.isl === 'object' && Number.isInteger(s.isl.st) && ISL.sites[s.isl.st]) {
       const sz = Number.isInteger(s.isl.sz) ? Math.max(0, Math.min(2, s.isl.sz)) : 0, R = ISL.r[sz] * 10;
@@ -229,7 +232,7 @@ const XTI=[{id:'founder',ti:'Founder'},{id:'s1cap',ti:'Gold Rush Captain'},{id:'
 const owns=(s,id)=>!!s&&Array.isArray(s.own)&&s.own.includes(id);
 // Looks, 4 slots: wake trail, cannonball, figurehead, pet. Each option needs an achievement (a), something owned (o), or nothing.
 const COS={
-  trail:[{n:'White foam'},{n:'Golden wake',a:'treasure'},{n:'Purple wake',a:'kraken'},{n:'Emerald wake',a:'guardian'},{n:'Champion\'s blaze',a:'champ'},{n:'Steel wake',a:'shark'},{n:'Founder\'s wake',o:'founder'},{n:'Gold Rush wake',o:'s1wake'},{n:'Candy cane wake',o:'s2wake'},{n:'Wayfinder wake',o:'s3wake'},{n:'Frost wake',o:'s4wake'}],
+  trail:[{n:'White foam'},{n:'Golden wake',a:'treasure'},{n:'Purple wake',a:'kraken'},{n:'Emerald wake',a:'guardian'},{n:'Champion\'s blaze',a:'champ'},{n:'Steel wake',a:'shark'},{n:'Founder\'s wake',o:'founder'},{n:'Gold Rush wake',o:'s1wake'},{n:'Candy cane wake',o:'s2wake'},{n:'Wayfinder wake',o:'s3wake'},{n:'Frost wake',o:'s4wake'},{n:'Atlantean wake',o:'atlwake'}],
   ball:[{n:'Iron'},{n:'Fireballs',a:'hunter'},{n:'Purple shot',a:'kraken'},{n:'Gold shot',a:'rich'},{n:'Founder\'s shot',o:'founder'},{n:'Gold Rush shot',o:'s1shot'},{n:'Snowball shot',o:'s2shot'},{n:'Ink shot',o:'s3shot'},{n:'Star shot',o:'star'},{n:'Ice shot',o:'s4shot'}],
   fig:[{n:'None'},{n:'Mermaid',a:'faithful'},{n:'Lion',a:'admiral'},{n:'Eagle',a:'bosses'},{n:'Sea serpent',a:'raider'},{n:'Dragon head',o:'dragfig',k:7},{n:'World Serpent',o:'sfig',k:8}],
   pet:[{n:'None'},{n:'Parrot',a:'first'},{n:'Monkey',a:'boss'},{n:'Raven',o:'raven'}],
@@ -350,6 +353,13 @@ const PASS4={tiers:[[100,300],[100,{o:'s4shot'}],[{o:'ilant'},400],[150,{o:'s4co
 const passSteps=n=>n===4?PASS4.tiers.length:PASS.tiers.length;
 // a season with its own sails gives them on the pass at step PASS.sailTier+1 (instead of that step's gold)
 function passReward(n,i,prem){if(n===4){const T4=PASS4.tiers[i];if(!T4)return null;const r4=T4[prem?1:0];return typeof r4==='number'?{g:r4}:r4;}const T=PASS.tiers[i];if(!T)return null;const it0=PASS.items[n];if(prem&&i===PASS.sailTier&&it0&&it0.s)return{o:it0.s};const r=T[prem?1:0];if(typeof r==='number')return{g:r};const it=PASS.items[n];return it&&it[r]?{o:it[r]}:{g:PASS.swap};}
+// Season 4's Sunken City: it rises in a new spot every 10 minutes and stays a minute; sail onto it and dive in the bell.
+// Air for about 35 seconds a chest (5 chests); 2 free dives a day (plus extra ones from the Season 4 Pass). Chests 0, 3 and 4
+// hold 300-600 gold, the temple chest (1) 1,000 gold and an Atlantean pearl, the hidden chest (2) 1,500 gold.
+// Out of air: the bell is pulled up and you keep half the gold. 5 pearls trade for the Atlantean wake.
+const SUNK={slot:600000,show:60000,air:175000,free:2,temple:1000,hidden:1500,pearls:5};
+const sunkOn=slot=>seasonAt(slot*SUNK.slot).id==='deep';
+function sunkChest(slot,i){if(i===1)return SUNK.temple;if(i===2)return SUNK.hidden;return 300+(seamHash(slot,0x51ed27+i*7919)%301);}
 /*ENDSEASONDEF*/
   const docked = p => !!p && inHarbour(p.x, p.z);
   // XP also counts towards this season's Season Pass
@@ -466,6 +476,28 @@ function passReward(n,i,prem){if(n===4){const T4=PASS4.tiers[i];if(!T4)return nu
       // Create your captain: the look is checked (pass clothes must be owned) and kept with the save
       // your island: buy it, grow it, place and move things, roofs, towers and the vault
       case 'isl': return islRequest(s, req, player, no);
+      // the Sunken City: start a dive (uses a free dive, then an extra one), finish it with the chests found, trade pearls
+      case 'dive': {
+        if (req.op === 'trade') { if ((s.prl | 0) < SUNK.pearls) return no('not enough pearls'); s.prl -= SUNK.pearls; if (!s.prl) delete s.prl; s.own = [...new Set((s.own || []).concat(['atlwake']))]; return { save: s, ok: true }; }
+        if (req.op === 'start') {
+          const sl = Number(req.id); if (!/^[0-9]{1,9}$/.test(String(req.id)) || !sunkOn(sl)) return no('no Sunken City now');
+          if (now < sl * SUNK.slot || now > sl * SUNK.slot + SUNK.show + 15000) return no('the city has sunk');
+          if (s.dvs && s.dvs.id === sl) return no('already dived here');
+          const d = dayOf(now), used = s.dv && s.dv.d === d ? s.dv.n : 0;
+          if (used >= SUNK.free) { if (!(s.xd > 0)) return no('no dives left today'); s.xd--; if (!s.xd) delete s.xd; }
+          s.dv = { d, n: used + 1 }; s.dvs = { id: sl, t: now, done: 0 }; return { save: s, ok: true };
+        }
+        if (req.op === 'end') {
+          const D = s.dvs; if (!D || D.done) return no('no dive under way');
+          if (now - D.t > SUNK.air + 60000) return no('too late');
+          const bits = Number.isInteger(req.iv) && req.iv >= 0 && req.iv < 32 ? req.iv : 0, out = req.ir === 1;
+          let g = 0; for (let i = 0; i < 5; i++) if (bits & (1 << i)) g += sunkChest(D.id, i);
+          if (out) g = Math.floor(g / 2);
+          s.gold += g; s.earned += g; if (bits & 2) s.prl = (s.prl | 0) + 1;
+          s.dvs = { ...D, done: 1 }; questEvent(s, 'gold', g, now); return { save: s, ok: true, g };
+        }
+        return no('unknown dive request');
+      }
       case 'cap': {
         if (!capOk(s, req.c)) return no('captain look not allowed');
         s.cap = req.c; return { save: s, ok: true };
@@ -661,6 +693,6 @@ function passReward(n,i,prem){if(n===4){const T4=PASS4.tiers[i];if(!T4)return nu
   const portNear = (x, z) => num(x) && num(z) ? PORTS.findIndex(([px, pz]) => Math.hypot(x - px, z - pz) < PORT_R) : -1;
   // Leaderboard weeks start on Monday 00:00 UTC.
   const weekOf = now => Math.floor((now / 86400000 + 3) / 7);
-  const api = { ISL, ISL_T, islSite, islHas, vaultCap, islNear, CAP, capDecode, capEncode, capOk, PASS4, passSteps, COS_RE, XMAS, VOYAGERS, DEEP, QUEEN, WSERP, seamHp, seamLife, SEASON_NO, seasonOver, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
+  const api = { SUNK, sunkOn, sunkChest, ISL, ISL_T, islSite, islHas, vaultCap, islNear, CAP, capDecode, capEncode, capOk, PASS4, passSteps, COS_RE, XMAS, VOYAGERS, DEEP, QUEEN, WSERP, seamHp, seamLife, SEASON_NO, seasonOver, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ECONOMY = api;
 })(typeof self !== 'undefined' ? self : this);

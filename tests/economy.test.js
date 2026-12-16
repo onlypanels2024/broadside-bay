@@ -725,3 +725,27 @@ test('your island: bought with gold in a harbour, built up near it, roofs, tower
   // kept through the clean-up
   assert.deepStrictEqual(E.norm(s).isl, s.isl);
 });
+
+test('Sunken City: Season 4 only, a minute to start, 2 free dives a day then pass dives, chests paid once, half when out of air, pearls', () => {
+  const sl = Math.floor(Date.UTC(2027, 1, 20, 12) / E.SUNK.slot), T = sl * E.SUNK.slot + 20000;
+  const dive = (sv, r, t) => E.processRequest(sv, { k: 'dive', ...r }, null, t);
+  assert.strictEqual(E.sunkOn(Math.floor(Date.UTC(2027, 0, 20) / E.SUNK.slot)), false, 'not in Season 3');
+  let s = { ...E.fresh(), xd: 1 };
+  assert.strictEqual(dive(s, { op: 'start', id: String(sl) }, sl * E.SUNK.slot + 120000).ok, false, 'after its minute');
+  let r = dive(s, { op: 'start', id: String(sl) }, T); assert.ok(r.ok); s = r.save;
+  assert.strictEqual(dive(s, { op: 'start', id: String(sl) }, T + 1000).ok, false, 'one dive per city');
+  // all five chests: 3 x 300-600, temple 1,000 + pearl, hidden 1,500
+  r = dive(s, { op: 'end', iv: 31, ir: 0 }, T + 170000); assert.ok(r.ok);
+  const want = [0, 1, 2, 3, 4].reduce((a, i) => a + E.sunkChest(sl, i), 0);
+  assert.strictEqual(r.save.gold, want); assert.ok(want >= 900 + 2500 && want <= 1800 + 2500); assert.strictEqual(r.save.prl, 1); s = r.save;
+  assert.strictEqual(dive(s, { op: 'end', iv: 31, ir: 0 }, T + 171000).ok, false, 'paid once');
+  // second free dive today, out of air: half
+  const sl2 = sl + 1, T2 = sl2 * E.SUNK.slot + 10000; r = dive(s, { op: 'start', id: String(sl2) }, T2); assert.ok(r.ok); s = r.save;
+  const g0 = s.gold; r = dive(s, { op: 'end', iv: 4, ir: 1 }, T2 + 175000); assert.strictEqual(r.save.gold - g0, 750); s = r.save;
+  // third dive today uses the pass's extra dive, the fourth is refused
+  const sl3 = sl + 2, T3 = sl3 * E.SUNK.slot + 10000; r = dive(s, { op: 'start', id: String(sl3) }, T3); assert.ok(r.ok); s = r.save; assert.strictEqual(E.norm(s).xd, undefined);
+  assert.strictEqual(dive(s, { op: 'start', id: String(sl + 3) }, (sl + 3) * E.SUNK.slot + 10000).reason, 'no dives left today');
+  // five pearls: the Atlantean wake
+  assert.strictEqual(dive({ ...E.fresh(), prl: 4 }, { op: 'trade' }, T).ok, false);
+  r = dive({ ...E.fresh(), prl: 5 }, { op: 'trade' }, T); assert.ok(r.ok); assert.ok(E.owns(r.save, 'atlwake')); assert.strictEqual(E.norm(r.save).prl, undefined);
+});
