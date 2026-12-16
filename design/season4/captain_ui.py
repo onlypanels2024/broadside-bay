@@ -6,6 +6,7 @@ src = open(spec.origin).read().split('def top(')[0].replace('IN, OUT = sys.argv[
 ns = {'__file__': spec.origin}; exec(src, ns); CSS = ns['CSS']
 from playwright.sync_api import sync_playwright
 PICS, BG, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+FEM = len(sys.argv) > 4 and sys.argv[4] == 'female'   # Gary 16 Dec: players choose a male or a female captain
 u = lambda f: 'data:image/png;base64,' + base64.b64encode(open(f if os.path.isabs(f) else os.path.join(PICS, f), 'rb').read()).decode()
 CSS += """
 .tabs{position:absolute;left:12px;right:12px;top:468px;display:flex;gap:5px}.tabs span{flex:1;text-align:center;padding:7px 0;border-radius:12px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid rgba(214,178,98,.25);background:rgba(8,24,32,.7)}
@@ -20,13 +21,14 @@ skins = ['#f3d2b8', '#e8b98f', '#c98e62', '#a86c43', '#7d4b2c', '#5a3520']
 coats = ['#7a1e22', '#1f3a5f', '#2f4a2c', '#2a2a2e', '#5a2a5e', '#8a6a3a', '#e9e1cc']
 html = (f'<div style="position:absolute;inset:0;background:linear-gradient(rgba(6,20,28,.35),rgba(6,20,28,.75))"></div>'
   '<div class="big" style="top:18px;font-size:24px;color:var(--parch)">CREATE YOUR CAPTAIN</div>'
-  f'<img src="{u("cap_0.png")}" style="position:absolute;left:105px;top:56px;height:410px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))">'
-  '<div class="panel" style="left:14px;top:70px;width:118px"><div class="lbl">Name</div><div class="val" style="font-size:15px">Captain Gary</div></div>'
+  f'<img src="{u("cap_6.png" if FEM else "cap_0.png")}" style="position:absolute;left:105px;top:56px;height:410px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))">'
+  '<div class="panel" style="left:14px;top:70px;width:118px"><div class="lbl">Name</div><div class="val" style="font-size:15px">' + ('Captain Anne' if FEM else 'Captain Gary') + '</div></div>'
+  '<div style="position:absolute;left:14px;top:136px;display:flex;flex-direction:column;gap:6px">' + ''.join(f'<span style="width:92px;padding:7px 0;text-align:center;border-radius:14px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;' + ('color:#1d1406;background:linear-gradient(#f1d897,#c99a45)' if on else 'color:var(--muted);border:1px solid rgba(214,178,98,.35);background:rgba(8,24,32,.7)') + f'">{t}</span>' for t, on in [('Male', not FEM), ('Female', FEM)]) + '</div>'
   '<div class="rbtn small" style="right:16px;top:74px;width:54px;height:54px;font-size:18px">&#8635;</div><div class="tag" style="right:12px;top:132px;font-size:10px">Turn</div>'
   '<div class="tabs"><span>Face</span><span>Hair</span><span>Beard</span><span class="on">Hat</span><span>Coat</span><span>Extras</span></div>'
   '<div class="sheet"><div class="lab">Hat</div><div class="opts">'
-  + ''.join(f'<div class="opt{" on" if i == 0 else ""}"><img src="{u(f"face_{k}.png")}"><b>{n}</b></div>' for i, (k, n) in enumerate([(0, 'Tricorn'), (2, 'Bicorne'), (1, 'Cavalier'), (3, 'Bandana')]))
-  + '</div><div class="lab" style="margin-top:8px">Skin</div><div class="sw">' + ''.join(f'<i style="background:{c}"{" class=on" if i == 2 else ""}></i>' for i, c in enumerate(skins))
+  + ''.join(f'<div class="opt{" on" if i == 0 else ""}"><img src="{u(f"face_{k}.png")}"><b>{n}</b></div>' for i, (k, n) in enumerate([(6, 'Tricorn'), (7, 'Bicorne'), (8, 'Cavalier'), (9, 'Bandana')] if FEM else [(0, 'Tricorn'), (2, 'Bicorne'), (1, 'Cavalier'), (3, 'Bandana')]))
+  + '</div><div class="lab" style="margin-top:8px">Skin</div><div class="sw">' + ''.join(f'<i style="background:{c}"{" class=on" if i == (3 if FEM else 2) else ""}></i>' for i, c in enumerate(skins))
   + '</div><div class="lab">Coat colour</div><div class="sw">' + ''.join(f'<i style="background:{c}"{" class=on" if i == 0 else ""}></i>' for i, c in enumerate(coats))
   + '</div><div class="cta" style="margin-top:2px;padding:12px;text-align:center">SET SAIL</div></div>')
 with sync_playwright() as pw:

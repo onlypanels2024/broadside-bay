@@ -9,7 +9,7 @@ SHOTS = [a for a in sys.argv[2:] if a not in ('beast','winter','portrait')] or [
 PORTRAIT = 'portrait' in sys.argv[2:]   # phone held upright, as the game is played
 WINTER = 'winter' in sys.argv[2:]
 BEAST = 'beast' in sys.argv[2:]
-SRC = open(os.path.join(HERE, 'longships.js')).read() + '\n' + open(os.path.join(HERE, 'monsters.js')).read() + '\n' + open(os.path.join(HERE, 'beasts.js')).read() + '\n' + open(os.path.join(HERE, 'winter.js')).read() + '\n' + open(os.path.join(HERE, 'sunken.js')).read() + '\n' + open(os.path.join(HERE, 'island.js')).read() + '\n' + open(os.path.join(HERE, 'captain.js')).read()
+SRC = open(os.path.join(HERE, 'longships.js')).read() + '\n' + open(os.path.join(HERE, 'monsters.js')).read() + '\n' + open(os.path.join(HERE, 'beasts.js')).read() + '\n' + open(os.path.join(HERE, 'winter.js')).read() + '\n' + open(os.path.join(HERE, 'sunken.js')).read() + '\n' + open(os.path.join(HERE, 'island.js')).read() + '\n' + open(os.path.join(HERE, 'captain.js')).read() + '\n' + open(os.path.join(HERE, 'season4pass.js')).read()
 
 SETUP = r"""
 window.D4={};window.__xmas=false;
@@ -37,7 +37,7 @@ def main():
         A.evaluate("document.getElementById('dailyov').hidden=true")
         A.add_style_tag(content="*{visibility:hidden!important} #c{visibility:visible!important}")
         E("const o=cam.lookAt.bind(cam);cam.lookAt=function(v){if(window.__cv){cam.position.set(...window.__cv[0]);return o(new THREE.Vector3(...window.__cv[1]))}return o(v)};0")
-        E(SRC + "\nwindow.longKit=longKit;window.monKit=monKit;window.beastKit=beastKit;window.winterKit=winterKit;window.sunkenKit=sunkenKit;window.islandKit=islandKit;window.captainKit=captainKit;0")
+        E(SRC + "\nwindow.longKit=longKit;window.monKit=monKit;window.beastKit=beastKit;window.winterKit=winterKit;window.sunkenKit=sunkenKit;window.islandKit=islandKit;window.captainKit=captainKit;window.passKit=passKit;0")
         E(SETUP)
         if BEAST: E("window.__BEAST=1;0")
         A.wait_for_timeout(2500)
@@ -129,13 +129,38 @@ def main():
         views['c_bare']="(()=>{const c=D4.C.bare.position;const x=c.x+3,z=c.z+1;window.__cv=[[x,47,z+44],[x,0,z-3]];window.__keep=[c.x+13,c.z+4];})()"
         views['c_build']="(()=>{const c=D4.C.build.position;window.__cv=[[c.x+1,36,c.z+19],[c.x+1,0,c.z+.5]];window.__keep=[c.x+16,c.z+3];})()"
         import base64
+        # Season 4 pass rewards: a picture of each reward, and your ship wearing the new looks
+        if 'p_thumbs' in SHOTS:
+            js = """(()=>{const P=passKit(),C=captainKit(),out={};const sh=(o,cam,w,h)=>C.portrait(o,w||400,h||400,cam);const fit=(o,k)=>{const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()).length()*(k||2.1);return [[c.x+z*.55,c.y+z*.35,c.z+z*.75],[c.x,c.y,c.z]];};
+              const one=(n,o,k)=>{out[n]=sh(o,fit(o,k));};
+              one('raven',P.raven(),1.7);one('iceshot',P.iceShot(),2.2);one('dragon',longKit().dragon(.5),1.7);one('longhouse',P.longhouse(),1.7);one('runestone',P.runeStone(),2.0);one('lantern',P.iceLantern(),2.0);one('beak',P.beakTrophy(),1.9);one('goldqueen',P.goldQueen(),1.6);
+              const cap=C.make({skin:2,hair:'long',hairCol:1,beard:'full',hat:'none',coat:'long',coatCol:3,extras:['cutlass']});let H=null;cap.children.forEach(c=>{if(c.isGroup&&Math.abs(c.position.y-1.7)<.01)H=c;});const hm=P.jarlHelm();H.add(hm);
+              const fur=std({color:L('#6a5236'),roughness:1});const fg=new THREE.TorusGeometry(.2,.075,16,60),fp=fg.attributes.position;for(let i=0;i<fp.count;i++){const f=1+.09*Math.sin(i*12.9898)*Math.cos(i*4.1);fp.setXYZ(i,fp.getX(i)*f,fp.getY(i)*f,fp.getZ(i)*(1+.25*Math.abs(Math.sin(i*7.7))));}fg.computeVertexNormals();
+              const fc=new THREE.Mesh(fg,fur);fc.position.y=1.47;fc.rotation.x=Math.PI/2;fc.scale.set(1,.75,1);cap.add(fc);const rv=P.raven();rv.scale.setScalar(.6);rv.position.set(-.22,1.47,-.02);rv.rotation.y=Math.PI;cap.add(rv);
+              out['captain']=C.portrait(cap,600,1100,[[.85,1.1,4.1],[0,.98,0]]);out['helm']=C.portrait(cap,400,400,[[.3,1.78,1.0],[0,1.72,0]]);
+              out['ravensail']=P.ravenSailTex.image.toDataURL('image/png');out['frostwake']=P.frostWakeTex.image.toDataURL('image/png');return JSON.stringify(out);})()"""
+            th=json.loads(E(js))
+            for k,v in th.items(): open(os.path.join(OUT,'pass_'+k+'.png'),'wb').write(base64.b64decode(v.split(',')[1]))
+            print('pass thumbs ok',flush=True)
+        if any(x in SHOTS for x in ('p_ship','p_ship2')):
+            # your brig wearing raven sails, the dragon figurehead and the raven pet
+            E("""(()=>{const P=passKit(),inner=pship.children[0],sg=Object.entries(G).filter(([k])=>/sail|jib|lateen/i.test(k)&&!/yard/i.test(k)).map(e=>e[1]);let n=0;pship.traverse(m=>{if(m.isMesh&&sg.includes(m.geometry)&&m.material.map){m.material=m.material.clone();m.material.map=P.ravenSailTex;m.material.needsUpdate=true;n++;}});
+              const b=new THREE.Box3().setFromObject(inner);const bow=inner.worldToLocal(b.max.clone());let maxX=-9;inner.traverse(m=>{if(m.isMesh){const bb=new THREE.Box3().setFromObject(m),p=inner.worldToLocal(bb.max.clone());}});
+              const d=longKit().dragon(.34);d.position.set(LB+.15,edge(LB).yt+.05,0);inner.add(d);const rv=P.raven();rv.scale.setScalar(1.6);rv.position.set(-LS+.75,edge(-LS+.75).yt+.1,0);rv.rotation.y=Math.PI;inner.add(rv);window.__sailN=n;})();0""")
+        views['p_ship']="(()=>{const p=new THREE.Vector3();pship.getWorldPosition(p);const f=new THREE.Vector3(1,0,0).applyQuaternion(pship.getWorldQuaternion(new THREE.Quaternion()));const sd=new THREE.Vector3(-f.z,0,f.x);window.__cv=[[p.x+sd.x*9+f.x*5,p.y+4,p.z+sd.z*9+f.z*5],[p.x+f.x*.5,p.y+2.2,p.z+f.z*.5]];window.__keep=[P.x,P.z];})()"
+        views['p_ship2']="(()=>{const p=new THREE.Vector3();pship.getWorldPosition(p);const f=new THREE.Vector3(1,0,0).applyQuaternion(pship.getWorldQuaternion(new THREE.Quaternion()));const sd=new THREE.Vector3(-f.z,0,f.x);window.__cv=[[p.x+f.x*6+sd.x*3,p.y+2.2,p.z+f.z*6+sd.z*3],[p.x+f.x*2,p.y+1.6,p.z+f.z*2]];window.__keep=[P.x,P.z];})()"
         # create your captain: six example captains, portraits for the creator screen, and one at the wheel of your ship
         CAPS = [dict(skin=2,hair='long',hairCol=1,beard='full',hat='tricorn',coat='long',coatCol=0,extras=['cutlass']),
                 dict(skin=4,body='f',hair='braids',hairCol=0,beard='none',hat='cavalier',coat='long',coatCol=1,extras=['parrot','earring','cutlass']),
                 dict(old=True,skin=1,hair='bald',hairCol=5,beard='braided',hat='bicorne',coat='long',coatCol=3,trim='silver',extras=['hook','pegleg','eyepatch']),
                 dict(skin=1,hair='curly',hairCol=7,beard='stubble',hat='bandana',coat='waistcoat',coatCol=2,extras=['pistol','earring'],bandCol='#1f3a5f'),
                 dict(skin=1,body='f',hair='bun',hairCol=4,beard='none',hat='bicorne',coat='short',coatCol=4,extras=['cutlass','pistol']),
-                dict(skin=5,hair='short',hairCol=0,beard='goatee',hat='tricorn',coat='long',coatCol=2,extras=['parrot','cutlass'],parrotCol='#d8402a')]
+                dict(skin=5,hair='short',hairCol=0,beard='goatee',hat='tricorn',coat='long',coatCol=2,extras=['parrot','cutlass'],parrotCol='#d8402a'),
+                # female base captain for the creator screen (Gary 16 Dec: choose male or female), with each hat
+                dict(skin=3,body='f',hair='long',hairCol=0,beard='none',hat='tricorn',coat='long',coatCol=0,extras=['cutlass','earring']),
+                dict(skin=3,body='f',hair='long',hairCol=0,beard='none',hat='bicorne',coat='long',coatCol=0,extras=['cutlass','earring']),
+                dict(skin=3,body='f',hair='long',hairCol=0,beard='none',hat='cavalier',coat='long',coatCol=0,extras=['cutlass','earring']),
+                dict(skin=3,body='f',hair='long',hairCol=0,beard='none',hat='bandana',coat='long',coatCol=0,extras=['cutlass','earring'],bandCol='#1f3a5f')]
         if any(x[:2]=='k_' for x in SHOTS):
             E("window.__CAPS="+json.dumps(CAPS)+";0")
         if 'k_portraits' in SHOTS:
@@ -158,7 +183,7 @@ def main():
             for k,v in th.items(): open(os.path.join(OUT,'thumb_'+k+'.png'),'wb').write(base64.b64decode(v.split(',')[1]))
             print('thumbs ok',flush=True)
         for s in SHOTS:
-            if s in ('c_thumbs','k_portraits'): continue
+            if s in ('c_thumbs','k_portraits','p_thumbs'): continue
             if s in UNDER:
                 if PORTRAIT and not getattr(main,'sized',False): E("sunkenKit().size(1080,2160);0"); main.sized=True
                 E("(()=>{const v="+UNDER[s]+";if(v[3])D4.ub.position.set(...v[3]);else D4.ub.position.set(-20,31,80);})();0")
