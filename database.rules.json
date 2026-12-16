@@ -13,7 +13,7 @@
       ".read": "auth != null",
       "$uid": {
         ".write": "auth != null && auth.uid === $uid && !root.child('banned').child($uid).exists()",
-        ".validate": "newData.hasChildren(['n','x','z','a','t','hp','mx','rs','al']) && newData.child('t').val() === now && (!data.exists() ? (((newData.child('x').val() - (0))*(newData.child('x').val() - (0)) + (newData.child('z').val() - (0))*(newData.child('z').val() - (0)) <= 1600) || ((newData.child('x').val() - (175))*(newData.child('x').val() - (175)) + (newData.child('z').val() - (-160))*(newData.child('z').val() - (-160)) <= 1600) || ((newData.child('x').val() - (-165))*(newData.child('x').val() - (-165)) + (newData.child('z').val() - (175))*(newData.child('z').val() - (175)) <= 1600) || ((newData.child('x').val() - (-195))*(newData.child('x').val() - (-195)) + (newData.child('z').val() - (-200))*(newData.child('z').val() - (-200)) <= 1600)) : (newData.child('rs').val() === data.child('rs').val() ? (((newData.child('x').val() - data.child('x').val()))*((newData.child('x').val() - data.child('x').val())) + ((newData.child('z').val() - data.child('z').val()))*((newData.child('z').val() - data.child('z').val())) <= ((now - data.child('t').val()) / 1000 * 34 + 6) * ((now - data.child('t').val()) / 1000 * 34 + 6)) : (newData.child('rs').val() === data.child('rs').val() + 1 && (((newData.child('x').val() - (0))*(newData.child('x').val() - (0)) + (newData.child('z').val() - (0))*(newData.child('z').val() - (0)) <= 1600) || ((newData.child('x').val() - (175))*(newData.child('x').val() - (175)) + (newData.child('z').val() - (-160))*(newData.child('z').val() - (-160)) <= 1600) || ((newData.child('x').val() - (-165))*(newData.child('x').val() - (-165)) + (newData.child('z').val() - (175))*(newData.child('z').val() - (175)) <= 1600) || ((newData.child('x').val() - (-195))*(newData.child('x').val() - (-195)) + (newData.child('z').val() - (-200))*(newData.child('z').val() - (-200)) <= 1600)))))",
+        ".validate": "newData.hasChildren(['n','x','z','a','t','hp','mx','rs','al']) && newData.child('t').val() === now && (!data.exists() ? (((newData.child('x').val() - (0))*(newData.child('x').val() - (0)) + (newData.child('z').val() - (0))*(newData.child('z').val() - (0)) <= 1600) || ((newData.child('x').val() - (175))*(newData.child('x').val() - (175)) + (newData.child('z').val() - (-160))*(newData.child('z').val() - (-160)) <= 1600) || ((newData.child('x').val() - (-165))*(newData.child('x').val() - (-165)) + (newData.child('z').val() - (175))*(newData.child('z').val() - (175)) <= 1600) || ((newData.child('x').val() - (-195))*(newData.child('x').val() - (-195)) + (newData.child('z').val() - (-200))*(newData.child('z').val() - (-200)) <= 1600)) : (newData.child('rs').val() === data.child('rs').val() ? (((newData.child('x').val() - data.child('x').val()))*((newData.child('x').val() - data.child('x').val())) + ((newData.child('z').val() - data.child('z').val()))*((newData.child('z').val() - data.child('z').val())) <= ((now - data.child('t').val()) / 1000 * 34 + 6) * ((now - data.child('t').val()) / 1000 * 34 + 6)) : (newData.child('rs').val() === data.child('rs').val() + 1 && (((newData.child('x').val() - (0))*(newData.child('x').val() - (0)) + (newData.child('z').val() - (0))*(newData.child('z').val() - (0)) <= 1600) || ((newData.child('x').val() - (175))*(newData.child('x').val() - (175)) + (newData.child('z').val() - (-160))*(newData.child('z').val() - (-160)) <= 1600) || ((newData.child('x').val() - (-165))*(newData.child('x').val() - (-165)) + (newData.child('z').val() - (175))*(newData.child('z').val() - (175)) <= 1600) || ((newData.child('x').val() - (-195))*(newData.child('x').val() - (-195)) + (newData.child('z').val() - (-200))*(newData.child('z').val() - (-200)) <= 1600) || ((newData.child('x').val() - (32))*(newData.child('x').val() - (32)) + (newData.child('z').val() - (48))*(newData.child('z').val() - (48)) <= 1600) || ((newData.child('x').val() - (-37))*(newData.child('x').val() - (-37)) + (newData.child('z').val() - (45))*(newData.child('z').val() - (45)) <= 1600) || ((newData.child('x').val() - (-46))*(newData.child('x').val() - (-46)) + (newData.child('z').val() - (-25))*(newData.child('z').val() - (-25)) <= 1600) || ((newData.child('x').val() - (33))*(newData.child('x').val() - (33)) + (newData.child('z').val() - (-40))*(newData.child('z').val() - (-40)) <= 1600) || ((newData.child('x').val() - (226))*(newData.child('x').val() - (226)) + (newData.child('z').val() - (-150))*(newData.child('z').val() - (-150)) <= 1600) || ((newData.child('x').val() - (134))*(newData.child('x').val() - (134)) + (newData.child('z').val() - (-111))*(newData.child('z').val() - (-111)) <= 1600) || ((newData.child('x').val() - (146))*(newData.child('x').val() - (146)) + (newData.child('z').val() - (-203))*(newData.child('z').val() - (-203)) <= 1600) || ((newData.child('x').val() - (-140))*(newData.child('x').val() - (-140)) + (newData.child('z').val() - (221))*(newData.child('z').val() - (221)) <= 1600) || ((newData.child('x').val() - (-224))*(newData.child('x').val() - (-224)) + (newData.child('z').val() - (151))*(newData.child('z').val() - (151)) <= 1600) || ((newData.child('x').val() - (-132))*(newData.child('x').val() - (-132)) + (newData.child('z').val() - (135))*(newData.child('z').val() - (135)) <= 1600)))))",
         "n": {
           ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 16"
         },
@@ -177,7 +177,7 @@
           ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && !root.child('banned').child($uid).exists()",
           ".validate": "newData.hasChildren(['k','t']) && newData.child('t').val() === now",
           "k": {
-            ".validate": "newData.isString() && newData.val().matches(/^(kill|up|repair|ship|look|check|daily|quest|fleet|title|cos|starter|season|erase|reset|adgold|chest2|noads|buy|pass|adfix|adchest|advent|cap)$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^(kill|up|repair|ship|look|check|daily|quest|fleet|title|cos|starter|season|erase|reset|adgold|chest2|noads|buy|pass|adfix|adchest|advent|cap|isl)$/)"
           },
           "e": {
             ".validate": "newData.isString() && newData.val().matches(/^(sloop|galleon|boss|fireship|treasure|merchant|escort|kraken|shark|seam|elf|map)$/)"
@@ -201,7 +201,7 @@
             ".validate": "newData.isString() && newData.val().matches(/^([0-9a-f]{64})?$/)"
           },
           "op": {
-            ".validate": "newData.isString() && newData.val().matches(/^(create|join|leave|kick)$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^(create|join|leave|kick|buy|size|put|move|roof|tup|vault)$/)"
           },
           "n": {
             ".validate": "newData.isString() && newData.val().length <= 24"
@@ -226,6 +226,21 @@
           },
           "c": {
             ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{11}$/)"
+          },
+          "ix": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= -200 && newData.val() <= 200"
+          },
+          "iz": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= -200 && newData.val() <= 200"
+          },
+          "ir": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= -200 && newData.val() <= 200"
+          },
+          "ii": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= -200 && newData.val() <= 200"
+          },
+          "iv": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= -200 && newData.val() <= 200"
           }
         }
       }

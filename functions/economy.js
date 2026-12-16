@@ -129,6 +129,12 @@
     if (typeof s.title === 'string' && (ACH.some(a => a.id === s.title) || (XTI.some(t => t.id === s.title) && owns(o, s.title)))) o.title = s.title; else delete o.title;
     if (typeof s.cx === 'string' && COS_RE.test(s.cx)) o.cx = s.cx; else delete o.cx;
     if (typeof s.cap === 'string' && CAP_RE.test(s.cap)) o.cap = s.cap; else delete o.cap;
+    // your island: {st: spot, sz: size 0-2, v: vault level, it: placed items}
+    if (s.isl && typeof s.isl === 'object' && Number.isInteger(s.isl.st) && ISL.sites[s.isl.st]) {
+      const sz = Number.isInteger(s.isl.sz) ? Math.max(0, Math.min(2, s.isl.sz)) : 0, R = ISL.r[sz] * 10;
+      const it = (Array.isArray(s.isl.it) ? s.isl.it : []).filter(i => Array.isArray(i) && i.length === 5 && i.every(Number.isInteger) && ISL_T[i[0]] && Math.hypot(i[1], i[2]) <= R && i[3] >= 0 && i[3] < 8 && i[4] >= 0 && i[4] < 8).slice(0, ISL.max);
+      o.isl = { st: s.isl.st, sz, v: Number.isInteger(s.isl.v) ? Math.max(0, Math.min(ISL.vaultMax, s.isl.v)) : 0, it };
+    } else delete o.isl;
     if (s.sg0 === true) o.sg0 = true; else delete o.sg0;
     if (Array.isArray(s.sr)) o.sr = s.sr.filter(x => Number.isInteger(x) && x > 0).slice(-20); else delete o.sr;
     if (o.sr && !o.sr.length) delete o.sr;
@@ -251,6 +257,20 @@ function capDecode(c){if(typeof c!=='string'||!CAP_RE.test(c))return null;const 
 function capEncode(o){const e=(k)=>(Array.isArray(CAP[k])?CAP[k].indexOf(o[k]):o[k]).toString(36);let x=0;(o.extras||[]).forEach(v=>{const i=CAP.extras.indexOf(v);if(i>=0)x|=1<<i;});
   return e('body')+e('skin')+e('hair')+e('hairCol')+e('beard')+e('hat')+e('coat')+e('coatCol')+e('trim')+x.toString(36).padStart(2,'0');}
 function capOk(s,c){const o=capDecode(c);if(!o)return false;for(const k in CAP.need){const it=CAP.need[k][o[k]];if(it&&!owns(s,it))return false;}return true;}
+// Your island (Season 4, kept for good): bought with gold, then built up piece by piece wherever you like. Prices approved
+// by Gary on 16 Dec 2026. Each captain's island is their own (only they see it), at one of the spots below near a harbour.
+const ISL={price:15000,sites:[[32,48],[-37,45],[-46,-25],[33,-40],[226,-150],[134,-111],[146,-203],[-140,221],[-224,151],[-132,135]],
+  r:[9,12,15],sizeP:[0,10000,20000],max:60,near:75,roof:500,roofs:['red','blue','green','slate'],towerUp:5000,towerMax:3,vaultUp:6000,vaultMax:5,vaultCap:5000,
+  cost:{hut:1200,house:1800,house2:2500,tavern:4500,windmill:2500,stall:1200,statue:3500,wall:800,fence:150,path:100,garden:300,palm:200,
+    lighthouse:4000,jetty:1500,tower:3000,shipyard:6000,vault:6000,ilant:0,rune:0,lhouse:0,karm:0,gqueen:0,qcrown:0},
+  one:['lighthouse','shipyard','vault','ilant','rune','lhouse','karm','gqueen','qcrown'],need:{ilant:'ilant',rune:'rune',lhouse:'lhouse',karm:'karm',gqueen:'gqueen',qcrown:'qcrown'},
+  roofed:['hut','house','house2','tavern']};
+const ISL_T=Object.keys(ISL.cost);
+// an island item is [type number, x*10, z*10, turn (0-7, eighths of a circle), extra (roof colour or tower level)]
+function islSite(s){return s&&s.isl&&ISL.sites[s.isl.st]?ISL.sites[s.isl.st]:null;}
+function islHas(s,t){return !!(s&&s.isl&&Array.isArray(s.isl.it)&&s.isl.it.some(i=>ISL_T[i[0]]===t));}
+function vaultCap(s){const v=s&&s.isl?s.isl.v|0:0;return v>0?ISL.vaultCap*Math.pow(2,v-1):0;}
+function islNear(s,p,d){const st=islSite(s);return !!st&&!!p&&typeof p.x==='number'&&Math.hypot(p.x-st[0],p.z-st[1])<(d||ISL.near);}
 /*ENDACHDEF*/
   /*SEASONDEF*/// Seasons last 6 weeks (season 1 began Monday 12 October 2026); each has a theme. Weekends bring an event.
 const SEASON0_WEEK=2963;
@@ -395,6 +415,8 @@ function passReward(n,i,prem){if(n===4){const T4=PASS4.tiers[i];if(!T4)return nu
         return { save: s, ok: true };
       }
       case 'repair': {
+        // free at your own island's shipyard
+        if (islHas(s, 'shipyard') && islNear(s, player, 40)) return { save: s, ok: true };
         if (!docked(player)) return no('not in harbour');
         if (s.gold < REPAIR) return no('not enough gold');
         s.gold -= REPAIR; return { save: s, ok: true };
@@ -403,7 +425,7 @@ function passReward(n,i,prem){if(n===4){const T4=PASS4.tiers[i];if(!T4)return nu
         const S = SHIPS[req.id];
         if (!S) return no('unknown ship');
         // switching to a ship you already own: in harbour, or before setting sail (from the main menu)
-        if (s.ships[req.id]) { if (atSea(player, now)) return no('not in harbour'); useShip(s, req.id); return { save: s, ok: true }; }
+        if (s.ships[req.id]) { if (atSea(player, now) && !(islHas(s, 'jetty') && islNear(s, player, 40))) return no('not in harbour'); useShip(s, req.id); return { save: s, ok: true }; }
         if (!docked(player)) return no('not in harbour');
         if (S.season && seasonAt(now).id !== S.season) return no('only for sale in its season');
         if (rankIdx(s.xp) + 1 < S.rank) return no('rank too low');
@@ -442,6 +464,8 @@ function passReward(n,i,prem){if(n===4){const T4=PASS4.tiers[i];if(!T4)return nu
         s.title = a.id; return { save: s, ok: true };
       }
       // Create your captain: the look is checked (pass clothes must be owned) and kept with the save
+      // your island: buy it, grow it, place and move things, roofs, towers and the vault
+      case 'isl': return islRequest(s, req, player, no);
       case 'cap': {
         if (!capOk(s, req.c)) return no('captain look not allowed');
         s.cap = req.c; return { save: s, ok: true };
@@ -572,7 +596,38 @@ function passReward(n,i,prem){if(n===4){const T4=PASS4.tiers[i];if(!T4)return nu
     questsFor(day).forEach((qi, i) => { const Q = QUESTS[qi]; if (Q.ev === ev && !q.c[i]) q.p[i] = Math.min(Q.n, q.p[i] + amount); });
   }
   // A captain sank: they lose half the gold in their hold.
-  function applyDeath(saveIn) { const s = norm(saveIn); s.gold -= Math.floor(s.gold / 2); s.dn = (s.dn | 0) + 1; return s; }
+  function islRequest(s, req, player, no) {
+    const op = req.op, pay = g => { if (s.gold < g) return false; s.gold -= g; return true; };
+    if (op === 'buy') {
+      if (s.isl) return no('you already have an island');
+      if (!Number.isInteger(req.ii) || !ISL.sites[req.ii]) return no('unknown spot');
+      if (!docked(player)) return no('buy it in a harbour');
+      if (!pay(ISL.price)) return no('not enough gold');
+      s.isl = { st: req.ii, sz: 0, v: 0, it: [] }; return { save: s, ok: true };
+    }
+    if (!s.isl) return no('no island yet');
+    if (!islNear(s, player)) return no('sail to your island first');
+    const I = s.isl, it = I.it, R = ISL.r[I.sz] * 10, inside = (x, z) => Number.isInteger(x) && Number.isInteger(z) && Math.hypot(x, z) <= R;
+    if (op === 'size') { if (I.sz >= 2) return no('already the biggest'); if (!pay(ISL.sizeP[I.sz + 1])) return no('not enough gold'); I.sz++; return { save: s, ok: true }; }
+    if (op === 'put') {
+      const t = ISL_T.indexOf(req.id); if (t < 0) return no('unknown item');
+      if (it.length >= ISL.max) return no('your island is full');
+      if (!inside(req.ix, req.iz) || !Number.isInteger(req.ir) || req.ir < 0 || req.ir > 7) return no('not on the island');
+      if (ISL.one.includes(req.id) && islHas(s, req.id)) return no('only one of these');
+      if (ISL.need[req.id] && !owns(s, ISL.need[req.id])) return no('not yours yet');
+      if (!pay(ISL.cost[req.id])) return no('not enough gold');
+      it.push([t, req.ix, req.iz, req.ir, req.id === 'tower' ? 1 : 0]); if (req.id === 'vault') I.v = 1; return { save: s, ok: true };
+    }
+    const i = req.ii; if (!Number.isInteger(i) || !it[i]) return no('unknown item');
+    const T = ISL_T[it[i][0]];
+    if (op === 'move') { if (!inside(req.ix, req.iz) || !Number.isInteger(req.ir) || req.ir < 0 || req.ir > 7) return no('not on the island'); it[i] = [it[i][0], req.ix, req.iz, req.ir, it[i][4]]; return { save: s, ok: true }; }
+    if (op === 'roof') { if (!ISL.roofed.includes(T)) return no('no roof'); if (!Number.isInteger(req.iv) || req.iv < 0 || req.iv >= ISL.roofs.length || req.iv === it[i][4]) return no('pick another colour'); if (!pay(ISL.roof)) return no('not enough gold'); it[i][4] = req.iv; return { save: s, ok: true }; }
+    if (op === 'tup') { if (T !== 'tower') return no('not a tower'); if (it[i][4] >= ISL.towerMax) return no('fully upgraded'); if (!pay(ISL.towerUp)) return no('not enough gold'); it[i][4]++; return { save: s, ok: true }; }
+    if (op === 'vault') { if (T !== 'vault') return no('not the vault'); if (I.v >= ISL.vaultMax) return no('fully upgraded'); if (!pay(ISL.vaultUp)) return no('not enough gold'); I.v++; it[i][4] = I.v - 1; return { save: s, ok: true }; }
+    return no('unknown island request');
+  }
+  // sunk: half the gold in the hold is lost; gold up to the island vault's size is kept safe
+  function applyDeath(saveIn) { const s = norm(saveIn); s.gold -= Math.floor(Math.max(0, s.gold - vaultCap(s)) / 2); s.dn = (s.dn | 0) + 1; return s; }
   // Won a duel both captains agreed to.
   function applyDuelWin(saveIn, now) { const s = norm(saveIn); s.gold += DUEL.g; s.earned += DUEL.g; addXp(s, DUEL.xp, now); s.ks = { ...(s.ks || {}), duel: ((s.ks && s.ks.duel) | 0) + 1 }; return s; }
   // A captain sank another captain (already confirmed by the hit referee).
@@ -606,6 +661,6 @@ function passReward(n,i,prem){if(n===4){const T4=PASS4.tiers[i];if(!T4)return nu
   const portNear = (x, z) => num(x) && num(z) ? PORTS.findIndex(([px, pz]) => Math.hypot(x - px, z - pz) < PORT_R) : -1;
   // Leaderboard weeks start on Monday 00:00 UTC.
   const weekOf = now => Math.floor((now / 86400000 + 3) / 7);
-  const api = { CAP, capDecode, capEncode, capOk, PASS4, passSteps, COS_RE, XMAS, VOYAGERS, DEEP, QUEEN, WSERP, seamHp, seamLife, SEASON_NO, seasonOver, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
+  const api = { ISL, ISL_T, islSite, islHas, vaultCap, islNear, CAP, capDecode, capEncode, capOk, PASS4, passSteps, COS_RE, XMAS, VOYAGERS, DEEP, QUEEN, WSERP, seamHp, seamLife, SEASON_NO, seasonOver, NEWYEAR, ADVENT, adventDay, ELF, elfSlot, useShip, STORE, PASS, passReward, XTI, owns, NA_LIFETIME, addXp, ADS, seasonAt, eventAt, eventMul, SEASONS, WEEKENDS, DUEL, applyDuelWin, PORT_R, PORT_BONUS, PORT_PTS, portNear, ACH, COS, COS_SLOTS, achDone, achStat, cosOk, KRAKEN, SHARK, sharkRises, SEAM, seamKind, seamPearl, LAUNCH, FLEET, fleetForm, fleetPay, weekOf, processRequest, questsFor, dayOf, QUESTS, DAILY_CHEST, applyDeath, applyPvpKill, fresh, norm, rankIdx, inHarbour, checkPaint, drawRules, checkQuota, applyCheck, removeDrawing, CHECKS, PAINT_RANK, SHIPS, SHIP_ORDER, UPGRADES, KILL, RATE, PVP, RANK_XP, REPAIR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ECONOMY = api;
 })(typeof self !== 'undefined' ? self : this);

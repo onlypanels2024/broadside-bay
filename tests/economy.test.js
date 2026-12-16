@@ -687,3 +687,41 @@ test('Create your captain: looks are checked, a woman captain has no beard, the 
   assert.strictEqual(E.processRequest({ ...E.fresh(), own: ['s4helm', 's4coat'] }, { k: 'cap', c: helm }, null, Date.now()).ok, true);
   assert.strictEqual(E.processRequest(E.fresh(), { k: 'cap', c: 'zzzzzzzzzzz' }, null, Date.now()).ok, false);
 });
+
+test('your island: bought with gold in a harbour, built up near it, roofs, towers, vault keeps gold safe, free repairs, jetty', () => {
+  const T = Date.UTC(2027, 1, 20, 12), port = { ...inPort, t: T - 300 }, site = E.ISL.sites[0];
+  const near = { ...atSea, x: site[0] + 10, z: site[1], t: T - 300 }, far = { ...atSea, x: 200, z: 200, t: T - 300 };
+  const req = (sv, r, p) => E.processRequest(sv, { k: 'isl', ...r }, p, T);
+  let s = { ...E.fresh(), gold: 100000, xp: 9000, own: ['gqueen'] };
+  assert.strictEqual(req(s, { op: 'buy', ii: 0 }, far).ok, false, 'only in a harbour');
+  assert.strictEqual(req({ ...s, gold: 14999 }, { op: 'buy', ii: 0 }, port).ok, false, '15,000 gold');
+  let r = req(s, { op: 'buy', ii: 0 }, port); assert.ok(r.ok); s = r.save; assert.strictEqual(s.gold, 85000);
+  assert.strictEqual(req(s, { op: 'put', id: 'house', ix: 0, iz: 0, ir: 0 }, far).ok, false, 'build at the island');
+  const put = (id, ix, iz) => { const r2 = req(s, { op: 'put', id, ix, iz, ir: 2 }, near); if (r2.ok) s = r2.save; return r2; };
+  let g = s.gold; assert.ok(put('house2', 20, 10).ok); assert.strictEqual(g - s.gold, 2500);
+  assert.strictEqual(put('tavern', 200, 0).ok, false, 'off the island (radius 9 at first)');
+  r = req(s, { op: 'size' }, near); assert.ok(r.ok); assert.strictEqual(s.gold - r.save.gold, 10000); s = r.save;
+  assert.ok(put('tavern', 110, 0).ok, 'fits on the medium island');
+  g = s.gold; assert.ok(put('gqueen', -30, 0).ok); assert.strictEqual(g, s.gold, 'pass pieces are free'); assert.strictEqual(put('gqueen', 30, 30).ok, false, 'only one');
+  assert.strictEqual(put('rune', 0, 30).ok, false, 'not owned');
+  // roof colour 500, tower upgrade 5,000 (up to level 3)
+  g = s.gold; r = req(s, { op: 'roof', ii: 0, iv: 2 }, near); assert.ok(r.ok); s = r.save; assert.strictEqual(g - s.gold, 500);
+  assert.ok(put('tower', 50, -50).ok); const ti = s.isl.it.length - 1;
+  for (let k = 0; k < 2; k++) { r = req(s, { op: 'tup', ii: ti }, near); assert.ok(r.ok); s = r.save; }
+  assert.strictEqual(req(s, { op: 'tup', ii: ti }, near).ok, false, 'level 3 is the top');
+  // move something for free
+  g = s.gold; r = req(s, { op: 'move', ii: 0, ix: -40, iz: -40, ir: 5 }, near); assert.ok(r.ok); s = r.save; assert.strictEqual(s.gold, g);
+  // the vault: 6,000, holds 5,000, each upgrade doubles it
+  assert.ok(put('vault', 0, -60).ok); assert.strictEqual(E.vaultCap(s), 5000);
+  const vi = s.isl.it.findIndex(i => E.ISL_T[i[0]] === 'vault'); r = req(s, { op: 'vault', ii: vi }, near); assert.ok(r.ok); s = r.save; assert.strictEqual(E.vaultCap(s), 10000);
+  const sunk = E.applyDeath({ ...s, gold: 30000 }); assert.strictEqual(sunk.gold, 30000 - 10000, 'only the gold above the vault is halved');
+  assert.strictEqual(E.applyDeath({ ...s, gold: 8000 }).gold, 8000, 'all safe');
+  // free repairs need the shipyard, switching ships needs the jetty
+  assert.strictEqual(E.processRequest({ ...s, gold: 0 }, { k: 'repair' }, near, T).ok, false);
+  assert.ok(put('shipyard', 60, 60).ok); assert.ok(E.processRequest({ ...s, gold: 0 }, { k: 'repair' }, { ...near, x: site[0] + 5 }, T).ok, 'free repair');
+  s.ships.frigate = true;
+  assert.strictEqual(E.processRequest(s, { k: 'ship', id: 'frigate' }, { ...near, x: site[0] + 5 }, T).ok, false);
+  assert.ok(put('jetty', 80, 0).ok); assert.ok(E.processRequest(s, { k: 'ship', id: 'frigate' }, { ...near, x: site[0] + 5 }, T).ok, 'switch ships at your jetty');
+  // kept through the clean-up
+  assert.deepStrictEqual(E.norm(s).isl, s.isl);
+});
