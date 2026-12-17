@@ -123,7 +123,7 @@
     if (s.pc && Number.isInteger(s.pc.n)) o.pc = { n: s.pc.n, f: Number.isInteger(s.pc.f) ? s.pc.f & 1023 : 0, p: Number.isInteger(s.pc.p) ? s.pc.p & 1023 : 0 }; else delete o.pc;
     for (const k of ['af', 'ac']) { if (num(s[k]) && s[k] > 0) o[k] = Math.floor(s[k]); else delete o[k]; }
     if (typeof s.title === 'string' && (ACH.some(a => a.id === s.title) || (XTI.some(t => t.id === s.title) && owns(o, s.title)))) o.title = s.title; else delete o.title;
-    if (typeof s.cx === 'string' && /^[0-9]{4}$/.test(s.cx)) o.cx = s.cx; else delete o.cx;
+    if (typeof s.cx === 'string' && /^[0-9]{4,5}$/.test(s.cx)) o.cx = s.cx; else delete o.cx;
     if (s.sg0 === true) o.sg0 = true; else delete o.sg0;
     if (Array.isArray(s.sr)) o.sr = s.sr.filter(x => Number.isInteger(x) && x > 0).slice(-20); else delete o.sr;
     if (o.sr && !o.sr.length) delete o.sr;
