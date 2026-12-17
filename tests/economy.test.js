@@ -579,3 +579,10 @@ test('Season 3 sea monsters: about once an hour, only in the season, never with 
   r = E.processRequest(s, { k: 'kill', e: 'seam', id: String(pearlSlot) }, seaAt(T + 700000), T + 700000); assert.strictEqual(r.ok, true);
   assert.strictEqual(r.save.gold, 1500 + 1500 + 300, 'pearl bonus');
 });
+
+test('woven sails (Season 3) stay chosen after the next request (the look code used to be cut back to 4 digits)', () => {
+  let s = { ...E.fresh(), own: ['s3sail'] };
+  let r = E.processRequest(s, { k: 'cos', cx: '00001' }, null, Date.now()); assert.strictEqual(r.ok, true);
+  r = E.processRequest(r.save, { k: 'daily' }, null, Date.now());
+  assert.strictEqual(E.norm(r.save).cx, '00001');
+});

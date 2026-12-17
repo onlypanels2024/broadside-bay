@@ -219,7 +219,7 @@
             ".validate": "newData.isString() && newData.val().length <= 64"
           },
           "cx": {
-            ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4,5}$/)"
           }
         }
       }
