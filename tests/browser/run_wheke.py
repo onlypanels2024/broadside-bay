@@ -24,8 +24,7 @@ with sync_playwright() as pw:
 
     def rise_at(t):
         t = (t // SLOT) * SLOT + 20000      # 20 s after a slot starts: it is up
-        # (a kraken already up at the real time of the test run would keep its old look: clear it first)
-        E(f"window.__wxShift={t}-Date.now();if(kraken.g){{scene.remove(kraken.g);scene.remove(kraken.warn);scene.remove(kraken.warn2);kraken.g=null;kraken.wkm=null;kraken.tent=[];kraken.beard=[];}}0"); A.wait_for_timeout(1200)
+        E(f"window.__wxShift={t}-Date.now();0"); A.wait_for_timeout(1200)
         E("P.x=kraken.x+30;P.z=kraken.z;P.v=0;0"); A.wait_for_timeout(2500)
 
     # 1. Season 3 (January 2027): Te Wheke, not the kraken

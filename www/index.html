@@ -5551,11 +5551,14 @@ function buildKraken(){const g=new THREE.Group(),S=1.7;g.scale.setScalar(S);cons
 function krakenNow(){return (typeof serverNowMs==='function'?serverNowMs():Date.now())+(window.__wxShift||0);}
 function krakenTick(dt){
   const sto=MODE==='story'&&story.kraken,now=krakenNow(),slot=sto?-7:Math.floor(now/KR.slot),age=sto?0:now-slot*KR.slot,big=!sto&&krakenBig(slot*KR.slot),alive=sto||(age<(big?360000:KR.life)&&MODE==='open');
-  if(slot!==kraken.slot){if(krakenOff){krakenOff();krakenOff=null;}const qn=!sto&&MODE==='open'&&queenOn(slot*KR.slot),mx=qn?(big?3*KR.big:QUEEN.hp):big?KR.big:KR.hp;Object.assign(kraken,{slot,hp:mx,mine:0,dead:false,rage:false,qn,r:qn?11:7.5});kraken.max=mx;const sp=krakenSpot(slot);kraken.x=sp.x;kraken.z=sp.z;
+  if(slot!==kraken.slot){if(krakenOff){krakenOff();krakenOff=null;}const qn=!sto&&MODE==='open'&&queenOn(slot*KR.slot),wk=!sto&&whekeOn(slot*KR.slot);
+    // a new rise in a new season: the old season's monster goes straight away, so the new one is built with the new look
+    if(kraken.g&&(kraken.wk!==wk||!!kraken.qn!==qn)){scene.remove(kraken.g);scene.remove(kraken.warn);scene.remove(kraken.warn2);kraken.g=null;kraken.wkm=null;kraken.tent=[];kraken.beard=[];queenDrop();}
+    const mx=qn?(big?3*KR.big:QUEEN.hp):big?KR.big:KR.hp;Object.assign(kraken,{slot,hp:mx,mine:0,dead:false,rage:false,qn,swk:wk,r:qn?11:7.5});kraken.max=mx;const sp=krakenSpot(slot);kraken.x=sp.x;kraken.z=sp.z;
     if(MODE==='open')krakenOff=krakenWatch(slot,v=>{if(typeof v==='number'&&v<kraken.hp)kraken.hp=v;});
     if(sto){kraken.x=story.kraken.x;kraken.z=story.kraken.z;kraken.hp=story.kraken.hp;}}
   const show=alive&&!kraken.dead;
-  if(show&&!kraken.g){const k=buildKraken();Object.assign(kraken,{g:k.g,tent:k.tent,beard:k.beard,sprayT:0,warn:k.ring,warn2:k.ring2,foam:k.foam,rise:0,rage:false,warnT:0,wk:whekeOn(),wkm:null});
+  if(show&&!kraken.g){const k=buildKraken();Object.assign(kraken,{g:k.g,tent:k.tent,beard:k.beard,sprayT:0,warn:k.ring,warn2:k.ring2,foam:k.foam,rise:0,rage:false,warnT:0,wk:sto?whekeOn():kraken.swk,wkm:null});
     if(kraken.wk){k.g.children.forEach(c=>{if(c!==k.foam)c.visible=false;});whekeLoad();}
     if(kraken.qn){k.g.children.forEach(c=>c.visible=false);queenAttach();}}
   if(!show&&kraken.g){kraken.rise-=dt*.5;if(kraken.rise<=0||MODE!=='open'){scene.remove(kraken.g);scene.remove(kraken.warn);scene.remove(kraken.warn2);kraken.g=null;kraken.wkm=null;kraken.tent=[];kraken.beard=[];queenDrop();}}
@@ -5612,7 +5615,7 @@ const WHEKE_MODEL='te_wheke.glb';
 let whekeModel=null,whekeLoading=false;
 const WK={uTime:{value:0},uSlam:{value:0},uSlamPhi:{value:0},uC:{value:new THREE.Vector2()},uRb:{value:1},uL:{value:1},uY0:{value:0},uH:{value:1}},WKM=[];
 const krName=()=>kraken.qn?QUEEN.n:kraken.wk?'Te Wheke':'The kraken';
-function whekeOn(){if(window.__wheke!==undefined)return !!window.__wheke;return MODE==='open'&&seasonAt(krakenNow()).id==='voyagers';}
+function whekeOn(t){if(window.__wheke!==undefined)return !!window.__wheke;return MODE==='open'&&seasonAt(t===undefined?krakenNow():t).id==='voyagers';}
 function whekeBend(o){const p=o.geometry.attributes.position;o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox,h=bb.max.y-bb.min.y;
   let cx=0,cz=0,n=0,rb=0,rmax=0;for(let i=0;i<p.count;i++){if(p.getY(i)>bb.min.y+h*.6){cx+=p.getX(i);cz+=p.getZ(i);n++;}}cx/=n||1;cz/=n||1;
   for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i)-cx,p.getZ(i)-cz);if(p.getY(i)>bb.min.y+h*.5)rb=Math.max(rb,r);rmax=Math.max(rmax,r);}
