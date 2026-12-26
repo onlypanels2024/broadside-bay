@@ -47,4 +47,23 @@ function eventRequest(ev) {
   if (!m.uid || !/^[A-Za-z0-9_-]{6,128}$/.test(m.uid) || !ITEMS[m.item]) return null;
   return { uid: m.uid, req: { k: 'buy', id: m.item, tok: s.id } };
 }
-module.exports = { ITEMS, isTestKey, mayBuy, sessionParams, sessionProblem, eventRequest };
+// ---- refunds: a pass that was fully refunded is taken back (rewards already claimed stay)
+// the Stripe payment a full refund belongs to, or null
+function refundedPayment(ev) {
+  const c = ev && ev.type === 'charge.refunded' && ev.data && ev.data.object;
+  const pi = c && c.refunded === true && (typeof c.payment_intent === 'string' ? c.payment_intent : c.payment_intent && c.payment_intent.id);
+  return typeof pi === 'string' && /^pi_[A-Za-z0-9_]{8,80}$/.test(pi) ? pi : null;
+}
+// whose pass, for which season, from the payment page that sold it; null when it wasn't one of ours
+function passSold(s) {
+  const m = s && s.metadata || {}, n = Number(m.season);
+  return m.item === 'pass' && /^[A-Za-z0-9_-]{6,128}$/.test(m.uid || '') && Number.isInteger(n) && n > 0 ? { uid: m.uid, season: n } : null;
+}
+// the save without that season's pass
+function takePass(save, season) {
+  if (!save || !Array.isArray(save.pp)) return save;
+  const o = { ...save, pp: save.pp.filter(n => n !== season) };
+  if (!o.pp.length) delete o.pp;
+  return o;
+}
+module.exports = { refundedPayment, passSold, takePass, ITEMS, isTestKey, mayBuy, sessionParams, sessionProblem, eventRequest };
