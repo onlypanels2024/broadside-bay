@@ -5,12 +5,15 @@
 const GP={on:false,seen:false,b:[],p:[],el:null,id:'',rect:null,box:null,rep:0,dir:'',fire:false,armed:false,hold:false,cx:0,cy:0,stick:false,actT:0,act:null};
 // the island builder and the dive only exist from Season 4 on
 const gpDive=()=>typeof DV!=='undefined'&&DV.on,gpIsl=()=>typeof ISLV!=='undefined'&&ISLV.mode;
+// the words on screen follow the controller in your hands: Xbox and most PC pads say RT / LB / X, PlayStation pads say R2 / L1 / Square
+const gpXbox=p=>!!p&&!/054c|playstation|dualshock|dualsense/i.test(p.id||'');
+const gpSay=t=>t&&GP.xbox?t.replace(/\bR2\b/g,'RT').replace(/\bL1\b/g,'LB').replace(/\bSquare\b/g,'X').replace(/\bCross\b/g,'A'):t;
 const TUT_GP=['Steer and sail with the left stick. Head out of the harbour.','Hold R2 to shoot your front cannon. Sink the target ahead of you!','Ships also have cannons along each side. Press L1 to switch to them.','Turn so the target is beside you, then hold R2 to fire a broadside!',null,'Sail back into the harbour and press Square to dock.','Buy an upgrade with your gold. Pick Sails and press Cross.'];
 const GPB={X:0,O:1,SQ:2,TR:3,L1:4,R1:5,L2:6,R2:7,OPT:9,UP:12,DN:13,LF:14,RT:15};
 const gpCur=document.createElement('div');gpCur.id='gpcur';gpCur.hidden=true;document.body.appendChild(gpCur);
 function gpPad(){let l=[];try{l=navigator.getGamepads?[...navigator.getGamepads()]:[];}catch(e){}l=l.filter(p=>p&&p.connected);return l.find(p=>p.mapping==='standard')||l[0]||null;}
-function gpSet(on){if(GP.on===on)return;GP.on=on;document.body.classList.toggle('gp',on);
-  if(on){$('hint').textContent='Left stick to steer · R2 to fire · L1 switches cannons';if(MODE==='story'&&story.tut&&TUT_GP[story.step])$('objective').textContent=TUT_GP[story.step];}
+function gpSet(on){if(GP.on===on)return;GP.on=on;GP.xbox=on&&gpXbox(gpPad());document.body.classList.toggle('gp',on);document.body.classList.toggle('gpx',GP.xbox);
+  if(on){$('hint').textContent=gpSay('Left stick to steer · R2 to fire · L1 switches cannons');if(MODE==='story'&&story.tut&&TUT_GP[story.step])$('objective').textContent=gpSay(TUT_GP[story.step]);}
   else{gpFocus(null);gpCur.hidden=true;if(joy&&joy.id==='gp')joy=null;if(GP.fire){GP.fire=false;firing=false;}if(gpDive())DV.steer=null;gpAct(null);}}
 addEventListener('pointerdown',e=>{if(e.isTrusted)gpSet(false);},true);
 addEventListener('keydown',e=>{if(e.isTrusted)gpSet(false);},true);

@@ -8,3 +8,5 @@ body.gp #fire::after,body.gp #aim::after,body.gp .gpact::after,body.gp #menubtn:
 body.gp #fire::after{content:"R2"}body.gp #aim::after{content:"L1"}body.gp .gpact::after{content:"\25A2";margin-left:8px}body.gp #menubtn{position:relative}body.gp #menubtn::after{content:"OPTIONS";font-size:9px;position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%)}
 body.gp #qchip::after{content:"\25B3";margin-left:6px}body.gp #chatbtn::after{content:"R1";margin-left:6px}body.gp #dgrab::after{content:"\2715"}body.gp #drise::after{content:"\25B3"}
 body.gp #fire::after,body.gp #aim::after,body.gp #dgrab::after,body.gp #drise::after{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%)}
+/* Xbox and PC pads */
+body.gpx #fire::after{content:"RT"}body.gpx #aim::after{content:"LB"}body.gpx .gpact::after{content:"X"}body.gpx #menubtn::after{content:"MENU"}body.gpx #qchip::after{content:"Y"}body.gpx #chatbtn::after{content:"RB"}body.gpx #dgrab::after{content:"A"}body.gpx #drise::after{content:"Y"}

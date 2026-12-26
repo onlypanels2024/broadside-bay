@@ -10,7 +10,7 @@ def rep(a,b):
 # controller
 rep("/* ================= loop ================= */\n",open('web/gamepad.js').read()+"/* ================= loop ================= */\n")
 rep("  if(state!=='paused')update(dt);render(dt);}\nrequest","  gpTick(dt);if(state!=='paused')update(dt);render(dt);}\nrequest")
-rep("$('objective').textContent=ONPC&&TUT_PC[n]||T.t;","$('objective').textContent=GP.on&&TUT_GP[n]||ONPC&&TUT_PC[n]||T.t;")
+rep("$('objective').textContent=ONPC&&TUT_PC[n]||T.t;","$('objective').textContent=GP.on&&gpSay(TUT_GP[n])||ONPC&&TUT_PC[n]||T.t;")
 rep("  if(joy){stick.hidden=false;","  if(joy&&joy.id!=='gp'){stick.hidden=false;")
 i=s.rindex('</style>',0,s.index('<canvas id="c"'));s=s[:i]+open('web/gamepad.css').read()+'.getapp{display:inline-block}\n'+s[i:]
 # web page details
