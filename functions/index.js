@@ -504,3 +504,10 @@ exports.stripeWebhook = onRequest({ maxInstances: 5 }, async (q, res) => {
   if (w) await admin.database().ref(`requests/${w.uid}`).push({ ...w.req, t: admin.database.ServerValue.TIMESTAMP });
   res.status(200).send('ok');
 });
+
+// ---- fan page: email the Broadside Bay inbox when an adventure waits for approval ----
+const FM = require('./fanmail');
+exports.fanPendingMail = onValueCreated('/fan/pending/{id}', async (event) => {
+  try { await FM.sendFanMail(admin.database(), event.params.id, event.data.val() || {}, logger); }
+  catch (e) { logger.error('fan mail failed', { id: event.params.id, err: String(e && e.message || e) }); }
+});
