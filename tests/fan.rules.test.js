@@ -1,4 +1,4 @@
-// Fan page rules: players send posts for review; only the Broadside Bay account approves them.
+// Fan page rules: anyone sends posts for review; only the Broadside Bay account approves them.
 const test = require('node:test');
 const assert = require('node:assert');
 const targaryen = require('targaryen');
@@ -17,9 +17,14 @@ const send = (db, auth, id, p, now = T0) => db.as(auth).update('/fan', { ['pendi
 test('a Google player can send a post for review', () => {
   assert.strictEqual(send(db0(), g('A'), 'p1', post('A')).allowed, true);
 });
-test('guests and signed-out people cannot post', () => {
-  assert.strictEqual(send(db0(), guest('A'), 'p1', post('A')).allowed, false);
+test('anyone can post without a Google account (hidden guest sign-in); signed-out cannot', () => {
+  assert.strictEqual(send(db0(), guest('A'), 'p1', post('A')).allowed, true);
   assert.strictEqual(db0().as(null).write('/fan/pending/p1', post('A')).allowed, false);
+});
+test('guests still cannot see waiting posts or approve', () => {
+  const db = send(db0(), guest('A'), 'p1', post('A')).newDatabase;
+  assert.strictEqual(db.as(guest('A')).read('/fan/pending').allowed, false);
+  assert.strictEqual(db.as(guest('A')).write('/fan/pending/p1', null).allowed, false);
 });
 test('cannot post as someone else, or without the 10-minute stamp', () => {
   assert.strictEqual(send(db0(), g('A'), 'p1', post('B')).allowed, false);

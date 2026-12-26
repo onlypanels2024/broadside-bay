@@ -20,6 +20,7 @@ window.__sent = []; window.__acts = [];
 window.__FAN_BACKEND = {
   onUser: cb => setTimeout(() => cb(window.__USER || null), 0),
   signIn: () => Promise.resolve(), signOut: () => Promise.resolve(),
+  guest: () => Promise.resolve('anon1'),
   watchApproved: cb => setTimeout(() => cb(window.__APPROVED || []), 0),
   full: id => Promise.resolve(null),
   send: (uid, p) => { window.__sent.push({uid, p}); return Promise.resolve(); },
@@ -64,7 +65,21 @@ with sync_playwright() as p:
     pg.locator('#share').screenshot(path=f'{OUT}/fan_form_sent.png')
     # Facebook in-app browser warning
     pg = page(b, M, ua='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile [FBAN/EMA;FBAV/400]')
+    pg.click('#gsign'); pg.wait_for_timeout(200); assert pg.is_visible('#inapp')
     pg.locator('#share').screenshot(path=f'{OUT}/fan_phone_fbapp.png')
+    # guest (no account): only a name is needed
+    pg = page(b, D)
+    assert pg.is_visible('#form') and pg.is_hidden('#whoIn')
+    pg.set_input_files('#file', [os.path.join(IMG, 's4_queen.jpg')]); pg.wait_for_timeout(1200)
+    pg.fill('#fTitle', 'Met the Queen'); pg.fill('#fStory', 'She sank me twice before I got her.'); pg.check('#fAgree')
+    pg.click('#send'); pg.wait_for_timeout(300)
+    assert 'Please add your captain name' in pg.inner_text('#formMsg')
+    pg.locator('#share').screenshot(path=f'{OUT}/fan_guest_noname.png')
+    pg.fill('#fName', 'xX_SeaDog_Xx'); pg.click('#send'); pg.wait_for_timeout(500)
+    g = pg.evaluate('window.__sent'); assert len(g) == 1 and g[0]['uid'] == 'anon1' and g[0]['p']['n'] == 'xX_SeaDog_Xx', g
+    pg = page(b, D); pg.fill('#fName', 'xX_SeaDog_Xx'); pg.fill('#fTitle', 'Met the Queen'); pg.fill('#fStory', 'She sank me twice before I got her.')
+    pg.set_input_files('#file', [os.path.join(IMG, 's4_queen.jpg')]); pg.wait_for_timeout(1200)
+    pg.locator('#share').screenshot(path=f'{OUT}/fan_guest_form.png')
     # admin
     A = {'uid': 'gary', 'name': 'Broadside Bay', 'email': 'showfee.app@gmail.com', 'verified': True}
     pg = page(b, D, user=A, pending=PENDING); pg.locator('#log').screenshot(path=f'{OUT}/fan_admin.png')

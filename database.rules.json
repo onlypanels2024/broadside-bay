@@ -481,7 +481,7 @@
       "pending": {
         ".read": "auth != null && auth.token.email === 'showfee.app@gmail.com' && auth.token.email_verified === true",
         "$id": {
-          ".write": "(auth != null && auth.token.email === 'showfee.app@gmail.com' && auth.token.email_verified === true && !newData.exists()) || (auth != null && auth.token.firebase.sign_in_provider === 'google.com' && !data.exists() && newData.child('uid').val() === auth.uid && !root.child('banned').child(auth.uid).exists() && !root.child('fan').child('banned').child(auth.uid).exists() && newData.parent().parent().child('last').child(auth.uid).val() === now)",
+          ".write": "(auth != null && auth.token.email === 'showfee.app@gmail.com' && auth.token.email_verified === true && !newData.exists()) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid && !root.child('banned').child(auth.uid).exists() && !root.child('fan').child('banned').child(auth.uid).exists() && newData.parent().parent().child('last').child(auth.uid).val() === now)",
           ".validate": "newData.hasChildren(['uid','n','ti','st','t','th','im']) && newData.child('t').val() === now",
           "uid": {
             ".validate": "newData.isString()"
@@ -516,7 +516,7 @@
       "last": {
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'google.com'",
+          ".write": "auth != null && auth.uid === $uid",
           ".validate": "newData.val() === now && (!data.exists() || now - data.val() >= 600000)"
         }
       },
