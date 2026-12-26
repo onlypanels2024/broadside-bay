@@ -13,6 +13,13 @@ rep("  if(state!=='paused')update(dt);render(dt);}\nrequest","  gpTick(dt);if(st
 rep("$('objective').textContent=ONPC&&TUT_PC[n]||T.t;","$('objective').textContent=GP.on&&gpSay(TUT_GP[n])||ONPC&&TUT_PC[n]||T.t;")
 rep("  if(joy){stick.hidden=false;","  if(joy&&joy.id!=='gp'){stick.hidden=false;")
 i=s.rindex('</style>',0,s.index('<canvas id="c"'));s=s[:i]+open('web/gamepad.css').read()+'.getapp{display:inline-block}\n.getqr{display:none;position:absolute;left:24px;bottom:24px;align-items:center;gap:12px;padding:10px 16px 10px 10px;border:1px solid var(--line);border-radius:14px;background:var(--glass);color:var(--text);text-decoration:none;font-size:14px;text-align:left}.getqr img{border-radius:6px;display:block}.getqr b{display:block;color:var(--brass-hi)}@media(min-width:1000px) and (min-height:600px) and (hover:hover) and (pointer:fine){.getqr{display:flex}}\n'+s[i:]
+# the shop (Season Pass only: there are no ads to remove here)
+SHOP='test'
+rep("(!!capPlug('NativePurchases')||!!window.__fakeShop)","(!!capPlug('NativePurchases')||webShop()||!!window.__fakeShop)")
+rep("const NP=capPlug('NativePurchases');if(!NP){say('The shop is only in the Android app.');return;}","const NP=capPlug('NativePurchases');if(!NP&&webShop()&&id==='pass')return webBuy(id,say);if(!NP){say('The shop is only in the Android app.');return;}")
+rep("  {const life=owns(sv,'lifetime');const d=box('','No ads'","  if(!webShop()){const life=owns(sv,'lifetime');const d=box('','No ads'")
+rep("so your purchase follows you to any phone.'","so your purchase follows you to any phone or computer.'")
+rep("/* ================= game controller (PS4",open('web/shop.js').read().replace('@SHOP@',SHOP)+"/* ================= game controller (PS4")
 # web page details
 D='Pirate ship battles in your browser. Sail a shared open sea, sink rival pirates and battle the kraken. Free to play, with a keyboard, touch or a game controller.'
 rep('<title>Broadside Bay</title>','<title>Play Broadside Bay: Pirate Battles</title>\n<meta name="description" content="%s">\n<link rel="canonical" href="%s">\n<meta property="og:title" content="Play Broadside Bay in your browser">\n<meta property="og:description" content="%s">\n<meta property="og:image" content="https://broadsidebay.web.app/img/share.jpg">\n<meta property="og:url" content="%s">\n<meta property="og:type" content="website">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">\n<link rel="manifest" href="manifest.webmanifest">'%(D,URL,D,URL))
