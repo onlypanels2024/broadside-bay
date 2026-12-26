@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Captains' Log – Broadside Bay fan page</title>
+<meta name="description" content="Adventures shared by Broadside Bay captains: screenshots and stories from the high seas. Share your own.">
+<meta property="og:title" content="Captains' Log – Broadside Bay fan page">
+<meta property="og:description" content="Screenshots and stories from Broadside Bay captains. Share your own adventure.">
+<meta property="og:image" content="https://broadsidebay.web.app/img/share.jpg">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Barlow+Semi+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#06161f;--deep:#0a2330;--panel:#0e2c3b;--line:rgba(241,216,151,.22);--gold:#f1d897;--gold2:#d9a441;--cream:#f6e7c1;--text:#e6eef2;--muted:#9fb6c1;--red:#e0806a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--text);font:18px/1.55 'Barlow Semi Condensed',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--gold)}
+img{display:block;max-width:100%}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:Cinzel,serif;color:var(--cream);margin:0;line-height:1.15}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 24px;border-radius:12px;border:0;cursor:pointer;font:700 17px 'Barlow Semi Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.btn-gold{background:linear-gradient(#f6dc8f,#d9a441);color:#1d1406;box-shadow:0 6px 24px rgba(217,164,65,.3)}
+.btn-line{background:none;border:1.5px solid var(--gold);color:var(--gold)}
+.btn-sm{padding:8px 14px;font-size:14px;border-radius:9px}
+.btn-red{background:none;border:1.5px solid var(--red);color:var(--red)}
+nav{position:fixed;inset:0 0 auto;z-index:20;background:rgba(6,22,31,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--cream);font:800 19px Cinzel,serif;margin-right:auto}
+.brand img{width:36px;height:36px;border-radius:9px}
+nav .links a{color:var(--text);text-decoration:none;font-weight:600;margin-left:22px}
+nav .links a:hover,nav .links a.on{color:var(--gold)}
+nav .btn{padding:9px 16px;font-size:15px}
+@media(max-width:760px){nav .links{display:none}.brand{font-size:17px;white-space:nowrap}nav .btn{padding:8px 12px;font-size:13px;white-space:nowrap}}
+
+/* banner */
+.banner{position:relative;padding:130px 0 70px;background:url(img/s4_sunken.jpg) center 40%/cover;overflow:hidden}
+.banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,22,31,.95),rgba(6,22,31,.8) 50%,rgba(6,22,31,.45)),linear-gradient(0deg,var(--ink),transparent 45%)}
+.banner .wrap{position:relative}
+.eyebrow{font:700 14px 'Barlow Semi Condensed';letter-spacing:.28em;color:var(--gold2);text-transform:uppercase}
+.banner h1{font-size:clamp(40px,6vw,72px);font-weight:800;margin:12px 0 14px;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+.banner p{max-width:600px;font-size:clamp(18px,2vw,22px);color:#dfe9ee;margin:0 0 28px}
+.banner .cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.count{color:var(--muted);font-size:16px}
+
+section{padding:60px 0;scroll-margin-top:64px}
+.bar{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.bar h2{font-size:clamp(26px,3vw,36px)}
+.bar p{margin:6px 0 0;color:var(--muted)}
+
+/* posts */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+.card{background:linear-gradient(180deg,var(--panel),var(--deep));border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;text-align:left;padding:0;color:inherit;font:inherit}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.card .pic{position:relative;aspect-ratio:16/10;background:#071a24;overflow:hidden;flex:none}
+.card .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.card .more{position:absolute;right:10px;bottom:10px;background:rgba(6,22,31,.85);border:1px solid var(--line);color:var(--cream);font-size:14px;padding:3px 10px;border-radius:999px}
+.card .body{padding:18px 20px 20px}
+.card h3{font-size:21px;margin-bottom:6px}
+.card .by{color:var(--gold2);font-size:15px;font-weight:600;margin-bottom:8px}
+.card .ex{color:#c9d7de;font-size:17px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.empty{border:1.5px dashed var(--line);border-radius:18px;padding:50px 24px;text-align:center;color:var(--muted)}
+.empty h3{margin-bottom:10px}
+
+/* share */
+.share{background:linear-gradient(180deg,rgba(14,44,59,.55),rgba(10,35,48,.2));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sharebox{display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:start}
+.sharebox .info ul{padding-left:20px;color:#c9d7de;margin:16px 0 0}
+.sharebox .info li{margin-bottom:8px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+.panel label{display:block;font-weight:700;color:var(--cream);margin:16px 0 6px;font-size:16px;letter-spacing:.03em}
+.panel label:first-child{margin-top:0}
+.panel input[type=text],.panel textarea{width:100%;background:#081f2a;border:1px solid rgba(241,216,151,.3);border-radius:10px;color:var(--text);font:18px 'Barlow Semi Condensed',sans-serif;padding:11px 14px}
+.panel textarea{min-height:150px;resize:vertical}
+.panel input:focus,.panel textarea:focus{outline:2px solid var(--gold2);border-color:transparent}
+.hint{color:var(--muted);font-size:15px;margin-top:4px}
+.drop{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.slot{position:relative;aspect-ratio:16/10;border:1.5px dashed rgba(241,216,151,.35);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px;text-align:center;cursor:pointer;overflow:hidden;background:#081f2a}
+.slot img{width:100%;height:100%;object-fit:cover}
+.slot .x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(6,22,31,.85);color:#fff;font-size:16px;cursor:pointer}
+.panel .agree{font-weight:400;letter-spacing:0;display:flex;gap:10px;align-items:flex-start;margin:18px 0;color:#c9d7de;font-size:16px}
+.agree input{margin-top:5px;width:18px;height:18px;accent-color:var(--gold2)}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:16px}
+.who b{color:var(--cream)}
+.who button{margin-left:auto;background:none;border:0;color:var(--gold);cursor:pointer;font:inherit;text-decoration:underline}
+.msg{border-radius:12px;padding:14px 16px;margin-top:16px;font-size:17px}
+.msg.ok{background:rgba(110,190,130,.14);border:1px solid rgba(110,190,130,.5)}
+.msg.err{background:rgba(224,128,106,.12);border:1px solid rgba(224,128,106,.5)}
+.gbtn{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#1f1f1f;border:0;border-radius:12px;padding:12px 22px;font:600 18px 'Barlow Semi Condensed',sans-serif;cursor:pointer}
+.gbtn svg{width:22px;height:22px}
+@media(max-width:860px){.sharebox{grid-template-columns:1fr;gap:26px}}
+
+/* admin */
+.admin{border:1.5px solid var(--gold2);border-radius:18px;padding:22px;margin-bottom:34px;background:rgba(217,164,65,.06)}
+.admin h2{font-size:24px;margin-bottom:4px}
+.arow{display:grid;grid-template-columns:220px 1fr auto;gap:18px;padding:16px 0;border-top:1px solid var(--line);align-items:start}
+.arow:first-of-type{border-top:0}
+.arow .pics{display:flex;gap:6px;flex-wrap:wrap}
+.arow .pics img{width:105px;height:66px;object-fit:cover;border-radius:6px;cursor:zoom-in}
+.arow .acts{display:flex;flex-direction:column;gap:8px}
+.arow h3{font-size:19px}
+.arow p{margin:4px 0 0;color:#c9d7de;font-size:16px;white-space:pre-wrap}
+@media(max-width:760px){.arow{grid-template-columns:1fr}.arow .acts{flex-direction:row;flex-wrap:wrap}}
+
+/* reader */
+.reader{position:fixed;inset:0;z-index:50;background:rgba(3,12,17,.92);display:none;overflow:auto;padding:30px 16px}
+.reader.on{display:block}
+.reader .box{max-width:900px;margin:0 auto;background:var(--deep);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.reader .main{width:100%;aspect-ratio:16/10;object-fit:contain;background:#000}
+.reader .thumbs{display:flex;gap:8px;padding:10px 14px 0}
+.reader .thumbs img{width:96px;height:60px;object-fit:cover;border-radius:6px;opacity:.55;cursor:pointer;border:2px solid transparent}
+.reader .thumbs img.on{opacity:1;border-color:var(--gold2)}
+.reader .txt{padding:20px 26px 28px}
+.reader .txt h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.reader .txt p{white-space:pre-wrap;margin:14px 0 0;color:#dfe9ee}
+.reader .close{position:fixed;top:16px;right:18px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(6,22,31,.9);color:#fff;font-size:22px;cursor:pointer}
+
+footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--muted);font-size:16px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px 30px;align-items:center;justify-content:space-between}
+footer a{color:var(--muted);text-decoration:none;margin-right:20px}
+footer a:hover{color:var(--gold)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="brand" href="/"><img src="img/icon.png" alt="">Broadside Bay</a>
+  <div class="links"><a href="/play-online.html" style="color:var(--gold)">Play online</a><a href="/#seasons-so-far">Seasons so far</a><a href="/#ships">Ships</a><a href="/fans.html" class="on">Fan page</a><a href="/#news">News</a></div>
+  <a class="btn btn-gold" href="https://play.google.com/store/apps/details?id=com.broadsidebay.game" target="_blank" rel="noopener">Get the game</a>
+</div></nav>
+
+<header class="banner"><div class="wrap">
+  <div class="eyebrow">Fan page</div>
+  <h1>The Captains' Log</h1>
+  <p>Epic battles, lucky treasure, ships you're proud of. Adventures shared by Broadside Bay captains – screenshots and stories straight from the high seas.</p>
+  <div class="cta"><a class="btn btn-gold" href="#share">⚓ Share your adventure</a><span class="count" id="count"></span></div>
+</div></header>
+
+<section id="log"><div class="wrap">
+  <div class="admin" id="admin" hidden>
+    <h2>Waiting for your approval</h2>
+    <div class="hint" id="adminHint">Only you can see this box. Nothing shows on the fan page until you approve it.</div>
+    <div id="pendingList"></div>
+  </div>
+  <div class="bar"><div><h2>Latest adventures</h2><p>Tap an adventure to read the full story.</p></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden><h3>No adventures in the log yet</h3>Be the first captain to share one – it could be you on this page.</div>
+</div></section>
+
+<section class="share" id="share"><div class="wrap sharebox">
+  <div class="info">
+    <div class="eyebrow">Your turn, captain</div>
+    <h2 style="font-size:clamp(28px,3.4vw,40px);margin-top:10px">Share your adventure</h2>
+    <ul>
+      <li>Sign in with Google – the same account you play with.</li>
+      <li>Add up to 3 screenshots from the game and tell the story.</li>
+      <li>Every adventure is checked by the Broadside Bay crew before it appears here, usually within a day or two.</li>
+      <li>Keep it about Broadside Bay. No personal details (phone numbers, addresses, real full names), nothing rude, nobody else's pictures.</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <div id="signedOut">
+      <p style="margin-top:0">Sign in to share your adventure.</p>
+      <button class="gbtn" id="gsign" type="button"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Sign in with Google</button>
+      <div class="msg err" id="inapp" hidden>Google sign-in doesn't work inside the Facebook or Instagram app. Tap ⋯ (top right) and choose <b>Open in browser</b>, then sign in.</div>
+    </div>
+    <form id="form" hidden>
+      <div class="who">Signed in as <b id="whoName"></b><button type="button" id="signout">Sign out</button></div>
+      <label for="fName">Captain name</label>
+      <input type="text" id="fName" maxlength="30" required placeholder="The name players know you by">
+      <label for="fTitle">Title</label>
+      <input type="text" id="fTitle" maxlength="80" required placeholder="e.g. How we sank the Kraken with one ship left">
+      <label for="fStory">Your story</label>
+      <textarea id="fStory" maxlength="1500" required placeholder="What happened? Who was with you? What did you win?"></textarea>
+      <div class="hint"><span id="left">1500</span> characters left</div>
+      <label>Screenshots <span style="font-weight:400;color:var(--muted)">(1 to 3)</span></label>
+      <div class="drop" id="drop"></div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <label class="agree"><input type="checkbox" id="fAgree" required><span>This is my own adventure and my own screenshots. Broadside Bay may show it on this page and share it on the Broadside Bay Facebook and Instagram pages, and may remove it at any time.</span></label>
+      <button class="btn btn-gold" id="send" type="submit">Send for review</button>
+      <div class="msg" id="formMsg" hidden></div>
+    </form>
+  </div>
+</div></section>
+
+<div class="reader" id="reader"><button class="close" id="rClose" aria-label="Close">✕</button>
+  <div class="box"><img class="main" id="rMain" alt=""><div class="thumbs" id="rThumbs"></div>
+  <div class="txt"><h2 id="rTitle"></h2><div id="rBy" style="color:var(--gold2);font-weight:600"></div><p id="rStory"></p></div></div>
+</div>
+
+<footer><div class="wrap">
+  <div>© 2026 Broadside Bay · Made in Malta 🇲🇹</div>
+  <div><a href="https://www.facebook.com/profile.php?id=61595267285855" target="_blank" rel="noopener">Facebook</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of Service</a><a href="delete.html">Delete your data</a><a href="mailto:showfee.app@gmail.com">Contact</a></div>
+</div></footer>
+
+<script src="play/vendor/firebase-app-compat.js"></script>
+<script src="play/vendor/firebase-auth-compat.js"></script>
+<script src="play/vendor/firebase-database-compat.js"></script>
+<script src="play/firebase-config.js"></script>
+<script>
+(function(){
+'use strict';
+const ADMIN_EMAIL = 'showfee.app@gmail.com';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = t => new Date(t).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+
+// ---------- data layer (Firebase; a test harness may supply window.__FAN_BACKEND) ----------
+function firebaseBackend(){
+  const app = firebase.initializeApp(window.BB_FIREBASE_CONFIG, 'fans');
+  const auth = app.auth(), db = app.database();
+  const TS = firebase.database.ServerValue.TIMESTAMP;
+  return {
+    onUser: cb => auth.onAuthStateChanged(u => cb(u && !u.isAnonymous ? {uid:u.uid, name:u.displayName||'', email:u.email||'', verified:!!u.emailVerified} : null)),
+    signIn: () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => {
+      if (e && /popup-blocked|operation-not-supported/.test(e.code||'')) return auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+      throw e; }),
+    signOut: () => auth.signOut(),
+    watchApproved: cb => db.ref('fan/approved').orderByChild('t').limitToLast(200).on('value', s => { const a=[]; s.forEach(c=>{a.push(Object.assign({id:c.key}, c.val()))}); cb(a.reverse()); }),
+    full: id => db.ref('fan/full/'+id).once('value').then(s => s.val()),
+    send: (uid, p) => { const id = db.ref('fan/pending').push().key;
+      return db.ref('fan').update({['pending/'+id]: Object.assign({uid, t:TS}, p), ['last/'+uid]: TS}); },
+    watchPending: cb => db.ref('fan/pending').on('value', s => { const a=[]; s.forEach(c=>{a.push(Object.assign({id:c.key}, c.val()))}); cb(a.sort((x,y)=>x.t-y.t)); }, () => cb(null)),
+    approve: p => db.ref('fan').update({['approved/'+p.id]: {n:p.n, ti:p.ti, st:p.st, t:p.t, th:p.th}, ['full/'+p.id]: p.im, ['pending/'+p.id]: null}),
+    reject: p => db.ref('fan/pending/'+p.id).remove(),
+    ban: p => db.ref('fan').update({['banned/'+p.uid]: true, ['pending/'+p.id]: null}),
+    removeLive: id => db.ref('fan').update({['approved/'+id]: null, ['full/'+id]: null})
+  };
+}
+let B;
+try { B = window.__FAN_BACKEND || firebaseBackend(); }
+catch (e) { console.error(e); $('empty').hidden = false; return; }
+
+// ---------- the log ----------
+let posts = [];
+B.watchApproved(list => {
+  posts = list;
+  $('grid').innerHTML = list.map((p, i) => {
+    const th = p.th ? Object.values(p.th) : [];
+    return `<button class="card" data-i="${i}" type="button"><div class="pic">${th[0] ? `<img src="${th[0]}" alt="" loading="lazy">` : ''}${th.length > 1 ? `<span class="more">${th.length} pictures</span>` : ''}</div>
+      <div class="body"><h3>${esc(p.ti)}</h3><div class="by">Captain ${esc(p.n)} · ${fmtDate(p.t)}</div><p class="ex">${esc(p.st)}</p></div></button>`;
+  }).join('');
+  $('empty').hidden = list.length > 0;
+  $('count').textContent = list.length ? `${list.length} adventure${list.length > 1 ? 's' : ''} in the log` : '';
+});
+$('grid').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openReader(posts[+c.dataset.i]); });
+
+function openReader(p, imgs){
+  $('rTitle').textContent = p.ti; $('rBy').textContent = `Captain ${p.n} · ${fmtDate(p.t)}`; $('rStory').textContent = p.st;
+  const show = list => {
+    list = list ? Object.values(list) : [];
+    $('rMain').src = list[0] || ''; $('rMain').hidden = !list.length;
+    $('rThumbs').innerHTML = list.length > 1 ? list.map((s, i) => `<img src="${s}" class="${i ? '' : 'on'}" alt="">`).join('') : '';
+  };
+  show(imgs || p.th);
+  $('reader').classList.add('on'); document.body.style.overflow = 'hidden';
+  if (!imgs) B.full(p.id).then(f => { if (f && $('rTitle').textContent === p.ti) show(f); }).catch(() => {});
+}
+$('rThumbs').addEventListener('click', e => { if (e.target.tagName !== 'IMG') return; $('rMain').src = e.target.src; [...$('rThumbs').children].forEach(x => x.classList.toggle('on', x === e.target)); });
+const closeReader = () => { $('reader').classList.remove('on'); document.body.style.overflow = ''; };
+$('rClose').onclick = closeReader;
+$('reader').addEventListener('click', e => { if (e.target === $('reader')) closeReader(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReader(); });
+
+// ---------- sign-in ----------
+let user = null, stopPending = null;
+const inApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(navigator.userAgent);
+if (inApp) { $('inapp').hidden = false; }
+$('gsign').onclick = () => B.signIn().catch(e => showMsg('err', 'Sign-in did not finish' + (e && e.code === 'auth/unauthorized-domain' ? ' (this website is not yet allowed to use Google sign-in).' : '. Please try again.'), $('inapp')));
+$('signout').onclick = () => B.signOut();
+B.onUser(u => {
+  user = u;
+  $('signedOut').hidden = !!u; $('form').hidden = !u;
+  if (u) { $('whoName').textContent = u.name || u.email; if (!$('fName').value) $('fName').value = (u.name || '').split(' ')[0].slice(0, 30); }
+  const isAdmin = !!(u && u.email === ADMIN_EMAIL && u.verified);
+  $('admin').hidden = !isAdmin;
+  if (isAdmin && !stopPending) { stopPending = true; B.watchPending(renderPending); }
+});
+
+// ---------- share form ----------
+let shots = []; // {th, im}
+function drawSlots(){
+  let h = '';
+  for (let i = 0; i < 3; i++) h += shots[i] ? `<div class="slot"><img src="${shots[i].th}" alt=""><button type="button" class="x" data-i="${i}" aria-label="Remove">✕</button></div>`
+                                         : `<div class="slot" data-add="1">${i === shots.length ? '＋ Add screenshot' : ''}</div>`;
+  $('drop').innerHTML = h;
+}
+drawSlots();
+$('drop').addEventListener('click', e => {
+  const x = e.target.closest('.x'); if (x) { shots.splice(+x.dataset.i, 1); drawSlots(); return; }
+  if (e.target.closest('[data-add]') && shots.length < 3) $('file').click();
+});
+$('file').onchange = async () => {
+  const files = [...$('file').files].slice(0, 3 - shots.length); $('file').value = '';
+  for (const f of files) {
+    try { shots.push({th: await shrink(f, 640, .72, 58000), im: await shrink(f, 1600, .82, 390000)}); }
+    catch (e) { showMsg('err', 'That file could not be used as a picture. Please pick a screenshot (JPG or PNG).'); }
+  }
+  drawSlots();
+};
+// resize to fit `max` px and re-encode as JPEG until it is under `limit` characters
+function shrink(file, max, q, limit){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, max / Math.max(w, h));
+      const cv = document.createElement('canvas'), cx = cv.getContext('2d');
+      for (let tries = 0; tries < 8; tries++) {
+        cv.width = Math.round(w * s); cv.height = Math.round(h * s);
+        cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+        const d = cv.toDataURL('image/jpeg', q);
+        if (d.length <= limit) return res(d);
+        if (q > .55) q -= .08; else s *= .8;
+      }
+      rej(new Error('too big'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('not an image')); };
+    img.src = url;
+  });
+}
+$('fStory').oninput = () => { $('left').textContent = 1500 - $('fStory').value.length; };
+function showMsg(kind, text, after){
+  const m = $('formMsg'); m.className = 'msg ' + kind; m.textContent = text; m.hidden = false;
+  if (after && !user) { after.hidden = false; after.className = 'msg ' + kind; after.textContent = text; }
+}
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const n = $('fName').value.trim(), ti = $('fTitle').value.trim(), st = $('fStory').value.trim();
+  if (n.length < 1) return showMsg('err', 'Please add your captain name.');
+  if (ti.length < 3) return showMsg('err', 'Please give your adventure a title.');
+  if (st.length < 10) return showMsg('err', 'Please tell the story in a few more words.');
+  if (!shots.length) return showMsg('err', 'Please add at least one screenshot.');
+  if (!$('fAgree').checked) return showMsg('err', 'Please tick the box to confirm it is your own adventure.');
+  const th = {}, im = {}; shots.forEach((s, i) => { th[i] = s.th; im[i] = s.im; });
+  $('send').disabled = true;
+  try {
+    await B.send(user.uid, {n, ti, st, th, im});
+    shots = []; drawSlots(); $('fTitle').value = ''; $('fStory').value = ''; $('fAgree').checked = false; $('left').textContent = 1500;
+    showMsg('ok', 'Thanks, captain! Your adventure has been sent to the Broadside Bay crew. It will appear in the log once it has been checked.');
+  } catch (err) {
+    console.error(err);
+    showMsg('err', 'It could not be sent. You can share one adventure every 10 minutes – please wait a little and try again.');
+  } finally { $('send').disabled = false; }
+};
+
+// ---------- admin (only the Broadside Bay account) ----------
+let pending = [];
+function renderPending(list){
+  if (!list) { $('pendingList').innerHTML = '<p class="hint">Could not load waiting posts.</p>'; return; }
+  pending = list;
+  $('adminHint').textContent = list.length ? `${list.length} adventure${list.length > 1 ? 's' : ''} waiting. Only you can see this box. Nothing shows on the fan page until you approve it.` : 'Nothing waiting. Only you can see this box.';
+  $('pendingList').innerHTML = list.map((p, i) => `<div class="arow"><div class="pics">${Object.values(p.im || {}).map(s => `<img src="${s}" data-p="${i}" alt="">`).join('')}</div>
+    <div><h3>${esc(p.ti)}</h3><div class="by" style="color:var(--gold2);font-weight:600;font-size:15px">Captain ${esc(p.n)} · sent ${fmtDate(p.t)}</div><p>${esc(p.st)}</p></div>
+    <div class="acts"><button class="btn btn-gold btn-sm" data-a="approve" data-i="${i}">Approve</button><button class="btn btn-line btn-sm" data-a="reject" data-i="${i}">Reject</button><button class="btn btn-red btn-sm" data-a="ban" data-i="${i}">Reject + block player</button></div></div>`).join('');
+}
+$('pendingList').addEventListener('click', e => {
+  const im = e.target.closest('img[data-p]'); if (im) { const p = pending[+im.dataset.p]; openReader(p, p.im); return; }
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const p = pending[+b.dataset.i]; b.disabled = true;
+  B[b.dataset.a](p).catch(err => { console.error(err); b.disabled = false; alert('That did not work: ' + (err.message || err)); });
+});
+// Remove button on live posts for the admin
+const obs = new MutationObserver(() => {
+  if ($('admin').hidden) return;
+  document.querySelectorAll('#grid .card .body').forEach(b => {
+    if (b.querySelector('.rm')) return;
+    const c = b.closest('.card'), p = posts[+c.dataset.i];
+    const r = document.createElement('span'); r.className = 'rm btn btn-red btn-sm'; r.textContent = 'Remove from page'; r.style.marginTop = '12px';
+    r.onclick = ev => { ev.stopPropagation(); if (confirm('Remove "' + p.ti + '" from the fan page?')) B.removeLive(p.id); };
+    b.appendChild(r);
+  });
+});
+obs.observe($('grid'), {childList: true}); obs.observe($('admin'), {attributes: true});
+})();
+</script>
+</body>
+</html>

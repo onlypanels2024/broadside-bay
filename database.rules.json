@@ -437,6 +437,95 @@
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "!newData.exists() || (newData.hasChildren(['t']) && newData.child('t').isString() && newData.child('t').val().length <= 400)"
       }
+    },
+    "fan": {
+      "approved": {
+        ".read": true,
+        ".indexOn": [
+          "t"
+        ],
+        "$id": {
+          ".write": "auth != null && auth.token.email === 'showfee.app@gmail.com' && auth.token.email_verified === true",
+          ".validate": "newData.hasChildren(['n','ti','st','t','th']) && newData.child('t').isNumber()",
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+          },
+          "ti": {
+            ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 80"
+          },
+          "st": {
+            ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 1500"
+          },
+          "th": {
+            "$n": {
+              ".validate": "($n === '0' || $n === '1' || $n === '2') && newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 60000"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "full": {
+        "$id": {
+          ".read": true,
+          ".write": "auth != null && auth.token.email === 'showfee.app@gmail.com' && auth.token.email_verified === true",
+          "$n": {
+            ".validate": "($n === '0' || $n === '1' || $n === '2') && newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 400000"
+          }
+        }
+      },
+      "pending": {
+        ".read": "auth != null && auth.token.email === 'showfee.app@gmail.com' && auth.token.email_verified === true",
+        "$id": {
+          ".write": "(auth != null && auth.token.email === 'showfee.app@gmail.com' && auth.token.email_verified === true && !newData.exists()) || (auth != null && auth.token.firebase.sign_in_provider === 'google.com' && !data.exists() && newData.child('uid').val() === auth.uid && !root.child('banned').child(auth.uid).exists() && !root.child('fan').child('banned').child(auth.uid).exists() && newData.parent().parent().child('last').child(auth.uid).val() === now)",
+          ".validate": "newData.hasChildren(['uid','n','ti','st','t','th','im']) && newData.child('t').val() === now",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "im": {
+            "$n": {
+              ".validate": "($n === '0' || $n === '1' || $n === '2') && newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 400000"
+            }
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+          },
+          "ti": {
+            ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 80"
+          },
+          "st": {
+            ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 1500"
+          },
+          "th": {
+            "$n": {
+              ".validate": "($n === '0' || $n === '1' || $n === '2') && newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 60000"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "last": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'google.com'",
+          ".validate": "newData.val() === now && (!data.exists() || now - data.val() >= 600000)"
+        }
+      },
+      "banned": {
+        ".read": "auth != null && auth.token.email === 'showfee.app@gmail.com' && auth.token.email_verified === true",
+        "$uid": {
+          ".write": "auth != null && auth.token.email === 'showfee.app@gmail.com' && auth.token.email_verified === true"
+        }
+      }
     }
   }
 }
