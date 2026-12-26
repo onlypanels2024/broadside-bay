@@ -73,7 +73,7 @@ def main():
                 shown = None
                 for (t0, t1, ti, su, pi, top) in caps:
                     if t0 <= t < t1: shown = (ti, su, pi, top, max(0, min(1, (t - t0) / .35, (t1 - t) / .3)))
-                cap(*shown) if shown else cap(None)
+                cap(*shown) if (shown and not os.environ.get('NOCAP')) else cap(None)   # NOCAP=1: pictures without captions (website)
                 clean()
                 A.screenshot(path=os.path.join(SHOTS, f'recap_prev_{name}.jpg') if PREVIEW else os.path.join(d, f'{i:05d}.jpg'), type='jpeg', quality=92)
                 if not PREVIEW: A.evaluate("__step(33.3333)")
