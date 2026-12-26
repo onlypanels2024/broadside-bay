@@ -1,0 +1,63 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Cz;font-weight:800;src:url(/www/fonts/cinzel-latin-800-normal.woff2)}
+@font-face{font-family:Bl;font-weight:600;src:url(/www/fonts/barlow-semi-condensed-latin-600-normal.woff2)}
+@font-face{font-family:Bl;font-weight:700;src:url(/www/fonts/barlow-semi-condensed-latin-700-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#ecdcb8;position:relative;color:#13262f;font-family:Bl}
+.a{position:absolute}#chart{inset:0}
+.win{border-radius:26px;overflow:hidden;background:#f7f3e9;box-shadow:0 30px 60px rgba(60,38,10,.38),0 0 0 3px #13262f}
+.bar{height:84px;display:flex;align-items:center;gap:14px;padding:0 24px;background:#13262f}
+.dot{width:18px;height:18px;border-radius:50%;background:#f1d897;opacity:.55}
+.url{flex:1;height:54px;margin-left:12px;border-radius:27px;background:#f7f3e9;display:flex;align-items:center;gap:14px;padding:0 24px;font:700 32px Bl;color:#13262f;white-space:nowrap}
+.view{position:relative;overflow:hidden}.view img{position:absolute;left:0;top:0;width:100%;display:block}
+h1{font:800 88px/1.04 Cz;text-align:center;left:60px;right:60px;letter-spacing:-.5px}
+.sub{font:700 46px/1.2 Bl;text-align:center;left:60px;right:60px;color:#8a2a1c}
+#hook{left:0;right:0;top:330px;text-align:center;color:#fff4d6;font:800 128px/1.05 Cz;text-shadow:0 4px 0 #0b2431,0 0 34px rgba(4,24,36,.95),0 0 80px rgba(4,24,36,.8)}
+.tag{font:700 56px Bl;background:#8a2a1c;color:#fff4d6;padding:8px 26px;border-radius:14px}
+#phone{border-radius:56px;background:#13262f;padding:16px;box-shadow:0 30px 60px rgba(60,38,10,.5)}#phone .view{border-radius:42px}
+</style><body>
+<svg id="chart" class="a" viewBox="0 0 1080 1920"></svg>
+<div id="W" class="a win"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url"><svg width="24" height="28" viewBox="0 0 24 28"><path d="M6 12V8a6 6 0 0112 0v4" fill="none" stroke="#13262f" stroke-width="3.4"/><rect x="2" y="12" width="20" height="14" rx="3" fill="#13262f"/></svg><span id="u1">broadsidebay.web.app/play</span></div></div><div class="view" id="V"><img id="I"></div></div>
+<div id="phone" class="a"><div class="view" id="PV"><img id="PI"></div></div>
+<svg id="padS" class="a" width="720" height="470" viewBox="0 0 720 470">
+ <g id="r2"><rect x="500" y="18" width="110" height="74" rx="24" fill="#13262f"/><text x="555" y="58" text-anchor="middle" font-family="Bl" font-weight="700" font-size="30" fill="#f1d897">R2</text></g>
+ <rect x="110" y="18" width="110" height="74" rx="24" fill="#13262f"/><text x="165" y="58" text-anchor="middle" font-family="Bl" font-weight="700" font-size="30" fill="#f1d897">L2</text>
+ <path d="M150 72H570C640 72 668 130 690 240C712 350 708 440 644 446C590 450 560 372 520 336H200C160 372 130 450 76 446C12 440 8 350 30 240C52 130 80 72 150 72Z" fill="#1d3a47" stroke="#13262f" stroke-width="8"/>
+ <g fill="#0f2029"><rect x="140" y="128" width="34" height="98" rx="8"/><rect x="108" y="160" width="98" height="34" rx="8"/></g>
+ <g fill="none" stroke="#f1d897" stroke-width="6"><circle cx="563" cy="130" r="20"/><circle cx="563" cy="224" r="20"/><circle cx="516" cy="177" r="20"/><circle cx="610" cy="177" r="20"/></g>
+ <circle cx="262" cy="262" r="62" fill="#0f2029"/><circle cx="458" cy="262" r="62" fill="#0f2029"/><circle cx="458" cy="262" r="42" fill="#35606f"/>
+ <g id="stk"><circle cx="262" cy="262" r="44" fill="#f1d897"/><circle cx="262" cy="262" r="28" fill="#d9b765"/></g>
+ <rect x="300" y="116" width="120" height="70" rx="14" fill="#0f2029"/></svg>
+<div id="hook" class="a"></div><h1 id="H" class="a"></h1><div id="S" class="a sub"></div>
+<div id="t1" class="a tag">On a PC</div><div id="t2" class="a tag">On a phone</div>
+<div id="E" class="a" style="inset:0"><h1 class="a" style="top:250px;font-size:118px">Broadside Bay</h1><div class="a sub" style="top:400px;font-size:54px;color:#13262f">Online pirate battles in your browser</div>
+ <div class="a" id="go" style="left:60px;right:60px;top:1215px;height:132px;border-radius:66px;background:#13262f;color:#f1d897;display:flex;align-items:center;justify-content:center;font:700 70px Bl;box-shadow:0 16px 34px rgba(60,38,10,.4)"><span id="u2"></span><i id="cur" style="width:5px;height:70px;background:#f1d897;margin-left:6px"></i></div>
+ <h1 class="a" style="top:1388px;font-size:92px;color:#8a2a1c">Play free now</h1><div class="a sub" id="gp" style="top:1500px;color:#13262f;font-size:46px">Also free on Google Play</div></div>
+<script>
+const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)},io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},mix=(a,b,k)=>a+(b-a)*k;
+{let s='<g stroke="#a98a52" stroke-width="2" opacity=".42" fill="none">';for(let i=0;i<32;i++){const a=i/32*Math.PI*2;s+=`<path d="M540 960L${540+1400*Math.cos(a)} ${960+1400*Math.sin(a)}"/>`;}
+ s+='<path d="M-40 260C120 180 180 330 90 420S-60 520 -40 560M1120 1500C960 1440 900 1600 1000 1690S1120 1780 1120 1820M1120 120C1010 160 990 260 1080 330" stroke-width="5"/></g><rect x="22" y="22" width="1036" height="1876" fill="none" stroke="#13262f" stroke-width="5" opacity=".55"/>';$('chart').innerHTML=s;}
+let pad=[];fetch('/f/pad/pad.json').then(r=>r.json()).then(j=>pad=j).catch(()=>{});
+const pic=async(e,s)=>{if(e.dataset.s===s)return;e.dataset.s=s;e.src='/f/'+s+'.jpg';await e.decode();},n4=x=>String(Math.round(x)).padStart(4,'0');
+const box=(e,x,y,w,h)=>{e.style.left=x+'px';e.style.top=y+'px';e.style.width=w+'px';if(h)e.style.height=h+'px';};
+const show=(e,on)=>e.style.display=on?'':'none';
+const T={pull:2.0,k:4.9,p:8.4,c:12.0,e:16.1,end:20.2};
+const LINES=[[2.62,T.k,'It runs in<br>your browser',''],[T.k,T.p,'No download.<br>No install.','Just open the page and sail'],[T.p,T.c,'Grab a controller','PS4, PS5, Xbox or your keyboard'],[T.c,T.e,'PC and phone.<br>Same battle.','']];
+window.seek=async f=>{const t=f/30;let W=$('W'),V=$('V');
+  const L=LINES.find(l=>t>=l[0]&&t<l[1]);show($('H'),!!L);show($('S'),!!L&&!!L[3]);
+  if(L){const k=ease((t-L[0])/.4);$('H').innerHTML=L[2];$('H').style.top=mix(210,190,k)+'px';$('H').style.opacity=k;$('S').innerHTML=L[3];const two=L[2].includes('<br>');$('H').style.top=mix(two?200:230,two?180:210,k)+'px';$('S').style.top=(two?380:325)+'px';$('S').style.opacity=ease((t-L[0]-.18)/.4);}
+  show($('hook'),t<2.3);$('hook').innerHTML='This is<br>a web page';$('hook').style.opacity=1-cl((t-1.9)/.3);
+  show(W,t<T.e||t>=T.e);show($('phone'),t>=T.c&&t<T.e);show($('padS'),t>=T.p&&t<T.c);show($('t1'),t>=T.c&&t<T.e);show($('t2'),t>=T.c&&t<T.e);show($('E'),t>=T.e);W.style.transform='';
+  $('I').style.top='0';$('I').style.width='100%';$('I').style.left='0';
+  if(t<T.k){ // full screen, then pull back to reveal the browser window
+    const k=io((t-T.pull)/.75),w=mix(1372,860,k),h=w*1.4,x=mix(-146,110,k),y=mix(-84,450,k);box(W,x,y,w);V.style.height=h+'px';W.style.borderRadius=26*k+'px';await pic($('I'),'battle/'+n4(cl(t*30,0,164)));
+  }else if(t<T.p){const d=t-T.k;box(W,110,mix(490,470,ease(d/.4)),860);V.style.height='1204px';await pic($('I'),'kraken/'+n4(cl(d*30+10,0,119)));}
+  else if(t<T.c){const d=t-T.p;box(W,110,410,860);V.style.height='950px';const i=cl(Math.round(d*30+6),0,119);await pic($('I'),'pad/'+n4(i));
+    const q=pad[i]||[0,0,false],k=ease((d-.05)/.45);box($('padS'),180,mix(1500,1270,k),720);$('padS').style.opacity=k;$('stk').setAttribute('transform',`translate(${q[0]*24} ${q[1]*24})`);
+    $('r2').querySelector('rect').setAttribute('fill',q[2]?'#c8452b':'#13262f');$('r2').setAttribute('transform',q[2]?'translate(0 9)':'');}
+  else if(t<T.e){const d=t-T.c,i=n4(cl(d*30,0,134)),k=ease(d/.45),k2=ease((d-.15)/.5);box(W,mix(-200,50,k),420,980);V.style.height='627px';await Promise.all([pic($('I'),'cross/pc'+i),pic($('PI'),'cross/ph'+i)]);
+    box($('phone'),mix(1100,656,k2),1050,372);$('PV').style.height=340*760/390+'px';box($('t1'),50,1165,300);$('t1').style.width='auto';box($('t2'),50,1490,300);$('t2').style.width='auto';$('t1').style.opacity=k;$('t2').style.opacity=k2;$('t2').style.left='344px';}
+  else{const d=t-T.e;box(W,60,500,960);V.style.height='560px';$('I').style.top='-330px';await pic($('I'),'battle/'+n4(cl(40+d*30,0,164)));
+    const s='broadsidebay.web.app/play',n=Math.floor(cl((d-.25)/1.1)*s.length);$('u2').textContent=s.slice(0,n);$('cur').style.opacity=n<s.length||Math.floor(d*2)%2?1:0;
+    $('go').style.transform=`scale(${1+.035*Math.sin(cl((d-1.5)/.35)*Math.PI)})`;$('gp').previousElementSibling.style.opacity=ease((d-1.35)/.3);$('gp').style.opacity=ease((d-1.6)/.3);}
+};window.N=Math.round(T.end*30);
+</script>
