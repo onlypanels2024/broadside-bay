@@ -46,6 +46,7 @@ nav .btn{padding:9px 16px;font-size:15px}
 .hero h1{font-size:clamp(46px,7vw,86px);font-weight:800;margin:14px 0 16px;text-shadow:0 4px 30px rgba(0,0,0,.5)}
 .hero p.lead{font-size:clamp(19px,2.2vw,24px);max-width:540px;color:#dfe9ee;margin:0 0 30px}
 .cta{display:flex;flex-wrap:wrap;gap:14px}
+.qrcard{display:none;align-items:center;gap:16px;margin-top:26px;padding:12px 20px 12px 12px;width:fit-content;border:1px solid var(--line);border-radius:16px;background:rgba(14,44,59,.7);color:#dfe9ee;text-decoration:none;font-size:17px;line-height:1.35}.qrcard img{border-radius:8px;display:block}.qrcard span{max-width:230px}.qrcard b{display:block;color:var(--gold)}@media(min-width:861px){.qrcard{display:flex}}
 .badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
 .badge{border:1px solid var(--line);background:rgba(14,44,59,.6);padding:6px 14px;border-radius:999px;font-size:15px;color:var(--muted)}
 .phone{justify-self:center;width:min(300px,78vw);aspect-ratio:9/16;border-radius:38px;padding:10px;background:linear-gradient(145deg,#2a3b44,#0b151b);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08) inset}
@@ -124,6 +125,7 @@ footer a:hover{color:var(--gold)}
         <a class="btn btn-gold" href="https://play.google.com/store/apps/details?id=com.broadsidebay.game" target="_blank" rel="noopener">▶ Get it on Google Play</a>
         <a class="btn btn-line" href="/play/">Play in your browser</a>
       </div>
+      <a class="qrcard" href="https://play.google.com/store/apps/details?id=com.broadsidebay.game" target="_blank" rel="noopener"><img src="img/qr-google-play.svg" width="104" height="104" alt="QR code that opens Broadside Bay on Google Play"><span><b>Get it on your phone or tablet</b>Point your camera at the code to open Google Play.</span></a>
       <div class="badges"><span class="badge">Android</span><span class="badge">Computer &amp; browser</span><span class="badge">Free to play</span><span class="badge">Online multiplayer</span><span class="badge">Out now on Google Play</span><span class="badge">Season 4 from 15 February</span></div>
     </div>
     <div class="phone"><video src="img/trailer.mp4" poster="img/trailer.jpg" autoplay muted loop playsinline controls preload="metadata"></video></div>

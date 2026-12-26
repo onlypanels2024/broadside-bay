@@ -24,7 +24,7 @@ function gpBox(){const o=[...document.querySelectorAll('.overlay')].filter(gpSho
   if(gpDive())return gpShown($('dend'))?$('dend'):null;
   if(gpIsl())return $('islpanel');
   if(gpShown($('chatbox')))return $('chatbox');return null;}
-const gpItems=box=>[...box.querySelectorAll('button,summary,input,select,a[href],[role=button]')].filter(e=>!e.disabled&&gpShown(e));
+const gpItems=box=>[...box.querySelectorAll('button,summary,input,select,a[href]:not(.getqr),[role=button]')].filter(e=>!e.disabled&&gpShown(e));
 function gpFocus(e){if(GP.el&&GP.el!==e)GP.el.classList.remove('gpf');GP.el=e;if(!e)return;GP.id=e.id;e.classList.add('gpf');e.scrollIntoView({block:'nearest',inline:'nearest'});GP.rect=e.getBoundingClientRect();}
 const gpMid=r=>[r.left+r.width/2,r.top+r.height/2];
 // panels are often redrawn after a choice, so find the same button again, or the one nearest to where it was

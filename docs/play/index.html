@@ -430,6 +430,7 @@ body.gp #fire::after,body.gp #aim::after,body.gp #dgrab::after,body.gp #drise::a
 /* Xbox and PC pads */
 body.gpx #fire::after{content:"RT"}body.gpx #aim::after{content:"LB"}body.gpx .gpact::after{content:"X"}body.gpx #menubtn::after{content:"MENU"}body.gpx #qchip::after{content:"Y"}body.gpx #chatbtn::after{content:"RB"}body.gpx #dgrab::after{content:"A"}body.gpx #drise::after{content:"Y"}
 .getapp{display:inline-block}
+.getqr{display:none;position:absolute;left:24px;bottom:24px;align-items:center;gap:12px;padding:10px 16px 10px 10px;border:1px solid var(--line);border-radius:14px;background:var(--glass);color:var(--text);text-decoration:none;font-size:14px;text-align:left}.getqr img{border-radius:6px;display:block}.getqr b{display:block;color:var(--brass-hi)}@media(min-width:1000px) and (min-height:600px) and (hover:hover) and (pointer:fine){.getqr{display:flex}}
 </style>
 </head>
 <body>
@@ -458,6 +459,7 @@ body.gpx #fire::after{content:"RT"}body.gpx #aim::after{content:"LB"}body.gpx .g
 <div id="banner"></div>
 
 <div class="overlay" id="start">
+  <a class="getqr" href="https://play.google.com/store/apps/details?id=com.broadsidebay.game" target="_blank" rel="noopener" tabindex="-1"><img src="qr-google-play.svg" width="112" height="112" alt="QR code that opens Broadside Bay on Google Play"><span><b>On your phone or tablet</b>Scan to get it on Google Play</span></a>
   <div class="card">
     <div class="eyebrow">Caribbean, 1718</div>
     <h1>Broadside Bay</h1>
@@ -4564,7 +4566,7 @@ function gpBox(){const o=[...document.querySelectorAll('.overlay')].filter(gpSho
   if(gpDive())return gpShown($('dend'))?$('dend'):null;
   if(gpIsl())return $('islpanel');
   if(gpShown($('chatbox')))return $('chatbox');return null;}
-const gpItems=box=>[...box.querySelectorAll('button,summary,input,select,a[href],[role=button]')].filter(e=>!e.disabled&&gpShown(e));
+const gpItems=box=>[...box.querySelectorAll('button,summary,input,select,a[href]:not(.getqr),[role=button]')].filter(e=>!e.disabled&&gpShown(e));
 function gpFocus(e){if(GP.el&&GP.el!==e)GP.el.classList.remove('gpf');GP.el=e;if(!e)return;GP.id=e.id;e.classList.add('gpf');e.scrollIntoView({block:'nearest',inline:'nearest'});GP.rect=e.getBoundingClientRect();}
 const gpMid=r=>[r.left+r.width/2,r.top+r.height/2];
 // panels are often redrawn after a choice, so find the same button again, or the one nearest to where it was
