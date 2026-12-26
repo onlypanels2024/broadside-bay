@@ -28,7 +28,7 @@ with sync_playwright() as pw:
   sea('&shop=test');join();E("openMenu()");A.wait_for_timeout(300);assert A.is_visible('#menushop');A.click('#menushop');A.wait_for_timeout(500)
   t=A.text_content('#storebody');assert 'Get the Season Pass' in t and 'No ads for life' not in t and 'a month' not in t;print('PASS shop sells the Season Pass only');A.screenshot(path=D+'web_shop.png')
   buy=lambda:(A.locator('#storebody button',has_text='Get the Season Pass').click(),A.wait_for_timeout(900))
-  mode['v']='closed';buy();print('PASS closed:',A.inner_text('#storemsg'));assert 'not open' in A.inner_text('#storemsg')
+  mode['v']='closed';buy();box=A.locator('#storemsg').bounding_box();assert box['y']+box['height']<=800,box;A.screenshot(path=D+'web_shop_message.png');print('PASS message is on screen');print('PASS closed:',A.inner_text('#storemsg'));assert 'not open' in A.inner_text('#storemsg')
   mode['v']='evil';buy();assert 'evil' not in A.url and 'not been charged' in A.inner_text('#storemsg');print('PASS only ever goes to Stripe')
   mode['v']='ok';buy();A.wait_for_timeout(800);assert A.url.startswith('https://checkout.stripe.com/');assert calls[-1][0]=='Bearer tok' and json.loads(calls[-1][1])=={'data':{'id':'pass'}};print('PASS opens the payment page');assert not K.evaluate("(window.__fakeTree().saves.google_gary||{}).pp")
   sea('&paid=no');print('PASS cancelled:',A.inner_text('#noadsnote'));assert 'not been charged' in A.inner_text('#noadsnote');assert 'paid' not in A.url
