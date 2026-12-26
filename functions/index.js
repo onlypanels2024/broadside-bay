@@ -4,6 +4,8 @@
 // send requests to /requests/<uid>, and the result is written to /saves/<uid>.
 // Deployed automatically by .github/workflows/firebase.yml (project overboard-2104).
 const { onValueCreated } = require('firebase-functions/v2/database');
+const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
+const W = require('./webshop.js');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const logger = require('firebase-functions/logger');
 const admin = require('firebase-admin');
@@ -63,6 +65,16 @@ async function buyCheck(db, uid, id, tok) {
   if (!(typeof tok === 'string' && /^[A-Za-z0-9._-]{20,600}$/.test(tok))) return { pre: 'no purchase found' };
   const h = crypto.createHash('sha256').update(tok).digest('hex').slice(0, 40);
   if ((await db.ref(`ref/buytok/${h}`).get()).val()) return { pre: 'purchase already used' };
+  if (tok.startsWith('cs_')) {   // bought in the browser version, through Stripe
+    try {
+      const why = await stripeProblem(uid, id, tok);
+      if (why) return { pre: why };
+    } catch (e) {
+      logger.error('stripe purchase check failed', { uid, id, err: String(e && e.message || e).slice(0, 300) });
+      return { pre: 'could not reach Stripe' };
+    }
+    return { opts: { bought: { id } }, h };
+  }
   try {
     if (!(await playProductPaid(P.sku, tok))) return { pre: 'purchase not paid (yet)' };
     await db.ref('status/billing').set({ ok: true, at: Date.now() });
@@ -449,6 +461,49 @@ async function eraseCaptain(db, uid) {
     logger.info('captain erased', { uid });
   } catch (e) { logger.error('erase failed', { uid, err: String(e && e.message || e) }); }
 }
+
+// ---- the browser version's shop (webshop.js). Without a Stripe key in the settings it simply says it is closed.
+let stripeClient = null;
+function stripe() {
+  if (!process.env.STRIPE_KEY) return null;
+  if (!stripeClient) { const Stripe = require('stripe'); stripeClient = new Stripe(process.env.STRIPE_KEY); }
+  return stripeClient;
+}
+async function mayUseShop(uid) {
+  if (!W.isTestKey(process.env.STRIPE_KEY)) return !!process.env.STRIPE_KEY;
+  const u = await admin.auth().getUser(uid);
+  return W.mayBuy(process.env.STRIPE_KEY, process.env.STRIPE_TESTERS, u.emailVerified ? u.email : '');
+}
+async function stripeProblem(uid, id, tok) {
+  const c = stripe(); if (!c) return 'the web shop is closed';
+  if (!(await mayUseShop(uid))) return 'test purchases are for testers only';
+  return W.sessionProblem(await c.checkout.sessions.retrieve(tok), uid, id, E.seasonAt(Date.now()).no);
+}
+exports.webCheckout = onCall({ cors: ['https://broadsidebay.web.app'], maxInstances: 5 }, async (r) => {
+  const uid = r.auth && r.auth.uid, id = r.data && r.data.id, db = admin.database();
+  if (!uid || !(await isGoogle(uid))) throw new HttpsError('unauthenticated', 'Sign in with Google to buy.');
+  if (!Object.hasOwn(W.ITEMS, id)) throw new HttpsError('invalid-argument', 'That item is not sold here.');
+  if ((await db.ref(`banned/${uid}`).get()).val()) throw new HttpsError('permission-denied', 'This captain cannot buy.');
+  const c = stripe();
+  if (!c || !(await mayUseShop(uid))) throw new HttpsError('failed-precondition', 'The web shop is not open yet.');
+  const now = Date.now(), n = E.seasonAt(now).no;
+  if (((await db.ref(`saves/${uid}/pp`).get()).val() || []).includes(n)) throw new HttpsError('already-exists', "You already have this season's pass.");
+  // at most one new payment page every 5 seconds per captain
+  const t = await db.ref(`ref/webshop/${uid}`).transaction(v => (v && now - v < 5000 ? undefined : now));
+  if (!t.committed) throw new HttpsError('resource-exhausted', 'One moment, then try again.');
+  try { const s = await c.checkout.sessions.create(W.sessionParams(uid, id, n)); return { url: s.url }; }
+  catch (e) { logger.error('stripe checkout failed', { uid, id, err: String(e && e.message || e).slice(0, 300) }); throw new HttpsError('unavailable', 'Could not open the payment page. You have not been charged.'); }
+});
+exports.stripeWebhook = onRequest({ maxInstances: 5 }, async (q, res) => {
+  const c = stripe();
+  if (!c || !process.env.STRIPE_WEBHOOK_SECRET) { res.status(503).send('closed'); return; }
+  let ev;
+  try { ev = c.webhooks.constructEvent(q.rawBody, q.get('stripe-signature'), process.env.STRIPE_WEBHOOK_SECRET); }
+  catch (e) { res.status(400).send('bad signature'); return; }
+  const w = W.eventRequest(ev);
+  if (w) await admin.database().ref(`requests/${w.uid}`).push({ ...w.req, t: admin.database.ServerValue.TIMESTAMP });
+  res.status(200).send('ok');
+});
 
 // ---- fan page: email the Broadside Bay inbox when an adventure waits for approval ----
 const FM = require('./fanmail');

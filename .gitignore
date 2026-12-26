@@ -5,5 +5,5 @@ android-app/www/
 *.keystore
 *.jks
 functions/node_modules/
-store/
 functions/.env
+store/

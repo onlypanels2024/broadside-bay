@@ -3196,7 +3196,7 @@ function achNotice(){const sv=logSave();if(!sv)return;const done=ACH.filter(a=>a
   achKnown=done;if(localCx&&sv.cx===localCx)localCx=null;if(!$('logov').hidden)renderLog();renderStore();pgSync();}
 $('pgach').onclick=()=>{audio();pgOpen('ach');};$('pglb').onclick=()=>{audio();pgOpen('lb');};
 /* ---- the shop: Founder's Pack, Season Pass and Lifetime No ads (the app: Google Play, checked by the referee) ---- */
-function shopOn(){const u=FB&&FB.user();return econServer()&&!!NET.srv&&!!u&&!!u.google&&(!!capPlug('NativePurchases')||!!window.__fakeShop);}
+function shopOn(){const u=FB&&FB.user();return econServer()&&!!NET.srv&&!!u&&!!u.google&&(!!capPlug('NativePurchases')||webShop()||!!window.__fakeShop);}
 const SHOP_DEF={founder:'€2.99',lifetime:'€9.99',pass:'€3.99'};
 function shopPrice(id){return ADST.prices&&ADST.prices[id]||SHOP_DEF[id];}
 function shopPrices(){const NP=capPlug('NativePurchases');if(!NP)return;const ids=Object.keys(STORE);
@@ -3214,11 +3214,11 @@ async function shopSync(){const sv=NET.srv;if(!sv||!shopOn())return;
   try{const r=await NP.getPurchases({productType:'inapp'});for(const t of (r&&r.purchases)||[]){const k=['founder','lifetime'].find(k=>STORE[k].sku===t.productIdentifier),tok=t.purchaseToken||t.transactionId;
     if(k&&tok&&!shopHas(NET.srv,{id:k})&&!shopPending().some(b=>b.tok===tok)){shopPendingSet(shopPending().concat([{id:k,tok,t:Date.now(),sent:Date.now()}]));FB.request({k:'buy',id:k,tok});}}}catch(e){}}
 async function shopBuy(id,say){const u=FB&&FB.user();
-  if(!u||!u.google){say('Sign in with Google first (Open sea), so your purchase follows you to any phone.');return;}
+  if(!u||!u.google){say('Sign in with Google first (Open sea), so your purchase follows you to any phone or computer.');return;}
   if(id==='founder'&&!shopFounderOpen()){say('The Founder\'s Pack is no longer on sale.');return;}
   if(id==='pass'&&(NET.srv&&(NET.srv.pp||[]).includes(seasonAt(serverNowMs()).no))){say('You already have this season\'s pass.');return;}
   if(window.__fakeShop){const tok='test-'+id+'-'+Date.now()+'-0000000000000';window.__fakeShop.bought=(window.__fakeShop.bought||[]).concat([id]);shopPendingSet(shopPending().concat([{id,tok,t:Date.now(),sent:Date.now()}]));FB.request({k:'buy',id,tok});say('Thank you! It arrives in a moment.');return;}
-  const NP=capPlug('NativePurchases');if(!NP){say('The shop is only in the Android app.');return;}
+  const NP=capPlug('NativePurchases');if(!NP&&webShop()&&id==='pass')return webBuy(id,say);if(!NP){say('The shop is only in the Android app.');return;}
   say('Opening Google Play…');
   try{const t=await NP.purchaseProduct({productIdentifier:STORE[id].sku,productType:'inapp',quantity:1,isConsumable:id==='pass'});
     const tok=t&&(t.purchaseToken||t.transactionId);if(!tok){say('');return;}
@@ -3258,7 +3258,7 @@ function renderStore(){if($('storeov').hidden)return;const sv=logSave()||{},S=se
       tr.appendChild(row);});
     d.appendChild(tr);}
   // No ads
-  {const life=owns(sv,'lifetime');const d=box('','No ads',life?'Yours for life ✓':noAdsOn()?'On ✓':'');
+  if(!webShop()){const life=owns(sv,'lifetime');const d=box('','No ads',life?'Yours for life ✓':noAdsOn()?'On ✓':'');
     const p=document.createElement('p');p.className='note';p.textContent=life?'No ads, ever. Videos for rewards are skipped and you still get the reward.':'No ads between battles, and every video reward without the video.';d.appendChild(p);
     if(!life){btn(d,'No ads for life · '+shopPrice('lifetime'),()=>{audio();shopBuy('lifetime',say);});if(!noAdsOn())btn(d,'Or '+noAdsPrice()+' a month',()=>{audio();noAdsBuy(say);},true);}}}
 function openStore(){if(!shopOn())return;audio();$('menuov').hidden=true;$('storemsg').textContent='';$('storeov').hidden=false;renderStore();}
@@ -4542,6 +4542,29 @@ function drawMap(){
   g.save();g.translate(R2,R2);g.rotate(P.a);g.fillStyle='#ffffff';g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=1;g.beginPath();g.moveTo(7,0);g.lineTo(-4.5,4);g.lineTo(-2,0);g.lineTo(-4.5,-4);g.closePath();g.fill();g.stroke();g.restore();
   g.fillStyle='rgba(241,216,151,.9)';g.font='700 9px sans-serif';g.textAlign='center';g.fillText('N',R2,10);
 }
+
+/* ================= the browser version's shop: Season Pass through Stripe's payment page =================
+   WEB_SHOP: 'off', 'test' (only shows after opening /play/?shop=test; the server lets only the testers pay) or 'live' */
+const WEB_SHOP='test';
+{try{const q=new URLSearchParams(location.search);if(q.get('shop')==='test')localStorage.setItem('bb-webshop','1');}catch(e){}}
+function webShop(){if(WEB_SHOP==='live')return true;try{return WEB_SHOP==='test'&&localStorage.getItem('bb-webshop')==='1';}catch(e){return false;}}
+let webBuying=false;
+async function webBuy(id,say){if(webBuying)return;webBuying=true;say('Opening the payment page…');
+  try{const t=await firebase.auth().currentUser.getIdToken();
+    const r=await fetch('https://europe-west1-overboard-2104.cloudfunctions.net/webCheckout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({data:{id}})}),j=await r.json();
+    const u=j&&j.result&&j.result.url;if(!u||!/^https:\/\/checkout\.stripe\.com\//.test(u))throw new Error(j&&j.error&&j.error.message||'The payment page did not open. You have not been charged.');
+    webGo(u);}
+  catch(e){say(e&&e.message&&!/fetch|JSON|token/i.test(e.message)?e.message:'The payment page did not open. You have not been charged.');}
+  finally{webBuying=false;}}
+function webGo(u){location.href=u;}
+// back from the payment page: keep the receipt number; the referee checks it with Stripe once you are at sea
+(()=>{let p=null;try{p=new URLSearchParams(location.search).get('paid');}catch(e){}if(!p)return;
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  const n=$('noadsnote');
+  if(/^cs_[A-Za-z0-9_]{17,250}$/.test(p)){if(!shopPending().some(b=>b.tok===p))shopPendingSet(shopPending().concat([{id:'pass',tok:p,t:Date.now(),sent:0}]));n.textContent='Payment received, thank you! Tap Open sea and your Season Pass arrives in a moment.';n.hidden=false;}
+  else if(p==='no'){n.textContent='Payment cancelled. You have not been charged.';n.hidden=false;}})();
+// a paid pass waiting for the referee is handed over as soon as you are at sea (sent again at most once a minute)
+setInterval(()=>{if(webShop()&&shopPending().length)shopSync();},3000);
 
 /* ================= game controller (PS4 / PS5 / Xbox pad) =================
    Does nothing until a pad button is pressed. Touch and keyboard switch it off again.
