@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play Broadside Bay online, free in your browser</title>
+<meta name="description" content="Play Broadside Bay online for free in your web browser. No download. Pirate ship battles on a shared sea with players on computers, phones and tablets.">
+<meta property="og:title" content="Play Broadside Bay online">
+<meta property="og:description" content="Play Broadside Bay online for free in your web browser. No download. Pirate ship battles on a shared sea with players on computers, phones and tablets.">
+<meta property="og:image" content="https://broadsidebay.web.app/img/play_pc.jpg">
+<meta property="og:url" content="https://broadsidebay.web.app/play-online.html">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#06161f">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Barlow+Semi+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#06161f;--deep:#0a2330;--panel:#0e2c3b;--line:rgba(241,216,151,.22);--gold:#f1d897;--gold2:#d9a441;--cream:#f6e7c1;--text:#e6eef2;--muted:#9fb6c1}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--text);font:18px/1.55 'Barlow Semi Condensed',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--gold)}
+img,video{display:block;max-width:100%}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:Cinzel,serif;color:var(--cream);margin:0;line-height:1.1}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:12px;font:700 18px 'Barlow Semi Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-gold{background:linear-gradient(#f6dc8f,#d9a441);color:#1d1406;box-shadow:0 6px 24px rgba(217,164,65,.35)}
+.btn-line{border:1.5px solid var(--gold);color:var(--gold)}
+
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:20;background:rgba(6,22,31,.78);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--cream);font:800 19px Cinzel,serif;margin-right:auto}
+.brand img{width:36px;height:36px;border-radius:9px}
+nav .links a{color:var(--text);text-decoration:none;font-weight:600;margin-left:22px}
+nav .links a:hover{color:var(--gold)}
+nav .btn{padding:9px 16px;font-size:15px}
+@media(max-width:760px){nav .links{display:none}.brand{white-space:nowrap;font-size:17px}nav .btn{padding:8px 12px;font-size:13px;white-space:nowrap}.eyebrow{letter-spacing:.18em}}
+
+/* hero */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:110px 0 70px;background:url(img/hero.jpg) center/cover;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,22,31,.96) 0%,rgba(6,22,31,.82) 42%,rgba(6,22,31,.25) 75%,rgba(6,22,31,.1)),linear-gradient(0deg,var(--ink),transparent 30%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.eyebrow{font:700 14px 'Barlow Semi Condensed';letter-spacing:.28em;color:var(--gold2);text-transform:uppercase}
+.hero h1{font-size:clamp(46px,7vw,86px);font-weight:800;margin:14px 0 16px;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+.hero p.lead{font-size:clamp(19px,2.2vw,24px);max-width:540px;color:#dfe9ee;margin:0 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:14px}
+.qrcard{display:none;align-items:center;gap:16px;margin-top:26px;padding:12px 20px 12px 12px;width:fit-content;border:1px solid var(--line);border-radius:16px;background:rgba(14,44,59,.7);color:#dfe9ee;text-decoration:none;font-size:17px;line-height:1.35}.qrcard img{border-radius:8px;display:block}.qrcard span{max-width:230px}.qrcard b{display:block;color:var(--gold)}@media(min-width:861px){.qrcard{display:flex}}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.badge{border:1px solid var(--line);background:rgba(14,44,59,.6);padding:6px 14px;border-radius:999px;font-size:15px;color:var(--muted)}
+.phone{justify-self:center;width:min(300px,78vw);aspect-ratio:9/16;border-radius:38px;padding:10px;background:linear-gradient(145deg,#2a3b44,#0b151b);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08) inset}
+.phone video{width:100%;height:100%;object-fit:cover;border-radius:30px;background:#000}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;text-align:left}.hero:before{background:linear-gradient(0deg,var(--ink) 5%,rgba(6,22,31,.85) 55%,rgba(6,22,31,.6))}.phone{margin-top:10px}}
+
+/* sections */
+section{padding:90px 0}
+.head{text-align:center;max-width:680px;margin:0 auto 50px}
+.trailer{max-width:1040px;margin:0 auto;border-radius:22px;padding:8px;background:linear-gradient(145deg,#2a3b44,#0b151b);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px var(--line)}
+.trailer video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#000}
+.trailer-cta{text-align:center;margin-top:30px}
+.head h2{font-size:clamp(32px,4.5vw,48px);margin:10px 0 14px}
+.head p{color:var(--muted);margin:0}
+
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{background:linear-gradient(180deg,var(--panel),var(--deep));border:1px solid var(--line);border-radius:18px;padding:26px}
+.card .ic{font-size:30px;line-height:1;margin-bottom:14px}
+.card h3{font-size:20px;margin-bottom:8px}
+.card p{margin:0;color:#c4d4db;font-size:17px}
+
+.shots{background:linear-gradient(180deg,var(--ink),#082331 50%,var(--ink))}
+.strip{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 20px 24px;margin:0 -20px;scrollbar-width:thin;scrollbar-color:var(--gold2) transparent}
+.strip figure{flex:0 0 min(260px,70vw);margin:0;scroll-snap-align:center}
+.strip img{border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.5);border:1px solid var(--line)}
+.strip figcaption{text-align:center;margin-top:12px;color:var(--muted);font-size:16px}
+
+.ships{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:34px}
+.ships span{font:600 15px Cinzel,serif;color:var(--cream);padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:rgba(14,44,59,.5)}
+.ships span b{color:var(--gold2);font:700 13px 'Barlow Semi Condensed';margin-right:6px}
+
+.join{position:relative;border:1px solid var(--line);border-radius:26px;padding:clamp(28px,5vw,60px);background:radial-gradient(circle at 85% 0%,rgba(217,164,65,.18),transparent 55%),linear-gradient(160deg,#0f3344,#071b25);overflow:hidden}
+.join h2{font-size:clamp(30px,4vw,44px);margin:10px 0 12px}
+.join>p{color:#c4d4db;max-width:640px;margin:0 0 30px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:26px}
+.step{background:rgba(6,22,31,.55);border:1px solid var(--line);border-radius:16px;padding:22px}
+.step .n{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--gold2);color:#1d1406;font:800 18px Cinzel,serif;margin-bottom:12px}
+.step h3{font-size:19px;margin-bottom:6px}
+.step p{margin:0 0 14px;color:#c4d4db;font-size:16px}
+.step .btn{padding:10px 18px;font-size:15px}
+.note{font-size:15px;color:var(--muted);margin:0}
+
+.free{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:10px}
+.free .card{text-align:center}
+
+
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.newsitem{background:linear-gradient(180deg,var(--panel),var(--deep));border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.newsitem img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.newsitem .nb{padding:18px 20px 22px;min-width:0}
+.newsitem time{color:var(--gold2);font:700 14px 'Barlow Semi Condensed';letter-spacing:.14em;text-transform:uppercase}
+.newsitem h3{font-size:22px;margin:6px 0 8px}
+.newsitem p{margin:0;color:#c4d4db;font-size:16px;white-space:pre-line;overflow-wrap:anywhere}
+.newsitem details summary{cursor:pointer;color:var(--gold);font-weight:600;margin-top:8px}
+footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--muted);font-size:16px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px 30px;align-items:center;justify-content:space-between}
+footer a{color:var(--muted);text-decoration:none;margin-right:20px}
+footer a:hover{color:var(--gold)}
+/* play online page */
+.po{position:relative;padding:120px 0 70px;background:radial-gradient(900px 500px at 78% 20%,rgba(29,96,122,.55),transparent 70%),var(--ink)}
+.po .wrap{display:grid;grid-template-columns:.95fr 1.25fr;gap:48px;align-items:center}
+.po h1{font-size:clamp(42px,5.4vw,70px);font-weight:800;margin:0 0 16px}
+.po p.lead{font-size:clamp(19px,2vw,23px);color:#dfe9ee;margin:0 0 28px;max-width:500px}
+.po .small{color:var(--muted);font-size:16px;margin:16px 0 0}
+.screens{position:relative;padding:0 0 34px}
+.monitor{display:block;border-radius:16px;padding:9px;background:linear-gradient(145deg,#2a3b44,#0b151b);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px var(--line)}
+.monitor img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:9px}
+.handset{position:absolute;right:-14px;bottom:0;width:21%;border-radius:16px;padding:5px;background:linear-gradient(145deg,#2a3b44,#0b151b);box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 0 1px var(--line)}
+.handset img{width:100%;height:auto;aspect-ratio:1/2;object-fit:cover;border-radius:12px}
+.ctl{width:100%;border-collapse:collapse;background:linear-gradient(180deg,var(--panel),var(--deep));border:1px solid var(--line);border-radius:18px;overflow:hidden;font-size:18px}
+.ctl th,.ctl td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.ctl tr:last-child th,.ctl tr:last-child td{border-bottom:0}
+.ctl thead th{font:700 16px 'Barlow Semi Condensed',sans-serif;color:var(--gold)}
+.ctl tbody th{font:600 18px/1.55 'Barlow Semi Condensed',sans-serif;color:var(--cream)}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.two h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:16px}
+.two p{margin:0 0 14px;color:#c4d4db}
+.two .qrcard{display:flex}
+@media(max-width:860px){.po .wrap,.two{grid-template-columns:minmax(0,1fr);gap:36px}.handset{right:0}.ctl th,.ctl td{padding:11px 12px}.ctl{font-size:16px;min-width:520px}.ctl tbody th{font-size:16px}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="brand" href="/"><img src="img/icon.png" alt="">Broadside Bay</a>
+  <div class="links"><a href="/">Home</a><a href="#controls">Controls</a><a href="#together">Play together</a><a href="/#seasons">Seasons</a><a href="/#news">News</a></div>
+  <a class="btn btn-gold" href="/play/">Play now</a>
+</div></nav>
+
+<header class="po"><div class="wrap">
+  <div>
+    <h1>Play online, free</h1>
+    <p class="lead">Take the helm in your web browser. No download and no sign-up: pick a captain name and sail.</p>
+    <div class="cta"><a class="btn btn-gold" href="/play/">Play now</a><a class="btn btn-line" href="https://play.google.com/store/apps/details?id=com.broadsidebay.game" target="_blank" rel="noopener">Get the Android app</a></div>
+    <p class="small">Works on computers, tablets and phones. On a computer, press F for full screen.</p>
+  </div>
+  <a class="screens" href="/play/" aria-label="Play Broadside Bay now"><span class="monitor"><img src="img/play_pc.jpg" width="1600" height="900" alt="A frigate firing a full broadside at pirate ships, played on a computer"></span><span class="handset"><img src="img/play_phone.jpg" width="430" height="860" alt="The same game played on a phone"></span></a>
+</div></header>
+
+<section id="controls" style="background:var(--deep)"><div class="wrap">
+  <div class="head"><h2>Play it your way</h2><p>Use the keyboard, plug in a controller, or play by touch. The buttons on screen change to match your controller.</p></div>
+  <div class="scroll"><table class="ctl">
+    <thead><tr><td></td><th scope="col">Keyboard</th><th scope="col">PS4 or PS5</th><th scope="col">Xbox</th><th scope="col">Touch</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Steer and sail</th><td>W A S D or arrows</td><td>Left stick</td><td>Left stick</td><td>Drag on the left side</td></tr>
+      <tr><th scope="row">Fire</th><td>Space</td><td>R2 or Cross</td><td>RT or A</td><td>Hold Fire</td></tr>
+      <tr><th scope="row">Switch cannons</th><td>E</td><td>L1</td><td>LB</td><td>Tap Front or Sides</td></tr>
+      <tr><th scope="row">Dock or dig</th><td>Click the button</td><td>Square</td><td>X</td><td>Tap the button</td></tr>
+      <tr><th scope="row">Menu</th><td>Esc</td><td>Options</td><td>Menu</td><td>Tap Menu</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="together"><div class="wrap two">
+  <div>
+    <h2>One sea for everyone</h2>
+    <p>Captains in the browser and in the Android app sail the same open sea. You can fight each other or join the same fleet, whatever you play on.</p>
+    <p>Sign in with Google and your gold, ships and rank go with you, from your computer to your phone and back.</p>
+    <p>Playing as a guest is quicker, but guest progress on the open sea isn't saved.</p>
+    <div class="cta" style="margin-top:24px"><a class="btn btn-gold" href="/play/">Play now</a></div>
+  </div>
+  <div>
+    <h2>Take it with you</h2>
+    <p>The Android app is free too, and it can alert you when a friend challenges you.</p>
+    <a class="qrcard" href="https://play.google.com/store/apps/details?id=com.broadsidebay.game" target="_blank" rel="noopener"><img src="img/qr-google-play.svg" width="120" height="120" alt="QR code that opens Broadside Bay on Google Play"><span><b>Get it on your phone or tablet</b>Point your camera at the code, or tap here.</span></a>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div>© 2026 Broadside Bay · Made in Malta 🇲🇹</div>
+  <div><a href="https://www.facebook.com/profile.php?id=61595267285855" target="_blank" rel="noopener">Facebook</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of Service</a><a href="delete.html">Delete your data</a><a href="mailto:showfee.app@gmail.com">Contact</a></div>
+</div></footer>
+
+</body>
+</html>
