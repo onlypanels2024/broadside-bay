@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 U='http://127.0.0.1:8766/tests/browser/app-test.html';D='tests/browser/';SID='cs_test_'+'a1B2c3D4'*7
 with sync_playwright() as pw:
   b=pw.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']);c=b.new_context(viewport={'width':1280,'height':800})
-  K=c.new_page();K.goto(U+'?who=keeper');K.wait_for_timeout(1200);K.evaluate('window.requestAnimationFrame=()=>0')   # keeps the stand-in database alive while the other page is on Stripe
+  K=c.new_page();K.goto(U+'?who=keeper&referee=1');K.wait_for_timeout(1200);K.evaluate('window.requestAnimationFrame=()=>0')   # the referee, and keeps the stand-in database alive while the other page is on Stripe
   A=c.new_page();A.set_default_timeout(90000);errs=[];A.on('pageerror',lambda e:errs.append(str(e)));mode={'v':'ok'};calls=[]
   def fn(r):
     if r.request.method=='OPTIONS':return r.fulfill(status=204,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*'})
@@ -15,7 +15,7 @@ with sync_playwright() as pw:
   c.route('**/webCheckout',fn);c.route('https://checkout.stripe.com/**',lambda r:r.fulfill(content_type='text/html',body='<h1>Stripe payment page (stand-in)</h1>'))
   E=lambda s:A.evaluate(f"__t.ev({json.dumps(s)})")
   def sea(q):
-    A.goto(U+'?who=gary&referee=1'+q);A.wait_for_timeout(1500)
+    A.goto(U+'?who=gary'+q);A.wait_for_timeout(1500)
     A.evaluate("firebase.auth=Object.assign(()=>({currentUser:{getIdToken:async()=>'tok'}}),firebase.auth)")
   def join():
     A.click('#goOpen');A.wait_for_selector('#joingoogle:visible,#joingo:visible')
