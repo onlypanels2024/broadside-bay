@@ -1,0 +1,10 @@
+/* ---- game controller: focus ring and button badges, only while a pad is in use ---- */
+body.gp .gpf{outline:3px solid #ffe9a8!important;outline-offset:3px;box-shadow:0 0 0 7px rgba(7,26,36,.75),0 0 22px 6px rgba(255,214,120,.55)!important}
+#gpcur{position:fixed;z-index:60;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #ffe9a8;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.6),inset 0 0 0 2px rgba(0,0,0,.4);pointer-events:none}
+body.gp #fire::after,body.gp #aim::after,body.gp .gpact::after,body.gp #menubtn::after,body.gp #qchip::after,body.gp #chatbtn::after,body.gp #dgrab::after,body.gp #drise::after{
+  display:inline-block;font:700 12px/18px var(--body);letter-spacing:.04em;padding:0 6px;min-width:10px;border-radius:10px;background:#101c24;color:#ffe9a8;border:1px solid #ffe9a8;text-align:center;text-transform:none;text-shadow:none}
+/* bigger for a TV across the room */
+@media (min-width:1600px) and (min-height:900px){body.gp .top,body.gp .overlay .card,body.gp #fire,body.gp #aim,body.gp #dock,body.gp #dig,body.gp .hint,body.gp #banner,body.gp .viewctl,body.gp .chatbox{zoom:1.6}body.gp #map{zoom:1.55}}
+body.gp #fire::after{content:"R2"}body.gp #aim::after{content:"L1"}body.gp .gpact::after{content:"\25A2";margin-left:8px}body.gp #menubtn{position:relative}body.gp #menubtn::after{content:"OPTIONS";font-size:9px;position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%)}
+body.gp #qchip::after{content:"\25B3";margin-left:6px}body.gp #chatbtn::after{content:"R1";margin-left:6px}body.gp #dgrab::after{content:"\2715"}body.gp #drise::after{content:"\25B3"}
+body.gp #fire::after,body.gp #aim::after,body.gp #dgrab::after,body.gp #drise::after{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%)}

@@ -1,0 +1,28 @@
+# Builds the browser version: www/ (exactly what the Android app uses) + controller support + web page details -> docs/play/
+# The Android app's own files are not touched. Run from the repo root after build_app.py:  python3 web/build_web.py
+import os,shutil,json
+from PIL import Image
+PLAY='https://play.google.com/store/apps/details?id=com.broadsidebay.game';URL='https://broadsidebay.web.app/play/'
+s=open('www/index.html').read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a[:90]);s=s.replace(a,b)
+# controller
+rep("/* ================= loop ================= */\n",open('web/gamepad.js').read()+"/* ================= loop ================= */\n")
+rep("  if(state!=='paused')update(dt);render(dt);}\nrequest","  gpTick(dt);if(state!=='paused')update(dt);render(dt);}\nrequest")
+rep("$('objective').textContent=ONPC&&TUT_PC[n]||T.t;","$('objective').textContent=GP.on&&TUT_GP[n]||ONPC&&TUT_PC[n]||T.t;")
+rep("  if(joy){stick.hidden=false;","  if(joy&&joy.id!=='gp'){stick.hidden=false;")
+i=s.rindex('</style>',0,s.index('<canvas id="c"'));s=s[:i]+open('web/gamepad.css').read()+'.getapp{display:inline-block}\n'+s[i:]
+# web page details
+D='Pirate ship battles in your browser. Sail a shared open sea, sink rival pirates and battle the kraken. Free to play, with a keyboard, touch or a game controller.'
+rep('<title>Broadside Bay</title>','<title>Play Broadside Bay: Pirate Battles</title>\n<meta name="description" content="%s">\n<link rel="canonical" href="%s">\n<meta property="og:title" content="Play Broadside Bay in your browser">\n<meta property="og:description" content="%s">\n<meta property="og:image" content="https://broadsidebay.web.app/img/share.jpg">\n<meta property="og:url" content="%s">\n<meta property="og:type" content="website">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">\n<link rel="manifest" href="manifest.webmanifest">'%(D,URL,D,URL))
+rep('on any phone.','on any phone or computer.')
+i=s.index('id="noadsnote" hidden></div>')+len('id="noadsnote" hidden></div>')
+s=s[:i]+'\n      <a class="linkbtn getapp" id="getapp" href="%s" target="_blank" rel="noopener">Also on Android: get it on Google Play</a>'%PLAY+s[i:]
+O='docs/play';shutil.rmtree(O,ignore_errors=True);shutil.copytree('www',O)
+open(O+'/index.html','w').write(s)
+ic=Image.open('android-app/assets/icon-only.png').convert('RGB')
+for n in (192,512):ic.resize((n,n),Image.LANCZOS).save(f'{O}/icon-{n}.png')
+json.dump({'name':'Broadside Bay','short_name':'Broadside Bay','description':D,'start_url':'/play/','scope':'/play/','display':'fullscreen','background_color':'#071a24','theme_color':'#071a24',
+ 'icons':[{'src':f'icon-{n}.png','sizes':f'{n}x{n}','type':'image/png'} for n in (192,512)]},open(O+'/manifest.webmanifest','w'),indent=1)
+print('built',O,len(s))

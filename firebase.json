@@ -2,7 +2,10 @@
   "database": { "rules": "database.rules.json" },
   "functions": [{ "source": "functions", "codebase": "referee", "runtime": "nodejs22" }],
   "hosting": [
-    { "site": "broadsidebay", "public": "docs", "cleanUrls": false },
+    { "site": "broadsidebay", "public": "docs", "cleanUrls": false,
+      "headers": [
+        { "source": "/play/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+        { "source": "/play/{models,snd,vendor,fonts}/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }] },
     { "site": "overboard-2104", "public": "docs", "cleanUrls": false,
       "redirects": [{ "source": "/:path*", "destination": "https://broadsidebay.web.app/:path", "type": 301 }] }
   ]

@@ -1,0 +1,22 @@
+{
+ "name": "Broadside Bay",
+ "short_name": "Broadside Bay",
+ "description": "Pirate ship battles in your browser. Sail a shared open sea, sink rival pirates and battle the kraken. Free to play, with a keyboard, touch or a game controller.",
+ "start_url": "/play/",
+ "scope": "/play/",
+ "display": "fullscreen",
+ "background_color": "#071a24",
+ "theme_color": "#071a24",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

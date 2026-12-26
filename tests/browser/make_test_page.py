@@ -1,5 +1,7 @@
 # Builds tests/browser/app-test.html from www/index.html, swapping real Firebase for the local stand-in.
-s=open('www/index.html').read()
+import sys
+SRC=sys.argv[1] if len(sys.argv)>1 else 'www/index.html'
+s=open(SRC).read()
 s=s.replace('<script src="vendor/firebase-app-compat.js"></script>\n<script src="vendor/firebase-auth-compat.js"></script>\n<script src="vendor/firebase-database-compat.js"></script>\n<script src="firebase-config.js"></script>',
  '<script src="./fakefirebase.js"></script>\n<script>window.BB_FIREBASE_CONFIG={apiKey:"fake"};</script>')
 s=s.replace('src="vendor/','src="../../www/vendor/').replace('src="js/','src="../../www/js/').replace('url(fonts/','url(../../www/fonts/').replace("fetch(`snd/","fetch(`../../www/snd/")
