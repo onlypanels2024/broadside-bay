@@ -27,6 +27,7 @@ jobs:
       - name: Deploy
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           PROJECT: ${{ vars.FIREBASE_PROJECT_ID || secrets.FIREBASE_PROJECT_ID || 'overboard-2104' }}
         run: |
           if [ -z "$SA" ]; then echo "::warning::Missing secret FIREBASE_SERVICE_ACCOUNT - tests ran, nothing deployed"; exit 0; fi
@@ -49,6 +50,8 @@ jobs:
               print('::error::The secret is JSON but not a service-account key. Fields found: %s' % keys); sys.exit(1)
           print('::error::The secret is not JSON. Length %d characters, starts with %r, ends with %r' % (len(raw), raw[:2], raw[-2:])); sys.exit(1)
           PY
+          # fan-page approval emails: the Gmail app password goes to the function only, never printed
+          if [ -n "$GMAIL_APP_PASSWORD" ]; then printf 'GMAIL_APP_PASSWORD=%s\n' "$(printf '%s' "$GMAIL_APP_PASSWORD" | tr -d ' ')" > functions/.env; echo "::notice::Fan-page email: app password found"; else echo "::warning::Secret GMAIL_APP_PASSWORD not set - fan-page emails will not be sent"; fi
           echo "Deploying to Firebase project: $PROJECT" 
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           set -o pipefail

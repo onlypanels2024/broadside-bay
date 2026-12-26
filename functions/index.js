@@ -449,3 +449,10 @@ async function eraseCaptain(db, uid) {
     logger.info('captain erased', { uid });
   } catch (e) { logger.error('erase failed', { uid, err: String(e && e.message || e) }); }
 }
+
+// ---- fan page: email the Broadside Bay inbox when an adventure waits for approval ----
+const FM = require('./fanmail');
+exports.fanPendingMail = onValueCreated('/fan/pending/{id}', async (event) => {
+  try { await FM.sendFanMail(admin.database(), event.params.id, event.data.val() || {}, logger); }
+  catch (e) { logger.error('fan mail failed', { id: event.params.id, err: String(e && e.message || e) }); }
+});

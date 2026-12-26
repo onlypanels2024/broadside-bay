@@ -6,3 +6,4 @@ android-app/www/
 *.jks
 functions/node_modules/
 store/
+functions/.env
