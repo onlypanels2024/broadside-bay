@@ -74,6 +74,21 @@ section{padding:90px 0}
 .strip img{border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.5);border:1px solid var(--line)}
 .strip figcaption{text-align:center;margin-top:12px;color:var(--muted);font-size:16px}
 
+.shipgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:22px}
+.shipcard{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(14,44,59,.5)}
+.shipcard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.shipcard figcaption{padding:10px 14px 12px;font:600 16px Cinzel,serif;color:var(--cream)}
+.shipcard figcaption b{display:block;color:var(--gold2);font:700 12px 'Barlow Semi Condensed';letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.fleethead{margin:40px 0 0;text-align:center;font:700 13px 'Barlow Semi Condensed';letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
+.sstabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:26px}
+.sstabs button{cursor:pointer;font:700 14px 'Barlow Semi Condensed';letter-spacing:.06em;text-transform:uppercase;color:var(--cream);background:rgba(14,44,59,.5);border:1px solid var(--line);border-radius:999px;padding:10px 18px}
+.sstabs button[aria-selected="true"]{background:linear-gradient(180deg,#f6d98c,#d9a441);color:#1b1206;border-color:transparent}
+.sspanel{margin-top:30px}.sspanel[hidden]{display:none}
+.sspanel .sshead{text-align:center;max-width:760px;margin:0 auto}
+.sspanel .sshead h3{font:700 clamp(26px,4vw,38px) Cinzel,serif;color:var(--cream);margin:6px 0 10px}
+.sspanel .sshead p{color:var(--muted);margin:0}
+.sspanel ul{list-style:none;padding:0;margin:18px auto 0;max-width:760px;display:grid;gap:8px}
+.sspanel li{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(14,44,59,.35);color:var(--cream)}
 .ships{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:34px}
 .ships span{font:600 15px Cinzel,serif;color:var(--cream);padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:rgba(14,44,59,.5)}
 .ships span b{color:var(--gold2);font:700 13px 'Barlow Semi Condensed';margin-right:6px}
@@ -111,7 +126,7 @@ footer a:hover{color:var(--gold)}
 
 <nav><div class="wrap">
   <a class="brand" href="#"><img src="img/icon.png" alt="">Broadside Bay</a>
-  <div class="links"><a href="/play-online.html" style="color:var(--gold)">Play online</a><a href="#season4">Season 4</a><a href="#season3">Season 3</a><a href="#features">Features</a><a href="#screens">Screens</a><a href="#ships">Ships</a><a href="#seasons">Seasons</a><a href="#news">News</a></div>
+  <div class="links"><a href="/play-online.html" style="color:var(--gold)">Play online</a><a href="#seasons-so-far">Seasons so far</a><a href="#features">Features</a><a href="#screens">Screens</a><a href="#ships">Ships</a><a href="#seasons">Seasons</a><a href="#news">News</a></div>
   <a class="btn btn-gold" href="https://www.facebook.com/profile.php?id=61595267285855" target="_blank" rel="noopener">Follow us</a>
 </div></nav>
 
@@ -132,9 +147,32 @@ footer a:hover{color:var(--gold)}
   </div>
 </header>
 
-<section id="season4" class="shots"><div class="wrap">
-  <div class="head"><div class="eyebrow">Season 4 · Starts 15 February</div><h2>Rise of the Deep</h2><p>Winter comes to the bay. Sail Viking longships, face the Kraken Queen and the World Serpent, dive into the Sunken City, build your own island, create your captain and fight for the Frozen Fort every week.</p></div>
-  <div class="strip">
+<section id="seasons-so-far" class="shots"><div class="wrap">
+  <div class="head"><div class="eyebrow">Seasons 1 – 4</div><h2>Seasons so far</h2><p>A new season every six weeks, each with its own monsters, ships and events. Follow the story from the very first season.</p></div>
+  <div class="sstabs" role="tablist">
+    <button role="tab" id="sst-1" aria-controls="ssp-1" aria-selected="false">Season 1</button>
+    <button role="tab" id="sst-2" aria-controls="ssp-2" aria-selected="true">Season 2</button>
+    <button role="tab" id="sst-3" aria-controls="ssp-3" aria-selected="false">Season 3</button>
+    <button role="tab" id="sst-4" aria-controls="ssp-4" aria-selected="false">Season 4</button>
+  </div>
+  <div class="sspanel" role="tabpanel" id="ssp-1" aria-labelledby="sst-1" hidden>
+    <div class="sshead"><div class="eyebrow">Season 1 · 12 October – 22 November 2026</div><h3>Gold Rush</h3><p>The launch season. Treasure maps turned up twice as often, and dug-up treasure paid 50% more.</p></div>
+    <ul><li>🐙 The kraken rises in the shared online sea, and every captain online can join the fight</li><li>🦈 The rare megalodon: 1,500 gold and the Shark Hunter title for those who bring it down</li><li>🏅 Season pass: the Gold Rush wake, the Gold Rush shot and the Gold Rush Captain title</li></ul>
+    <div class="strip"><figure><img src="img/seasons/s1_goldrush.jpg" alt="A Man-o-War with the Gold Rush wake" loading="lazy"><figcaption>The Gold Rush</figcaption></figure><figure><img src="img/seasons/s1_kraken.jpg" alt="Fighting the kraken" loading="lazy"><figcaption>The kraken</figcaption></figure><figure><img src="img/seasons/s1_megalodon.jpg" alt="The megalodon" loading="lazy"><figcaption>The megalodon</figcaption></figure></div>
+  </div>
+  <div class="sspanel" role="tabpanel" id="ssp-2" aria-labelledby="sst-2">
+    <div class="sshead"><div class="eyebrow">Season 2 · 23 November 2026 – 3 January 2027</div><h3>Christmas is Coming</h3><p>Snow on every island, lights on every ship, and treasure turns into presents that pay 50% more.</p></div>
+    <ul><li>📅 Advent calendar: a new door every day, 1–24 December. Open 20 doors to win the Star shot</li><li>🎅 Santa's Evil Helper sails into the bay every December evening at 8pm (Malta time). Sink it together for 2,000 gold and 800 XP</li><li>🪩 New Year party: a disco in the bay with double gold, 31 December – 1 January</li><li>🎁 Season pass: the Candy Cane wake, the Snowball shot and the Christmas Captain title</li></ul>
+    <div class="strip"><figure><img src="img/seasons/s2_snow.jpg" alt="A battle by a snowy island" loading="lazy"><figcaption>Snow on every island</figcaption></figure><figure><img src="img/seasons/s2_evilhelper.jpg" alt="Santa's Evil Helper" loading="lazy"><figcaption>Santa's Evil Helper</figcaption></figure><figure><img src="img/seasons/s2_candycane.jpg" alt="The Candy Cane wake" loading="lazy"><figcaption>Candy Cane wake</figcaption></figure><figure><img src="img/seasons/s2_newyear.jpg" alt="The New Year party" loading="lazy"><figcaption>New Year party</figcaption></figure></div>
+  </div>
+  <div class="sspanel" role="tabpanel" id="ssp-3" aria-labelledby="sst-3" hidden>
+    <div class="sshead"><div class="eyebrow">Season 3 · 4 January – 14 February 2027</div><h3>Season of the Voyagers</h3><p>Sail Pacific voyaging canoes, face Te Wheke and hunt the Giant Clam, the Reef Serpent and the Storm Bird.</p></div>
+    <ul><li>🛶 Three canoes: the Outrigger Canoe (sling stones), the Fijian Drua (bows and arrows) and the Hawaiian Double Canoe (spears)</li><li>🐙 Te Wheke, the giant octopus, rises in place of the kraken</li><li>🌊 The Giant Clam, the Reef Serpent and the Storm Bird: 1,500 gold and 600 XP each, and the clam may hide a pearl</li><li>🏅 Season pass: woven sails, the Wayfinder wake, the Ink shot and the Navigator title</li></ul>
+    <div style="margin-top:22px"><div class="trailer"><video src="img/season3_trailer.mp4" poster="img/season3_trailer.jpg" muted playsinline controls preload="metadata"></video></div></div>
+  </div>
+  <div class="sspanel" role="tabpanel" id="ssp-4" aria-labelledby="sst-4" hidden>
+    <div class="sshead"><div class="eyebrow">Season 4 · 15 February – 28 March 2027</div><h3>Rise of the Deep</h3><p>Winter comes to the bay. Sail Viking longships, face the Kraken Queen and the World Serpent, dive into the Sunken City, build your own island, create your captain and fight for the Frozen Fort every week.</p></div>
+    <div class="strip">
     <figure><img src="img/s4_longships.jpg" alt="A Viking longship in the winter sea" loading="lazy"><figcaption>Three Viking longships</figcaption></figure>
     <figure><img src="img/s4_queen.jpg" alt="Fighting the Kraken Queen" loading="lazy"><figcaption>The Kraken Queen</figcaption></figure>
     <figure><img src="img/s4_serpent.jpg" alt="The World Serpent" loading="lazy"><figcaption>The World Serpent</figcaption></figure>
@@ -143,14 +181,12 @@ footer a:hover{color:var(--gold)}
     <figure><img src="img/s4_captain.jpg" alt="Creating a captain" loading="lazy"><figcaption>Create your captain</figcaption></figure>
     <figure><img src="img/s4_fortwars.jpg" alt="Attacking the Frozen Fort" loading="lazy"><figcaption>Fort Wars every week</figcaption></figure>
   </div>
+  </div>
   <div class="trailer-cta"><a class="btn btn-gold" href="https://play.google.com/store/apps/details?id=com.broadsidebay.game" target="_blank" rel="noopener">▶ Get it on Google Play</a></div>
 </div></section>
-
-<section id="season3"><div class="wrap">
-  <div class="head"><div class="eyebrow">Season 3 · 4 January – 14 February</div><h2>Season of the Voyagers</h2><p>Sail Pacific voyaging canoes, face Te Wheke and hunt the Giant Clam, the Reef Serpent and the Storm Bird.</p></div>
-  <div class="trailer"><video src="img/season3_trailer.mp4" poster="img/season3_trailer.jpg" muted playsinline controls preload="metadata"></video></div>
-  <div class="trailer-cta"><a class="btn btn-gold" href="https://play.google.com/store/apps/details?id=com.broadsidebay.game" target="_blank" rel="noopener">▶ Get it on Google Play</a></div>
-</div></section>
+<script>(function(){var T=[].slice.call(document.querySelectorAll('.sstabs [role=tab]'));function show(n){T.forEach(function(b,i){var on=i+1===n;b.setAttribute('aria-selected',on?'true':'false');document.getElementById('ssp-'+(i+1)).hidden=!on;});}
+T.forEach(function(b,i){b.addEventListener('click',function(){show(i+1);});});
+var d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();show(k<20261123?1:k<20270104?2:k<20270215?3:4);})();</script>
 
 <section id="features"><div class="wrap">
   <div class="head"><div class="eyebrow">What's on board</div><h2>A whole sea of adventure</h2><p>Quick battles when you have five minutes, a living world when you have an evening.</p></div>
@@ -185,11 +221,12 @@ footer a:hover{color:var(--gold)}
 
 <section id="ships"><div class="wrap">
   <div class="head"><div class="eyebrow">Rise through the ranks</div><h2>From Deckhand to Admiral</h2><p>Earn gold and experience to command bigger, faster and deadlier ships. Each season brings its own ships: buy them with gold during their season and keep them for good. Missed one? After its season, each season ship can be bought for €0.99.</p></div>
-  <div class="ships">
-    <span><b>I</b>Brig</span><span><b>II</b>Schooner</span><span><b>III</b>Corvette</span><span><b>IV</b>Frigate</span><span><b>V</b>War Galleon</span><span><b>VI</b>Man-o'-War</span>
-  </div>
-  <div class="ships" style="margin-top:14px"><span><b>SEASON 3</b>Outrigger Canoe</span><span><b>SEASON 3</b>Fijian Drua</span><span><b>SEASON 3</b>Hawaiian Double Canoe</span></div>
-  <div class="ships" style="margin-top:14px"><span><b>SEASON 4</b>Karvi</span><span><b>SEASON 4</b>Snekkja</span><span><b>SEASON 4</b>Drakkar</span></div>
+  <div class="fleethead">The fleet</div>
+  <div class="shipgrid"><figure class="shipcard"><img src="img/ships/brig.jpg" alt="The Brig" loading="lazy"><figcaption><b>Rank I</b>Brig</figcaption></figure><figure class="shipcard"><img src="img/ships/schooner.jpg" alt="The Schooner" loading="lazy"><figcaption><b>Rank II</b>Schooner</figcaption></figure><figure class="shipcard"><img src="img/ships/corvette.jpg" alt="The Corvette" loading="lazy"><figcaption><b>Rank III</b>Corvette</figcaption></figure><figure class="shipcard"><img src="img/ships/frigate.jpg" alt="The Frigate" loading="lazy"><figcaption><b>Rank IV</b>Frigate</figcaption></figure><figure class="shipcard"><img src="img/ships/galleon.jpg" alt="The War Galleon" loading="lazy"><figcaption><b>Rank V</b>War Galleon</figcaption></figure><figure class="shipcard"><img src="img/ships/manowar.jpg" alt="The Man-o'-War" loading="lazy"><figcaption><b>Rank VI</b>Man-o'-War</figcaption></figure></div>
+  <div class="fleethead">Season 3 · Voyaging canoes</div>
+  <div class="shipgrid"><figure class="shipcard"><img src="img/ships/outrigger.jpg" alt="The Outrigger Canoe" loading="lazy"><figcaption><b>Season 3</b>Outrigger Canoe</figcaption></figure><figure class="shipcard"><img src="img/ships/drua.jpg" alt="The Fijian Drua" loading="lazy"><figcaption><b>Season 3</b>Fijian Drua</figcaption></figure><figure class="shipcard"><img src="img/ships/doublecanoe.jpg" alt="The Hawaiian Double Canoe" loading="lazy"><figcaption><b>Season 3</b>Hawaiian Double Canoe</figcaption></figure></div>
+  <div class="fleethead">Season 4 · Viking longships</div>
+  <div class="shipgrid"><figure class="shipcard"><img src="img/ships/karvi.jpg" alt="The Karvi" loading="lazy"><figcaption><b>Season 4</b>Karvi</figcaption></figure><figure class="shipcard"><img src="img/ships/snekkja.jpg" alt="The Snekkja" loading="lazy"><figcaption><b>Season 4</b>Snekkja</figcaption></figure><figure class="shipcard"><img src="img/ships/drakkar.jpg" alt="The Drakkar" loading="lazy"><figcaption><b>Season 4</b>Drakkar</figcaption></figure></div>
   <div class="free" style="margin-top:60px">
     <div class="card"><div class="ic">🪙</div><h3>Free to play</h3><p>The whole game is free. No pay-to-win ships.</p></div>
     <div class="card"><div class="ic">🎬</div><h3>Optional bonuses</h3><p>Watch a short video if you want extra gold or a second daily chest.</p></div>
