@@ -430,6 +430,7 @@ body.gp #fire::after,body.gp #aim::after,body.gp #dgrab::after,body.gp #drise::a
 /* Xbox and PC pads */
 body.gpx #fire::after{content:"RT"}body.gpx #aim::after{content:"LB"}body.gpx .gpact::after{content:"X"}body.gpx #menubtn::after{content:"MENU"}body.gpx #qchip::after{content:"Y"}body.gpx #chatbtn::after{content:"RB"}body.gpx #dgrab::after{content:"A"}body.gpx #drise::after{content:"Y"}
 .getapp{display:inline-block}
+.fsbtn{position:absolute;right:calc(20px + env(safe-area-inset-right,0px));top:calc(18px + env(safe-area-inset-top,0px));z-index:2;display:flex;align-items:center;gap:9px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--glass);color:var(--brass-hi);font:700 14px var(--body);letter-spacing:.04em;cursor:pointer}.fsbtn[hidden]{display:none}.fsbtn:focus-visible{outline:2px solid var(--parch);outline-offset:3px}@media(max-width:520px){.fsbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 .getqr{display:none;position:absolute;left:24px;bottom:24px;align-items:center;gap:12px;padding:10px 16px 10px 10px;border:1px solid var(--line);border-radius:14px;background:var(--glass);color:var(--text);text-decoration:none;font-size:14px;text-align:left}.getqr img{border-radius:6px;display:block}.getqr b{display:block;color:var(--brass-hi)}@media(min-width:1000px) and (min-height:600px) and (hover:hover) and (pointer:fine){.getqr{display:flex}}
 </style>
 </head>
@@ -460,6 +461,7 @@ body.gpx #fire::after{content:"RT"}body.gpx #aim::after{content:"LB"}body.gpx .g
 
 <div class="overlay" id="start">
   <a class="getqr" href="https://play.google.com/store/apps/details?id=com.broadsidebay.game" target="_blank" rel="noopener" tabindex="-1"><img src="qr-google-play.svg" width="112" height="112" alt="QR code that opens Broadside Bay on Google Play"><span><b>On your phone or tablet</b>Scan to get it on Google Play</span></a>
+  <button class="fsbtn" id="fsbtn" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg><span id="fsbtnl">Full screen</span></button>
   <div class="card">
     <div class="eyebrow">Caribbean, 1718</div>
     <h1>Broadside Bay</h1>
@@ -511,6 +513,7 @@ body.gpx #fire::after{content:"RT"}body.gpx #aim::after{content:"LB"}body.gpx .g
         <button class="setrow" id="buzztog">Vibration <span id="buzzv">On</span></button>
         <button class="setrow" id="notiftog" hidden>Notifications <span id="notifv">Off</span></button>
         <button class="setrow" id="wxtog">Rain &amp; lightning <span id="wxtogv">On</span></button>
+        <button class="setrow" id="fstog" hidden>Full screen <span id="fsv">Off</span></button>
         <button class="setrow" id="gfxtog">Graphics <span id="gfxtogv">Balanced</span></button>
         <button class="setrow" id="drawtog">Captains' drawings <span id="drawtogv">Shown</span></button>
       </div></div>
@@ -4637,6 +4640,18 @@ function gpTick(dt){const p=gpPad();if(!p)return;
   if(!isl){if(hit(GPB.L1))gpTab(box,-1);if(hit(GPB.R1))gpTab(box,1);}
   if(hit(GPB.X)&&GP.el){const e=GP.el;if(e.tagName==='INPUT')e.focus();else e.click();return;}
   if(hit(GPB.O)||hit(GPB.OPT)&&box.id==='menuov')gpBack(box);}
+
+/* ================= full screen (browser version): a button on the title screen, a line in the menu, and the F key ================= */
+const FS=(()=>{const d=document,r=d.documentElement;const can=!!((d.fullscreenEnabled||d.webkitFullscreenEnabled)&&(r.requestFullscreen||r.webkitRequestFullscreen));
+  const is=()=>!!(d.fullscreenElement||d.webkitFullscreenElement);
+  const upd=()=>{const on=is();$('fstog').hidden=$('fsbtn').hidden=!can;$('fsv').textContent=on?'On':'Off';$('fsbtnl').textContent=on?'Exit full screen':'Full screen';};
+  // a browser only allows this from a click or key press, not from a game controller
+  const go=async()=>{if(!can)return;const pad=GP.on;try{if(is())await (d.exitFullscreen||d.webkitExitFullscreen).call(d);else await (r.requestFullscreen||r.webkitRequestFullscreen).call(r);}
+    catch(e){showBanner(pad?'Press F on the keyboard or click for full screen':'Full screen was blocked by the browser');}};
+  ['fullscreenchange','webkitfullscreenchange'].forEach(e=>d.addEventListener(e,upd));
+  $('fstog').onclick=$('fsbtn').onclick=()=>{audio();go();};
+  addEventListener('keydown',e=>{if(e.code!=='KeyF'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||''))return;go();});
+  upd();return{can,is,go};})();
 
 /* ================= loop ================= */
 for(let i=0;i<5;i++){const r=rnd(2.8,4.2),a=i/5*TAU+.4,x=Math.cos(a)*rnd(18,32),z=Math.sin(a)*rnd(18,32);addIslandData(x,z,r,rnd(0,TAU));}streamIslands();
