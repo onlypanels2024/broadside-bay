@@ -13,7 +13,7 @@ rep("  if(state!=='paused')update(dt);render(dt);}\nrequest","  gpTick(dt);if(st
 rep("$('objective').textContent=ONPC&&TUT_PC[n]||T.t;","$('objective').textContent=GP.on&&gpSay(TUT_GP[n])||ONPC&&TUT_PC[n]||T.t;")
 rep("  if(joy){stick.hidden=false;","  if(joy&&joy.id!=='gp'){stick.hidden=false;")
 # the shop (Season Pass only: there are no ads to remove here)
-SHOP='test'
+SHOP='live'
 rep("(!!capPlug('NativePurchases')||!!window.__fakeShop)","(!!capPlug('NativePurchases')||webShop()||!!window.__fakeShop)")
 rep("const NP=capPlug('NativePurchases');if(!NP){say('The shop is only in the Android app.');return;}","const NP=capPlug('NativePurchases');if(!NP&&webShop()&&id==='pass')return webBuy(id,say);if(!NP){say('The shop is only in the Android app.');return;}")
 rep("  {const life=owns(sv,'lifetime');const d=box('','No ads'","  if(!webShop()){const life=owns(sv,'lifetime');const d=box('','No ads'")

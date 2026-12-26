@@ -500,6 +500,19 @@ exports.stripeWebhook = onRequest({ maxInstances: 5 }, async (q, res) => {
   let ev;
   try { ev = c.webhooks.constructEvent(q.rawBody, q.get('stripe-signature'), process.env.STRIPE_WEBHOOK_SECRET); }
   catch (e) { res.status(400).send('bad signature'); return; }
+  const pi = W.refundedPayment(ev);
+  if (pi) {   // Stripe repeats messages, so each refund is only acted on once
+    try {
+      const db = admin.database(), seen = db.ref(`ref/refunds/${pi}`);
+      if (!(await seen.get()).val()) {
+        const sold = W.passSold((await c.checkout.sessions.list({ payment_intent: pi, limit: 1 })).data[0]);
+        if (sold) await db.ref(`saves/${sold.uid}`).transaction(s => (s === null ? s : W.takePass(s, sold.season)));
+        await seen.set({ at: Date.now(), uid: sold ? sold.uid : null, season: sold ? sold.season : null });
+        logger.info('web shop refund', { pi, sold });
+      }
+    } catch (e) { logger.error('web shop refund failed', { pi, err: String(e && e.message || e).slice(0, 300) }); res.status(500).send('try again'); return; }
+    res.status(200).send('ok'); return;
+  }
   const w = W.eventRequest(ev);
   if (w) await admin.database().ref(`requests/${w.uid}`).push({ ...w.req, t: admin.database.ServerValue.TIMESTAMP });
   res.status(200).send('ok');

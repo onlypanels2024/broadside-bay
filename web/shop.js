@@ -16,7 +16,7 @@ function webGo(u){location.href=u;}
 (()=>{let p=null;try{p=new URLSearchParams(location.search).get('paid');}catch(e){}if(!p)return;
   try{history.replaceState(null,'',location.pathname);}catch(e){}
   const n=$('noadsnote');
-  if(/^cs_[A-Za-z0-9_]{17,250}$/.test(p)){if(!shopPending().some(b=>b.tok===p))shopPendingSet(shopPending().concat([{id:'pass',tok:p,t:Date.now(),sent:0}]));n.textContent='Payment received, thank you! Tap Open sea and your Season Pass arrives in a moment.';n.hidden=false;}
+  if(/^cs_[A-Za-z0-9_]{17,250}$/.test(p)){if(!shopPending().some(b=>b.tok===p))shopPendingSet(shopPending().concat([{id:'pass',tok:p,t:Date.now(),sent:0}]));n.textContent='Payment received, thank you! Go to sea and your Season Pass is waiting in the Shop.';n.hidden=false;}
   else if(p==='no'){n.textContent='Payment cancelled. You have not been charged.';n.hidden=false;}})();
 // a paid pass waiting for the referee is handed over as soon as you are at sea (sent again at most once a minute)
 setInterval(()=>{if(webShop()&&shopPending().length)shopSync();},3000);

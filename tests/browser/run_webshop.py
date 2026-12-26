@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     A.evaluate("document.getElementById('dailyov').hidden=true")
   def pp():return A.evaluate("(window.__fakeTree().saves.google_gary||{}).pp")
   sea('');A.evaluate("window.__fakeDb.ref('saves/google_gary').set({gold:900,earned:1200,sunk:30,xp:2500,daily:{d:Math.floor(Date.now()/86400000),st:1}})")
-  join();E("openMenu()");A.wait_for_timeout(300);assert not A.is_visible('#menushop');print('PASS ordinary players do not see the test shop')
+  join();E("openMenu()");A.wait_for_timeout(300);live=E("WEB_SHOP")=='live';assert A.is_visible('#menushop')==live;print('PASS shop is',E('WEB_SHOP')+': ordinary signed-in players','see it' if live else 'do not see it')
   sea('&shop=test');join();E("openMenu()");A.wait_for_timeout(300);assert A.is_visible('#menushop');A.click('#menushop');A.wait_for_timeout(500)
   t=A.text_content('#storebody');assert 'Get the Season Pass' in t and 'No ads for life' not in t and 'a month' not in t;print('PASS shop sells the Season Pass only');A.screenshot(path=D+'web_shop.png')
   buy=lambda:(A.locator('#storebody button',has_text='Get the Season Pass').click(),A.wait_for_timeout(900))

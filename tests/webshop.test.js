@@ -37,3 +37,18 @@ test('a forged Stripe message is rejected, a signed one is accepted', { skip: !S
   const h = c.webhooks.generateTestHeaderString({ payload: body, secret: sec });
   assert.ok(W.eventRequest(c.webhooks.constructEvent(body, h, sec)));
 });
+
+test('refunds: only a full refund counts, and only that season\'s pass is taken back', () => {
+  const ev = (o, type = 'charge.refunded') => ({ type, data: { object: { payment_intent: 'pi_3AbCdEfGh12345', refunded: true, ...o } } });
+  assert.equal(W.refundedPayment(ev()), 'pi_3AbCdEfGh12345');
+  assert.equal(W.refundedPayment(ev({ refunded: false })), null);
+  assert.equal(W.refundedPayment(ev({}, 'charge.succeeded')), null);
+  assert.equal(W.refundedPayment(ev({ payment_intent: null })), null);
+  assert.deepEqual(W.passSold(paid()), { uid: 'gary123', season: 2 });
+  assert.equal(W.passSold(paid({ metadata: { uid: '../x', item: 'pass', season: '2' } })), null);
+  assert.equal(W.passSold(undefined), null);
+  const save = { gold: 500, pp: [1, 2], own: ['x'] };
+  assert.deepEqual(W.takePass(save, 2), { gold: 500, pp: [1], own: ['x'] });
+  assert.deepEqual(W.takePass({ gold: 5, pp: [2] }, 2), { gold: 5 });
+  assert.deepEqual(save.pp, [1, 2]); assert.equal(W.takePass(null, 2), null);
+});
